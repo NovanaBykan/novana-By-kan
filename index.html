@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Novana by Kan — พยากรณ์ดวงชะตาและจองคิวออนไลน์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Noto+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FAF7F2;
+      --card-white: #FFFFFF;
+      --navy-deep: #0F1E3A;
+      --navy-soft: #24385B;
+      --gold-champagne: #C5A059;
+      --gold-light: #F4ECE0;
+      --text-muted: #667085;
+      --border-subtle: rgba(15, 30, 58, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Noto Sans Thai', sans-serif;
+      background-color: var(--bg-cream);
+      background-image: 
+        radial-gradient(circle at 10% 10%, rgba(197, 160, 89, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 90% 85%, rgba(15, 30, 58, 0.06) 0%, transparent 50%);
+      color: var(--navy-deep);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ================= 1. หน้า Intro เปิดเว็บ ================= */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      background-color: var(--navy-deep);
+      color: var(--bg-cream);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+
+    #intro-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-symbols {
+      font-size: 18px;
+      letter-spacing: 10px;
+      color: var(--gold-champagne);
+      margin-bottom: 16px;
+      animation: pulseGlow 2.5s infinite ease-in-out;
+    }
+
+    .intro-brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 40px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: #FFFFFF;
+    }
+
+    .intro-tagline {
+      font-size: 14px;
+      color: rgba(250, 247, 242, 0.75);
+      margin-top: 6px;
+      margin-bottom: 28px;
+    }
+
+    .btn-enter {
+      padding: 12px 32px;
+      background: transparent;
+      color: var(--gold-champagne);
+      border: 1px solid var(--gold-champagne);
+      border-radius: 999px;
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-enter:hover {
+      background: var(--gold-champagne);
+      color: var(--navy-deep);
+    }
+
+    /* ================= 2. แถบเมนูนำทางด้านบน ================= */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(250, 247, 242, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 14px 20px;
+    }
+
+    .nav-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--navy-deep);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 18px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--navy-soft);
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--gold-champagne);
+    }
+
+    /* ================= โครงสร้างหลัก ================= */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 36px 20px 60px;
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .avatar-circle {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--gold-champagne), var(--navy-deep));
+    }
+
+    .avatar-circle div {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--card-white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 34px;
+      font-weight: 600;
+      color: var(--navy-deep);
+    }
+
+    .hero h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 36px;
+      color: var(--navy-deep);
+    }
+
+    .hero p {
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 480px;
+      margin: 6px auto 14px;
+    }
+
+    .exp-pill {
+      display: inline-block;
+      padding: 5px 16px;
+      background: var(--gold-light);
+      color: var(--navy-deep);
+      border: 1px solid rgba(197, 160, 89, 0.35);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* หัวข้อแต่ละส่วน */
+    .section-header {
+      text-align: center;
+      margin: 44px 0 20px;
+    }
+
+    .section-header span {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold-champagne);
+      font-weight: 600;
+    }
+
+    .section-header h2 {
+      font-size: 22px;
+      color: var(--navy-deep);
+      margin-top: 2px;
+    }
+
+    /* ================= 3. เมนูเลือกหมวดหมู่บริการ (Tabs) ================= */
+    .category-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--card-white);
+      color: var(--navy-soft);
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--navy-deep);
+      color: #FFFFFF;
+      border-color: var(--navy-deep);
+    }
+
+    /* การ์ดรายการแพ็กเกจ */
+    .service-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .service-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .service-card {
+      background: var(--card-white);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 16px rgba(15, 30, 58, 0.03);
+    }
+
+    .service-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold-champagne);
+      box-shadow: 0 10px 24px rgba(15, 30, 58, 0.07);
+    }
+
+    .service-card.hidden-item {
+      display: none;
+    }
+
+    .card-tag {
+      font-size: 11px;
+      color: var(--gold-champagne);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .service-card h3 {
+      font-size: 16px;
+      color: var(--navy-deep);
+      margin-bottom: 6px;
+    }
+
+    .service-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-subtle);
+    }
+
+    .price {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--navy-deep);
+    }
+
+    .btn-select {
+      padding: 7px 14px;
+      background: var(--gold-light);
+      color: var(--navy-deep);
+      border: 1px solid rgba(197, 160, 89, 0.4);
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-select:hover {
+      background: var(--gold-champagne);
+      color: #FFFFFF;
+    }
+
+    /* ================= 4. ฟอร์มจองคิว ================= */
+    .booking-box {
+      background: var(--card-white);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: 0 8px 30px rgba(15, 30, 58, 0.04);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--navy-deep);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid rgba(15, 30, 58, 0.15);
+      border-radius: 12px;
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 14px;
+      color: var(--navy-deep);
+      background: var(--bg-cream);
+      transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--gold-champagne);
+      background: #FFFFFF;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      margin-top: 8px;
+      background: var(--navy-deep);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 14px;
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-submit:hover {
+      background: var(--navy-soft);
+    }
+
+    /* ช่องทางติดตามด้านล่าง */
+    .social-bar {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 32px;
+    }
+
+    .social-pill {
+      padding: 10px 18px;
+      background: var(--card-white);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 13px;
+      color: var(--navy-deep);
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .social-pill:hover {
+      border-color: var(--gold-champagne);
+      background: var(--gold-light);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 36px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. หน้า Intro เปิดเว็บ -->
+  <div id="intro-screen">
+    <div class="intro-symbols">✧ ☽ ✦ ☾ ✧</div>
+    <div class="intro-brand">Novana by Kan</div>
+    <p class="intro-tagline">พื้นที่แห่งคำทำนายและแนวทางชีวิต • ยินดีต้อนรับ</p>
+    <button class="btn-enter" onclick="enterSite()">เข้าสู่หน้าพยากรณ์และจองคิว</button>
+  </div>
+
+  <!-- 2. แถบเมนูนำทาง -->
+  <nav>
+    <div class="nav-inner">
+      <a href="#home" class="nav-logo">Novana</a>
+      <div class="nav-links">
+        <a href="#home">หน้าแรก</a>
+        <a href="#services">แพ็กเกจดูดวง</a>
+        <a href="#booking">จองคิว</a>
+        <a href="#contact">ติดต่อ</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container" id="home">
+    <!-- ส่วนโปรไฟล์ -->
+    <header class="hero">
+      <div class="avatar-circle">
+        <div>N</div>
+      </div>
+      <h1>Novana by Kan</h1>
+      <p>พยากรณ์ดวงชะตาด้วยไพ่ทาโรต์ ออราเคิล โหราศาสตร์จีนต้าลิ่วเหริน โป๊ยยี่สี่เถียว เลข 7 ตัว 9 ฐาน และนามศาสตร์</p>
+      <span class="exp-pill">ประสบการณ์ให้คำปรึกษาเข้าสู่ปีที่ 8</span>
+    </header>
+
+    <!-- 3. ส่วนแพ็กเกจบริการ + เมนูเลือกหมวดหมู่ -->
+    <section id="services">
+      <div class="section-header">
+        <span>Services & Packages</span>
+        <h2>เลือกศาสตร์และแพ็กเกจพยากรณ์</h2>
+      </div>
+
+      <div class="category-tabs">
+        <button class="tab-btn active" onclick="filterServices('all', this)">ทั้งหมด</button>
+        <button class="tab-btn" onclick="filterServices('chinese', this)">โหราศาสตร์จีน</button>
+        <button class="tab-btn" onclick="filterServices('tarot', this)">ไพ่ทาโรต์ & ออราเคิล</button>
+        <button class="tab-btn" onclick="filterServices('numerology', this)">เลขศาสตร์ & สีมงคล</button>
+      </div>
+
+      <div class="service-grid" id="serviceGrid">
+        <!-- รายการที่ 1 -->
+        <div class="service-card" data-category="chinese">
+          <div>
+            <div class="card-tag">โหราศาสตร์จีนชั้นสูง • แนะนำ</div>
+            <h3>ต้าลิ่วเหริน (Da Liu Ren)</h3>
+            <p>เจาะลึกคำตอบชัดเจนทุกเรื่อง การงาน การเงิน ความรัก ครอบคลุมอดีต ปัจจุบัน และแนวโน้มอนาคต</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">49.- / คำถาม</span>
+            <button class="btn-select" onclick="selectPackage('ต้าลิ่วเหริน (49 บาท/คำถาม)')">เลือกแพ็กเกจนี้</button>
+          </div>
+        </div>
+
+        <!-- รายการที่ 2 -->
+        <div class="service-card" data-category="tarot">
+          <div>
+            <div class="card-tag">ไพ่ทาโรต์ & ออราเคิล</div>
+            <h3>เปิดไพ่เจาะลึกสถานการณ์</h3>
+            <p>อ่านพลังงานปัจจุบัน ปัญหาที่ติดขัด พร้อมคำแนะนำแนวทางแก้ไขเฉพาะบุคคลอย่างละเอียด</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">เริ่มต้น 99.-</span>
+            <button class="btn-select" onclick="selectPackage('เปิดไพ่ทาโรต์ & ออราเคิล (เริ่มต้น 99 บาท)')">เลือกแพ็กเกจนี้</button>
+          </div>
+        </div>
+
+        <!-- รายการที่ 3 -->
+        <div class="service-card" data-category="chinese">
+          <div>
+            <div class="card-tag">โหราศาสตร์จีน & ไทย</div>
+            <h3>วางพื้นดวงโป๊ยยี่สี่เถียว / เลข 7 ตัว</h3>
+            <p>วิเคราะห์โครงสร้างดวงชะตา จังหวะชีวิต จุดแข็ง-จุดระวัง และทิศทางการวางแผนระยะยาว</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">สอบถามเรทราคา</span>
+            <button class="btn-select" onclick="selectPackage('วางพื้นดวงโป๊ยยี่สี่เถียว / เลข 7 ตัว 9 ฐาน')">เลือกแพ็กเกจนี้</button>
+          </div>
+        </div>
+
+        <!-- รายการที่ 4 -->
+        <div class="service-card" data-category="numerology">
+          <div>
+            <div class="card-tag">มหาสัตเลข & สีมงคล</div>
+            <h3>วิเคราะห์ชื่อ เบอร์มงคล & วอลเปเปอร์</h3>
+            <p>วิเคราะห์ชื่อ-นามสกุล สีเสริมดวงเฉพาะลัคนา และออกแบบวอลเปเปอร์มงคลเฉพาะบุคคล</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">สอบถามเรทราคา</span>
+            <button class="btn-select" onclick="selectPackage('วิเคราะห์ชื่อ-เลขศาสตร์ & วอลเปเปอร์มงคล')">เลือกแพ็กเกจนี้</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ฟอร์มจองคิว -->
+    <section id="booking">
+      <div class="section-header">
+        <span>Reservation</span>
+        <h2>แบบฟอร์มจองคิวพยากรณ์</h2>
+      </div>
+
+      <div class="booking-box">
+        <form id="bookingForm" onsubmit="submitBooking(event)">
+          <div class="form-group">
+            <label for="customerName">ชื่อเล่น / ชื่อที่ใช้ติดต่อ *</label>
+            <input type="text" id="customerName" class="form-control" placeholder="ระบุชื่อของคุณ" required />
+          </div>
+
+          <div class="form-group">
+            <label for="selectedService">แพ็กเกจที่ต้องการจอง *</label>
+            <select id="selectedService" class="form-control" required>
+              <option value="">-- กรุณาเลือกแพ็กเกจ --</option>
+              <option value="ต้าลิ่วเหริน (49 บาท/คำถาม)">ต้าลิ่วเหริน (49 บาท / คำถาม)</option>
+              <option value="เปิดไพ่ทาโรต์ & ออราเคิล (เริ่มต้น 99 บาท)">เปิดไพ่ทาโรต์ & ออราเคิล (เริ่มต้น 99 บาท)</option>
+              <option value="วางพื้นดวงโป๊ยยี่สี่เถียว / เลข 7 ตัว 9 ฐาน">วางพื้นดวงโป๊ยยี่สี่เถียว / เลข 7 ตัว 9 ฐาน</option>
+              <option value="วิเคราะห์ชื่อ-เลขศาสตร์ & วอลเปเปอร์มงคล">วิเคราะห์ชื่อ-เลขศาสตร์ & วอลเปเปอร์มงคล</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="bookingDate">วันที่สะดวก *</label>
+              <input type="date" id="bookingDate" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="bookingTime">ช่วงเวลาที่สะดวก *</label>
+              <select id="bookingTime" class="form-control" required>
+                <option value="ช่วงบ่าย (13:00 - 17:00 น.)">ช่วงบ่าย (13:00 - 17:00 น.)</option>
+                <option value="ช่วงเย็น (17:00 - 20:00 น.)">ช่วงเย็น (17:00 - 20:00 น.)</option>
+                <option value="ช่วงค่ำ (20:00 - 23:00 น.)">ช่วงค่ำ (20:00 - 23:00 น.)</option>
+                <option value="แบบฝากคำถาม (ไม่ต้องรอคิวสด)">แบบฝากคำถาม (ส่งคำตอบทางแชท)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="note">รายละเอียดเพิ่มเติม / จำนวนคำถาม (ถ้ามี)</label>
+            <textarea id="note" rows="3" class="form-control" placeholder="เช่น ต้องการถาม 2 ข้อ เรื่องงานกับความรัก"></textarea>
+          </div>
+
+          <button type="submit" class="btn-submit">ยืนยันข้อมูลและส่งคิวเข้า Line (@kandudong)</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ช่องทางติดต่ออื่นๆ -->
+    <div class="social-bar" id="contact">
+      <a href="https://line.me/R/ti/p/@kandudong" target="_blank" class="social-pill">Line: @kandudong</a>
+      <a href="https://instagram.com/NOVANABY.KAN" target="_blank" class="social-pill">IG: @NOVANABY.KAN</a>
+      <a href="https://facebook.com" target="_blank" class="social-pill">FB: แม่หมอกานดูดวง</a>
+    </div>
+
+    <footer>
+      © 2026 Novana by Kan • สงวนลิขสิทธิ์
+    </footer>
+  </div>
+
+  <script>
+    // 1. ฟังก์ชันปิดหน้า Intro (และตั้งเวลาปิดอัตโนมัติใน 3.5 วินาทีเผื่อคนไม่กดปุ่ม)
+    function enterSite() {
+      document.getElementById('intro-screen').classList.add('hidden');
+    }
+    setTimeout(enterSite, 3500);
+
+    // 2. ฟังก์ชันกรองหมวดหมู่บริการ
+    function filterServices(category, btnElement) {
+      // เปลี่ยนสถานะปุ่ม Active
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      btnElement.classList.add('active');
+
+      // แสดง/ซ่อนการ์ดตามหมวดหมู่
+      document.querySelectorAll('.service-card').forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+          card.classList.remove('hidden-item');
+        } else {
+          card.classList.add('hidden-item');
+        }
+      });
+    }
+
+    // 3. ฟังก์ชันกดเลือกแพ็กเกจแล้วเลื่อนลงไปใส่ในฟอร์มจองคิวอัตโนมัติ
+    function selectPackage(packageName) {
+      const selectBox = document.getElementById('selectedService');
+      selectBox.value = packageName;
+      document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // 4. ฟังก์ชันส่งข้อมูลฟอร์มจองคิวเข้า Line Official
+    function submitBooking(event) {
+      event.preventDefault();
+      const name = document.getElementById('customerName').value;
+      const service = document.getElementById('selectedService').value;
+      const date = document.getElementById('bookingDate').value;
+      const time = document.getElementById('bookingTime').value;
+      const note = document.getElementById('note').value || '-';
+
+      const message = `สวัสดีค่ะ แม่หมอกาน ต้องการจองคิวดูดวงค่ะ\n` +
+                      `• ชื่อ: ${name}\n` +
+                      `• แพ็กเกจ: ${service}\n` +
+                      `• วันที่: ${date}\n` +
+                      `• ช่วงเวลา: ${time}\n` +
+                      `• รายละเอียด: ${note}`;
+
+      const lineUrl = `https://line.me/R/oaMessage/@kandudong/?${encodeURIComponent(message)}`;
+      window.open(lineUrl, '_blank');
+    }
+  </script>
+
+</body>
+</html>
