@@ -725,6 +725,22 @@
       font-size: 13px;
     }
 
+    .btn-retry-line {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      background: #FFFFFF;
+      color: var(--dark-brown);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .btn-retry-line:disabled {
+      cursor: default;
+      opacity: 0.65;
+    }
+
     .btn-logout {
       width: 100%;
       padding: 10px;
@@ -1820,7 +1836,7 @@
 
       const { data: bookings, error } = await client
         .from('bookings')
-        .select('booking_date, booking_time, packages, created_at, queue_number, queue_status, completed_at')
+        .select('id, booking_date, booking_time, packages, created_at, queue_number, queue_status, completed_at, line_notified_at')
         .eq('user_id', currentUser.id)
         .order('created_at', { ascending: false })
         .limit(3);
@@ -1854,8 +1870,41 @@
           ? `คิว ${booking.queue_number || '-'}`
           : `คิว ${booking.queue_number || '-'} • ${queueStatusLabels[booking.queue_status] || 'รอคิว'}`;
         item.append(date, document.createElement('br'), packages, document.createElement('br'), queueStatus);
+        if (!booking.line_notified_at) {
+          const retryButton = document.createElement('button');
+          retryButton.type = 'button';
+          retryButton.className = 'btn-retry-line';
+          retryButton.textContent = 'ส่งรายละเอียดเข้า LINE อีกครั้ง';
+          retryButton.addEventListener('click', () =>
+            retryBookingLineNotification(booking.id, retryButton)
+          );
+          item.append(document.createElement('br'), retryButton);
+        }
         historyContainer.appendChild(item);
       });
+    }
+
+    async function retryBookingLineNotification(bookingId, button) {
+      button.disabled = true;
+      button.textContent = 'กำลังส่งเข้า LINE...';
+      const client = getConfiguredSupabase();
+      if (!client) {
+        button.disabled = false;
+        button.textContent = 'ส่งรายละเอียดเข้า LINE อีกครั้ง';
+        return;
+      }
+
+      const { error } = await client.functions.invoke('line-webhook', {
+        body: { bookingId }
+      });
+      if (error) {
+        button.disabled = false;
+        button.textContent = 'ส่งรายละเอียดเข้า LINE อีกครั้ง';
+        alert(`ส่งรายละเอียดเข้า LINE ไม่สำเร็จ: ${error.message}`);
+        return;
+      }
+
+      button.textContent = 'ส่งเข้า LINE แล้ว';
     }
 
     // บันทึกคิวสมาชิกและส่งรายละเอียดการจองเข้า LINE ผ่าน backend
@@ -1907,7 +1956,8 @@
       if (notificationError) {
         alert(
           `บันทึกการจองสำเร็จค่ะ เลขคิว ${booking.queue_number} ` +
-          `แต่ส่งรายละเอียดเข้า LINE ไม่สำเร็จ: ${notificationError.message}`
+          `แต่ส่งรายละเอียดเข้า LINE ไม่สำเร็จ: ${notificationError.message}\n` +
+          'ไม่ต้องจองซ้ำ หลังแก้การตั้งค่าแล้วให้กดส่งอีกครั้งจากประวัติการจอง'
         );
         return;
       }
