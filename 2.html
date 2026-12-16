@@ -184,6 +184,54 @@
       opacity: 0.8;
     }
 
+    .notification-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin: 14px 0;
+    }
+
+    .notification-button {
+      padding: 8px 12px;
+      border: 1px solid rgba(44, 30, 18, 0.2);
+      border-radius: 10px;
+      background: #FFFFFF;
+      color: var(--dark-brown);
+      font: 500 12px 'Noto Sans Thai', sans-serif;
+      cursor: pointer;
+    }
+
+    .notification-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .notification-status,
+    .notification-connection {
+      font-size: 12px;
+      opacity: 0.75;
+    }
+
+    .booking-notifications {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .booking-notification {
+      padding: 10px 12px;
+      border: 1px solid rgba(197, 160, 89, 0.4);
+      border-radius: 10px;
+      background: #FFFFFF;
+      font-size: 12px;
+    }
+
+    .booking-notification strong,
+    .booking-notification span {
+      display: block;
+    }
+
     .empty-message {
       padding: 14px;
       font-size: 13px;
@@ -243,6 +291,16 @@
     <section class="admin-settings" id="adminQueueSettings" hidden aria-labelledby="adminQueueHeading">
       <h2 id="adminQueueHeading">จัดการคิวจอง</h2>
       <p id="adminQueueMessage">เฉพาะผู้ดูแลระบบเท่านั้นที่เห็นข้อมูลลูกค้าและเปลี่ยนสถานะคิวได้</p>
+      <div class="notification-controls">
+        <button type="button" class="notification-button" id="enableBookingNotifications" onclick="enableBrowserNotifications()">
+          เปิดแจ้งเตือนบนอุปกรณ์
+        </button>
+        <span class="notification-status" id="bookingNotificationPermission" role="status"></span>
+      </div>
+      <p class="notification-connection" id="bookingNotificationConnection" role="status" aria-live="polite">
+        กำลังเตรียมระบบแจ้งเตือน...
+      </p>
+      <div class="booking-notifications" id="bookingNotifications" aria-live="polite"></div>
       <div class="queue-list" id="adminQueueList" aria-live="polite">
         <p class="empty-message">กำลังโหลดรายการคิว...</p>
       </div>
@@ -268,7 +326,12 @@
       cancelled: 'ยกเลิก'
     };
     const completedStatusRetentionMs = 24 * 60 * 60 * 1000;
+    const bookingNotificationLimit = 5;
+    const knownAdminBookingIds = new Set();
     let currentUser = null;
+    let adminRealtimeChannel = null;
+    let adminBookingsInitialized = false;
+    let adminUiEnabled = false;
 
     function isQueueStatusVisible(booking) {
       if (booking.queue_status !== 'completed') return true;
@@ -350,7 +413,7 @@
     }
 
     async function loadAdminQueue() {
-      if (currentUser?.app_metadata?.role !== 'admin') return;
+      if (currentUser?.app_metadata?.role !== 'admin') return false;
 
       const message = document.getElementById('adminQueueMessage');
       const container = document.getElementById('adminQueueList');
@@ -364,9 +427,137 @@
       if (error) {
         message.textContent = `โหลดรายการคิวไม่สำเร็จ: ${error.message}`;
         container.replaceChildren();
+        return false;
+      }
+
+      const bookings = data || [];
+      if (!adminBookingsInitialized) {
+        bookings.forEach(booking => knownAdminBookingIds.add(booking.id));
+        adminBookingsInitialized = true;
+      } else {
+        bookings.forEach(booking => {
+          if (knownAdminBookingIds.has(booking.id)) return;
+          knownAdminBookingIds.add(booking.id);
+          notifyAdminOfNewBooking(booking);
+        });
+      }
+
+      renderQueueItems(container, bookings.filter(isQueueStatusVisible), true);
+      if (!adminRealtimeChannel) subscribeToAdminBookingNotifications();
+      return true;
+    }
+
+    function updateBrowserNotificationPermission() {
+      const button = document.getElementById('enableBookingNotifications');
+      const status = document.getElementById('bookingNotificationPermission');
+      if (!('Notification' in window)) {
+        button.hidden = true;
+        status.textContent = 'เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือนบนอุปกรณ์';
         return;
       }
-      renderQueueItems(container, (data || []).filter(isQueueStatusVisible), true);
+
+      button.hidden = false;
+      if (Notification.permission === 'granted') {
+        button.textContent = 'เปิดแจ้งเตือนบนอุปกรณ์แล้ว';
+        button.disabled = true;
+        status.textContent = 'เมื่อเปิดหน้านี้ค้างไว้ ระบบจะแจ้งเตือนแม้สลับไปหน้าอื่น';
+      } else if (Notification.permission === 'denied') {
+        button.textContent = 'การแจ้งเตือนถูกปิดกั้น';
+        button.disabled = true;
+        status.textContent = 'อนุญาตการแจ้งเตือนได้จากการตั้งค่าเว็บไซต์ในเบราว์เซอร์';
+      } else {
+        button.textContent = 'เปิดแจ้งเตือนบนอุปกรณ์';
+        button.disabled = false;
+        status.textContent = 'กดเพื่ออนุญาตการแจ้งเตือนจากเบราว์เซอร์';
+      }
+    }
+
+    async function enableBrowserNotifications() {
+      if (!('Notification' in window)) {
+        updateBrowserNotificationPermission();
+        return;
+      }
+      try {
+        await Notification.requestPermission();
+        updateBrowserNotificationPermission();
+      } catch (error) {
+        document.getElementById('bookingNotificationPermission').textContent =
+          `ขออนุญาตแจ้งเตือนไม่สำเร็จ: ${error.message}`;
+      }
+    }
+
+    function notifyAdminOfNewBooking(booking) {
+      if (currentUser?.app_metadata?.role !== 'admin') return;
+
+      const notifications = document.getElementById('bookingNotifications');
+      const card = document.createElement('div');
+      card.className = 'booking-notification';
+      const heading = document.createElement('strong');
+      heading.textContent = `มีการจองคิวใหม่: ${booking.queue_number}`;
+      const details = document.createElement('span');
+      details.textContent = `ลูกค้า: ${booking.customer_name || 'ไม่ระบุ'} • แพ็กเกจ: ${booking.packages || 'ไม่ระบุ'}`;
+      card.append(heading, details);
+      notifications.prepend(card);
+      while (notifications.childElementCount > bookingNotificationLimit) {
+        notifications.lastElementChild.remove();
+      }
+
+      if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+        try {
+          const deviceNotification = new Notification('มีการจองคิวใหม่', {
+            body: `คิว ${booking.queue_number} • ${booking.customer_name || 'ไม่ระบุชื่อลูกค้า'}`
+          });
+          deviceNotification.onclick = () => window.focus();
+        } catch (error) {
+          document.getElementById('bookingNotificationPermission').textContent =
+            `แสดงการแจ้งเตือนบนอุปกรณ์ไม่สำเร็จ: ${error.message}`;
+        }
+      }
+    }
+
+    function subscribeToAdminBookingNotifications() {
+      if (currentUser?.app_metadata?.role !== 'admin' || adminRealtimeChannel) return;
+
+      const connection = document.getElementById('bookingNotificationConnection');
+      adminRealtimeChannel = supabaseClient
+        .channel('admin-booking-notifications')
+        .on('postgres_changes', {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'bookings'
+        }, payload => {
+          const booking = payload.new;
+          if (currentUser?.app_metadata?.role !== 'admin' ||
+              !booking?.id ||
+              knownAdminBookingIds.has(booking.id)) return;
+
+          knownAdminBookingIds.add(booking.id);
+          notifyAdminOfNewBooking(booking);
+          loadAdminQueue();
+          loadPublicQueue();
+        })
+        .subscribe(status => {
+          if (currentUser?.app_metadata?.role !== 'admin') return;
+          if (status === 'SUBSCRIBED') {
+            connection.textContent = 'รับแจ้งเตือนการจองแบบเรียลไทม์แล้ว';
+          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+            connection.textContent =
+              'เชื่อมต่อแจ้งเตือนแบบเรียลไทม์ไม่ได้ ระบบยังตรวจสอบคิวใหม่ทุก 30 วินาที';
+          }
+        });
+    }
+
+    function stopAdminBookingNotifications() {
+      if (adminRealtimeChannel) {
+        supabaseClient.removeChannel(adminRealtimeChannel);
+        adminRealtimeChannel = null;
+      }
+      knownAdminBookingIds.clear();
+      adminBookingsInitialized = false;
+      document.getElementById('adminQueueList').replaceChildren();
+      document.getElementById('bookingNotifications').replaceChildren();
+      document.getElementById('bookingNotificationConnection').textContent =
+        'การแจ้งเตือนจะแสดงให้ผู้ดูแลระบบเท่านั้น';
     }
 
     async function updateBookingStatus(bookingId, statusSelect) {
@@ -399,7 +590,15 @@
     function updateAdminQueueVisibility() {
       const isAdmin = currentUser?.app_metadata?.role === 'admin';
       document.getElementById('adminQueueSettings').hidden = !isAdmin;
-      if (isAdmin) window.setTimeout(() => loadAdminQueue(), 0);
+      if (isAdmin === adminUiEnabled) return;
+      adminUiEnabled = isAdmin;
+      if (isAdmin) {
+        document.getElementById('bookingNotificationConnection').textContent =
+          'กำลังเชื่อมต่อระบบแจ้งเตือน...';
+        loadAdminQueue();
+      } else {
+        stopAdminBookingNotifications();
+      }
     }
 
     async function initializeQueuePage() {
@@ -417,6 +616,7 @@
         currentUser = data.session?.user || null;
         updateAdminQueueVisibility();
       }
+      updateBrowserNotificationPermission();
 
       supabaseClient.auth.onAuthStateChange((_event, session) => {
         currentUser = session?.user || null;
@@ -427,7 +627,7 @@
       window.setInterval(() => {
         loadPublicQueue();
         if (currentUser?.app_metadata?.role === 'admin') loadAdminQueue();
-      }, 60_000);
+      }, 30_000);
     }
 
     initializeQueuePage();

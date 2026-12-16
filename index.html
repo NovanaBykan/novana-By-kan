@@ -1019,7 +1019,7 @@
           </div>
         </div>
 
-
+<!-- หมวดไพ่พยากรณ์ -->
         <!-- รายการที่ 2.1 -->
         <div class="service-card" data-category="tarot" data-pkg="pkg-3">
           <div>
@@ -1249,7 +1249,7 @@
             <textarea id="note" rows="3" class="form-control" placeholder="เช่น ต้องการถาม 2 ข้อ เรื่องงานกับความรัก"></textarea>
           </div>
 
-          <button type="submit" class="btn-submit">ยืนยันข้อมูลและส่งคิวเข้า Line</button>
+          <button type="submit" class="btn-submit">ยืนยันจองและส่งรายละเอียดเข้า LINE</button>
         </form>
       </div>
     </section>
@@ -1257,7 +1257,7 @@
     <div class="social-bar" id="contact">
       <a href="https://lin.ee/sFbO8ub" target="_blank" class="social-pill">Line Official</a>
       <a href="https://instagram.com/NOVANABY.KAN" target="_blank" class="social-pill">IG: @NOVANABY.KAN</a>
-      <a href="https://facebook.com" target="_blank" class="social-pill">FB: แม่หมอกานดูดวง</a>
+      <a href="https://www.facebook.com/hisuisan.dodung" target="_blank" class="social-pill">FB: แม่หมอกานดูดวง</a>
     </div>
 
     <footer>
@@ -1858,7 +1858,7 @@
       });
     }
 
-    // บันทึกคิวสมาชิกและส่งรายละเอียดการจองเข้า Line
+    // บันทึกคิวสมาชิกและส่งรายละเอียดการจองเข้า LINE ผ่าน backend
     async function submitBooking(event) {
       event.preventDefault();
       const selectedPackages = Object.entries(packageQuantities)
@@ -1874,10 +1874,6 @@
         return;
       }
 
-      const totalQuantity = selectedPackages.reduce((total, [, quantity]) => total + quantity, 0);
-      const selectedList = selectedPackages
-        .map(([pkgId, quantity]) => `   - ${packageNames[pkgId]} × ${quantity}`)
-        .join('\n');
       const name = getUserName(currentUser);
       const birthDate = document.getElementById('birthDate').value;
       const gender = document.getElementById('gender').value;
@@ -1887,12 +1883,6 @@
       const note = document.getElementById('note').value || '-';
       const client = getConfiguredSupabase();
       if (!client) return;
-
-      const lineWindow = window.open('about:blank', '_blank');
-      if (!lineWindow) {
-        alert('กรุณาอนุญาตให้เปิดหน้าต่างใหม่ เพื่อส่งข้อมูลเข้า Line ค่ะ');
-        return;
-      }
 
       const { data: booking, error } = await client.from('bookings').insert({
         user_id: currentUser.id,
@@ -1904,25 +1894,28 @@
           .map(([pkgId, quantity]) => `${packageNames[pkgId]} × ${quantity}`)
           .join(', '),
         note
-      }).select('queue_number, queue_status').single();
+      }).select('id, queue_number, queue_status').single();
 
       if (error) {
-        lineWindow.close();
         alert(`บันทึกการจองไม่สำเร็จ: ${error.message}`);
         return;
       }
 
-      const message = `สวัสดีค่ะ แม่หมอกาน ต้องการจองคิวดูดวงค่ะ\n` +
-                      `• เลขคิว: ${booking.queue_number}\n` +
-                      `• ชื่อ: ${name}\n` +
-                      `• วันเดือนปีเกิด: ${birthDate}\n` +
-                      `• เวลาเกิด: ${birthTime || 'ไม่ทราบเวลาเกิด'}\n` +
-                      `• เพศ: ${gender}\n` +
-                      `• แพ็กเกจที่เลือก (${totalQuantity} รายการ):\n${selectedList}\n` +
-                      `• รายละเอียด: ${note}`;
-      const lineUrl = `https://line.me/R/oaMessage/@kandudong/?${encodeURIComponent(message)}`;
-      lineWindow.location.href = lineUrl;
-      alert(`จองคิวสำเร็จค่ะ เลขคิว ${booking.queue_number} • สถานะ: ${queueStatusLabels[booking.queue_status]}`);
+      const { error: notificationError } = await client.functions.invoke('line-webhook', {
+        body: { bookingId: booking.id }
+      });
+      if (notificationError) {
+        alert(
+          `บันทึกการจองสำเร็จค่ะ เลขคิว ${booking.queue_number} ` +
+          `แต่ส่งรายละเอียดเข้า LINE ไม่สำเร็จ: ${notificationError.message}`
+        );
+        return;
+      }
+
+      alert(
+        `จองคิวสำเร็จค่ะ เลขคิว ${booking.queue_number} ` +
+        `• สถานะ: ${queueStatusLabels[booking.queue_status]} • ส่งรายละเอียดเข้า LINE แอดมินแล้ว`
+      );
     }
 
     async function initializeAuth() {

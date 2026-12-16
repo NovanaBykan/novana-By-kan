@@ -25,6 +25,7 @@ alter table public.bookings add column if not exists gender text;
 alter table public.bookings add column if not exists queue_number text;
 alter table public.bookings add column if not exists queue_status text;
 alter table public.bookings add column if not exists completed_at timestamptz;
+alter table public.bookings add column if not exists line_notified_at timestamptz;
 alter table public.bookings alter column booking_date drop not null;
 alter table public.bookings alter column booking_time drop not null;
 
@@ -143,6 +144,49 @@ grant insert (user_id, customer_name, birth_date, birth_time, gender, packages, 
 grant update (queue_status) on table public.bookings to authenticated;
 revoke all on sequence public.booking_queue_number_seq from public, anon, authenticated;
 grant usage on sequence public.booking_queue_number_seq to authenticated;
+
+create table if not exists public.line_inbound_messages (
+  line_event_id text primary key,
+  source_type text not null,
+  source_id text,
+  message_type text not null,
+  message_text text not null,
+  queue_number text,
+  received_at timestamptz not null default now(),
+  admin_notified_at timestamptz,
+  customer_replied_at timestamptz
+);
+
+alter table public.line_inbound_messages enable row level security;
+
+drop policy if exists "Admins can read LINE messages" on public.line_inbound_messages;
+create policy "Admins can read LINE messages"
+  on public.line_inbound_messages
+  for select
+  to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
+revoke all on table public.line_inbound_messages from public, anon, authenticated;
+grant select on table public.line_inbound_messages to authenticated;
+
+do $$
+begin
+  if exists (
+    select 1
+    from pg_publication
+    where pubname = 'supabase_realtime'
+      and not puballtables
+  ) and not exists (
+    select 1
+    from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'bookings'
+  ) then
+    execute 'alter publication supabase_realtime add table public.bookings';
+  end if;
+end
+$$;
 
 create or replace view public.queue_board as
   select queue_number, queue_status
