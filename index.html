@@ -12,7 +12,7 @@
       --bg-cream: #FAF7F2;
       --card-white: #FFFFFF;
       --navy-deep: #0F1E3A;
-      --navy-soft: #24385B;
+      --navy-soft: #eae0d4;
       --gold-champagne: #C5A059;
       --gold-light: #F4ECE0;
       --text-muted: #667085;
@@ -73,6 +73,17 @@
       font-weight: 600;
       letter-spacing: 2px;
       color: #FFFFFF;
+
+
+    }
+    .intro-logo {
+      width: 600px;
+      height: 600px;
+      object-fit: cover;
+      margin-bottom: 16px;
+      border-radius: 50%;
+      animation: fadeIn 1s ease-out;
+    
     }
 
     .intro-tagline {
@@ -442,11 +453,12 @@
 <body>
 
   <!-- 1. หน้า Intro เปิดเว็บ -->
-  <div id="intro-screen">
-    <div class="intro-symbols">✧ ☽ ✦ ☾ ✧</div>
-    <div class="intro-brand">Novana by Kan</div>
+ <div id="intro-screen">
+    <img src="logo.png" alt="Novana by Kan Logo" class="intro-logo" />
     <p class="intro-tagline">พื้นที่แห่งคำทำนายและแนวทางชีวิต • ยินดีต้อนรับ</p>
     <button class="btn-enter" onclick="enterSite()">เข้าสู่หน้าพยากรณ์และจองคิว</button>
+  </div>
+    
   </div>
 
   <!-- 2. แถบเมนูนำทาง -->
@@ -469,7 +481,7 @@
         <div>N</div>
       </div>
       <h1>Novana by Kan</h1>
-      <p>พยากรณ์ดวงชะตาด้วยไพ่ทาโรต์ ออราเคิล โหราศาสตร์จีนต้าลิ่วเหริน โป๊ยยี่สี่เถียว เลข 7 ตัว 9 ฐาน และนามศาสตร์</p>
+      <p>พยากรณ์ดวงชะตาด้วยไพ่ทาโรต์ ออราเคิล โหราศาสตร์จีนต้าลิ่วเหริน และนามศาสตร์</p>
       <span class="exp-pill">ประสบการณ์ให้คำปรึกษาเข้าสู่ปีที่ 8</span>
     </header>
 
@@ -488,15 +500,29 @@
       </div>
 
       <div class="service-grid" id="serviceGrid">
-        <!-- รายการที่ 1 -->
+        <!-- รายการที่ 1.1 -->
         <div class="service-card" data-category="chinese">
           <div>
             <div class="card-tag">โหราศาสตร์จีนชั้นสูง • แนะนำ</div>
             <h3>ต้าลิ่วเหริน (Da Liu Ren)</h3>
+                <h2>พิมพ์แชท</h2>
+                    <p>เจาะลึกคำตอบชัดเจนทุกเรื่อง การงาน การเงิน ความรัก ครอบคลุมอดีต ปัจจุบัน และแนวโน้มอนาคต</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">89.- / คำถาม</span>
+            <button class="btn-select" onclick="selectPackage('ต้าลิ่วเหริน (49 บาท/คำถาม)')">เลือกแพ็กเกจนี้</button>
+          </div>
+          
+          <!-- รายการที่ 1.2 -->
+        </div>
+         <div class="service-card" data-category="chinese">
+          <div>
+            <div class="card-tag">โหราศาสตร์จีนชั้นสูง • </div>
+            <h3>ต้าลิ่วเหริน (Da Liu Ren)</h3>
             <p>เจาะลึกคำตอบชัดเจนทุกเรื่อง การงาน การเงิน ความรัก ครอบคลุมอดีต ปัจจุบัน และแนวโน้มอนาคต</p>
           </div>
           <div class="card-footer">
-            <span class="price">49.- / คำถาม</span>
+            <span class="price">89.- / คำถาม</span>
             <button class="btn-select" onclick="selectPackage('ต้าลิ่วเหริน (49 บาท/คำถาม)')">เลือกแพ็กเกจนี้</button>
           </div>
         </div>
