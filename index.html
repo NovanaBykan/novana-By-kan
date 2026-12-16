@@ -915,10 +915,12 @@
       </div>
 
       <div class="category-tabs">
-      <button class="tab-btn active" onclick="filterServices('all', this)">ทั้งหมด</button>
-        <button class="tab-btn" onclick="filterServices('chinese', this)">โหราศาสตร์จีน</button>
+         <button class="tab-btn active" id="chineseFilter" onclick="filterServices('chinese', this)">โหราศาสตร์จีน</button>
         <button class="tab-btn" onclick="filterServices('tarot', this)">ไพ่ทาโรต์ & ออราเคิล</button>
         <button class="tab-btn" onclick="filterServices('numerology', this)">เลขศาสตร์ & สีมงคล</button>
+        <button class="tab-btn" onclick="filterServices('question-pack', this)">แพ็คคำถาม</button>
+        <button class="tab-btn" onclick="filterServices('promotion', this)">โปรโมชั่น</button>
+       
       </div>
 
       <div class="service-grid" id="serviceGrid">
@@ -932,6 +934,24 @@
           </div>
           <div class="card-footer">
             <span class="price">89.- / คำถาม</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-1', -1)" aria-label="ลดจำนวนต้าลิ่วเหรินแบบพิมพ์">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนต้าลิ่วเหรินแบบพิมพ์" onchange="setPackageQuantity('pkg-1', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-1', 1)" aria-label="เพิ่มจำนวนต้าลิ่วเหรินแบบพิมพ์">+</button>
+            </div>
+          </div>
+        </div>
+
+         <!-- รายการที่ 1.1.2 -->
+        <div class="service-card" data-category="chinese" data-pkg="pkg-1">
+          <div>
+            <div class="card-tag">โหราศาสตร์จีนชั้นสูง</div>
+            <h3>หาของหาย</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท 1 คำถาม</div>
+            <p>ใช้ศาสตร์จีนโดบการการจับยาม</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">199.- / คำถาม</span>
             <div class="quantity-control">
               <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-1', -1)" aria-label="ลดจำนวนต้าลิ่วเหรินแบบพิมพ์">−</button>
               <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนต้าลิ่วเหรินแบบพิมพ์" onchange="setPackageQuantity('pkg-1', this.value)" />
@@ -962,7 +982,7 @@
         <!-- รายการที่ 1.3 -->
         <div class="service-card" data-category="chinese" data-pkg="pkg-2">
           <div>
-            <div class="card-tag">โหราศาสตร์จีนชั้นสูง</div>
+            <div class="card-tag">โหราศาสตร์จีนชั้นสูง • แนะนำ</div>
             <h3>ต้าลิ่วเหริน (Da Liu Ren)</h3>
             <div class="sub-type">รูปแบบ: Voice call 30 นาที</div>
             <p>สอบถามและพูดคุยเจาะลึกรายละเอียดแบบสดๆ ครอบคลุมทุกประเด็นที่ต้องการคำตอบชัดเจน
@@ -980,7 +1000,7 @@
         </div>
 
          <!-- รายการที่ 1.4 -->
-        <div class="service-card" data-category="chinese" data-pkg="pkg-2">
+        <div class="service-card" data-category="chinese question-pack" data-pkg="pkg-2">
           <div>
             <div class="card-tag">โหราศาสตร์จีนชั้นสูง</div>
             <h3>ต้าลิ่วเหริน (Da Liu Ren)</h3>
@@ -1000,15 +1020,105 @@
         </div>
 
 
-        <!-- รายการที่ 2 -->
+        <!-- รายการที่ 2.1 -->
         <div class="service-card" data-category="tarot" data-pkg="pkg-3">
           <div>
-            <div class="card-tag">ไพ่ทาโรต์ & ออราเคิล</div>
-            <h3>เปิดไพ่เจาะลึกสถานการณ์</h3>
-            <p>อ่านพลังงานปัจจุบัน ปัญหาที่ติดขัด พร้อมคำแนะนำแนวทางแก้ไขเฉพาะบุคคลอย่างละเอียด</p>
+            <div class="card-tag">ไพ่พยากรณ์</div>
+            <h3>ไพ่ทาโรต์</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท 1 คำถาม</div>
+            <p>ศาสตร์โบราณ ถอดรหัสผ่านสัญลักษณ์และโครงสร้างอย่างเป็นระบบลึกซึ้ง</p>
           </div>
           <div class="card-footer">
-            <span class="price">เริ่มต้น 99.-</span>
+            <span class="price">49-. / คำถาม</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', -1)" aria-label="ลดจำนวนเปิดไพ่ทาโรต์">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนเปิดไพ่ทาโรต์" onchange="setPackageQuantity('pkg-3', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', 1)" aria-label="เพิ่มจำนวนเปิดไพ่ทาโรต์">+</button>
+            </div>
+          </div>
+        </div>
+
+       <!-- รายการที่ 2.2 -->
+        <div class="service-card" data-category="tarot" data-pkg="pkg-3">
+          <div>
+            <div class="card-tag">ไพ่พยากรณ์</div>
+            <h3>ไพ่ออราเคิล</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท 1 คำถาม</div>
+            <p>ภาพเล่าเรื่องราว สื่อสารด้วยพลังงานและข้อความจากจักรวาลอย่างอิสระ เข้าใจง่าย</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">49-. / คำถาม</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', -1)" aria-label="ลดจำนวนเปิดไพ่ทาโรต์">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนเปิดไพ่ทาโรต์" onchange="setPackageQuantity('pkg-3', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', 1)" aria-label="เพิ่มจำนวนเปิดไพ่ทาโรต์">+</button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- รายการที่ 2.2.1 -->
+         <div class="service-card" data-category="tarot" data-pkg="pkg-3">
+          <div>
+            <div class="card-tag">ไพ่พยากรณ์</div>
+            <h3>คำถามพิเศษ</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท 1 คำถาม</div>
+            <p>สิ่งศักดิ์สิทธิ์ สิ่งลี้ลับ เนื้อคู่ ทำนายฝัน ตั้งครรภ์</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">199-. / คำถาม</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', -1)" aria-label="ลดจำนวนเปิดไพ่ทาโรต์">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนเปิดไพ่ทาโรต์" onchange="setPackageQuantity('pkg-3', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', 1)" aria-label="เพิ่มจำนวนเปิดไพ่ทาโรต์">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- รายการที่ 2.3 -->
+        <div class="service-card" data-category="tarot" data-pkg="pkg-3">
+          <div>
+            <div class="card-tag">ไพ่ออราเคิล Oracle</div>
+            <h3>ไพ่พยากรณ์ไม่จำกัดคำถาม</h3>
+            <div class="sub-type">รูปแบบ: Voice call 15 นาที</div>
+            <p>ปรึกษาได้ทุกเรื่อง ถามได้ทุกสิ่ง ภายใต้เวลาที่กำหนด</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">259-.</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', -1)" aria-label="ลดจำนวนเปิดไพ่ทาโรต์">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนเปิดไพ่ทาโรต์" onchange="setPackageQuantity('pkg-3', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', 1)" aria-label="เพิ่มจำนวนเปิดไพ่ทาโรต์">+</button>
+            </div>
+          </div>
+        </div>
+ <!-- รายการที่ 2.4 -->
+        <div class="service-card" data-category="tarot" data-pkg="pkg-3">
+          <div>
+            <div class="card-tag">ไพ่พยากรณ์</div>
+            <h3>ไพ่พยากรณ์ไม่จำกัดคำถาม</h3>
+            <div class="sub-type">รูปแบบ: Voice call 30 นาที</div>
+            <p>ปรึกษาได้ทุกเรื่อง ถามได้ทุกสิ่ง ภายใต้เวลาที่กำหนด</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">499-.</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', -1)" aria-label="ลดจำนวนเปิดไพ่ทาโรต์">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนเปิดไพ่ทาโรต์" onchange="setPackageQuantity('pkg-3', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', 1)" aria-label="เพิ่มจำนวนเปิดไพ่ทาโรต์">+</button>
+            </div>
+          </div>
+        </div>
+
+         <!-- รายการที่ 2.5 -->
+        <div class="service-card" data-category="tarot" data-pkg="pkg-3">
+          <div>
+            <div class="card-tag">ไพ่พยากรณ์</div>
+            <h3>ไพ่พยากรณ์ไม่จำกัดคำถาม</h3>
+            <div class="sub-type">รูปแบบ: Voice call 60 นาที</div>
+            <p>ปรึกษาได้ทุกเรื่อง ถามได้ทุกสิ่ง ภายใต้เวลาที่กำหนด</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">799-.</span>
             <div class="quantity-control">
               <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', -1)" aria-label="ลดจำนวนเปิดไพ่ทาโรต์">−</button>
               <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนเปิดไพ่ทาโรต์" onchange="setPackageQuantity('pkg-3', this.value)" />
@@ -1018,24 +1128,7 @@
         </div>
 
         <!-- รายการที่ 3 -->
-        <div class="service-card" data-category="chinese" data-pkg="pkg-4">
-          <div>
-            <div class="card-tag">โหราศาสตร์จีน & ไทย</div>
-            <h3>วางพื้นดวงโป๊ยยี่สี่เถียว / เลข 7 ตัว</h3>
-            <p>วิเคราะห์โครงสร้างดวงชะตา จังหวะชีวิต จุดแข็ง-จุดระวัง และทิศทางการวางแผนระยะยาว</p>
-          </div>
-          <div class="card-footer">
-            <span class="price">สอบถามเรทราคา</span>
-            <div class="quantity-control">
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-4', -1)" aria-label="ลดจำนวนวางพื้นดวง">−</button>
-              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนวางพื้นดวง" onchange="setPackageQuantity('pkg-4', this.value)" />
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-4', 1)" aria-label="เพิ่มจำนวนวางพื้นดวง">+</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- รายการที่ 4 -->
-        <div class="service-card" data-category="numerology" data-pkg="pkg-5">
+       <div class="service-card" data-category="numerology" data-pkg="pkg-5">
           <div>
             <div class="card-tag">มหาสัตเลข & สีมงคล</div>
             <h3>วิเคราะห์ชื่อ เบอร์มงคล & วอลเปเปอร์</h3>
@@ -1051,7 +1144,12 @@
           </div>
         </div>
       </div>
-    </section>
+   
+
+        <!-- รายการที่ 4 -->
+        
+ </section>
+
 
     <!-- 4. ฟอร์มจองคิว -->
     <section id="booking">
@@ -1235,6 +1333,29 @@
       <button type="button" class="modal-close" onclick="closeModal('profileModal')">&times;</button>
       <h3 style="margin-bottom: 4px;">ข้อมูลสมาชิก</h3>
       <p id="profileDetails" style="font-size: 13px; margin-bottom: 18px; opacity: 0.8;"></p>
+
+      <form id="memberProfileForm" onsubmit="saveMemberProfile(event)">
+        <h4 style="font-size: 14px; margin-bottom: 12px;">แก้ไขข้อมูลวันเกิด</h4>
+        <div class="form-group">
+          <label for="profileBirthdate" class="field-label">วันเดือนปีเกิด</label>
+          <input type="date" id="profileBirthdate" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label for="profileBirthtime" class="field-label">เวลาเกิด (ไม่ทราบให้เว้นว่าง)</label>
+          <input type="time" id="profileBirthtime" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label for="profileGender" class="field-label">เพศ</label>
+          <select id="profileGender" class="form-control">
+            <option value="">เลือกเพศ</option>
+            <option value="หญิง">หญิง</option>
+            <option value="ชาย">ชาย</option>
+            <option value="ไม่ระบุ">ไม่ประสงค์ระบุ</option>
+          </select>
+        </div>
+        <p id="profileSaveStatus" role="status" aria-live="polite" style="font-size: 12px; margin-top: 8px;"></p>
+        <button type="submit" class="btn-submit" id="saveMemberProfileButton">บันทึกข้อมูล</button>
+      </form>
       
       <h4 style="font-size: 14px; margin-bottom: 10px;">ประวัติการจองคิวของฉัน</h4>
       <div id="bookingHistoryList">
@@ -1304,13 +1425,14 @@
       btnElement.classList.add('active');
 
       document.querySelectorAll('.service-card').forEach(card => {
-        if (category === 'all' || card.dataset.category === category) {
+        if (card.dataset.category.split(/\s+/).includes(category)) {
           card.classList.remove('hidden-item');
         } else {
           card.classList.add('hidden-item');
         }
       });
     }
+    filterServices('chinese', document.getElementById('chineseFilter'));
 
     function setPackageQuantity(pkgId, rawQuantity) {
       if (!Object.prototype.hasOwnProperty.call(packageQuantities, pkgId)) return;
@@ -1586,12 +1708,18 @@
 
       if (currentUser) {
         const name = getUserName(currentUser);
+        const metadata = currentUser.user_metadata || {};
         loginBtn.style.display = 'none';
         userBadge.style.display = 'flex';
         document.getElementById('navUserName').textContent = name;
         nameInput.value = name;
         nameInput.readOnly = true;
-        document.getElementById('birthDate').value = currentUser.user_metadata?.birthdate || '';
+        document.getElementById('birthDate').value = metadata.birthdate || '';
+        document.getElementById('birthTime').value = metadata.birthtime || '';
+        document.getElementById('gender').value = metadata.gender || '';
+        const unknownBirthTime = !metadata.birthtime;
+        document.getElementById('unknownBirthTime').checked = unknownBirthTime;
+        toggleUnknownBirthTime(unknownBirthTime);
         const message = document.createElement('span');
         message.textContent = `กำลังจองคิวในชื่อ: คุณ${name}`;
         const profileButton = document.createElement('button');
@@ -1604,6 +1732,10 @@
         userBadge.style.display = 'none';
         nameInput.readOnly = false;
         document.getElementById('birthDate').value = '';
+        document.getElementById('birthTime').value = '';
+        document.getElementById('gender').value = '';
+        document.getElementById('unknownBirthTime').checked = false;
+        toggleUnknownBirthTime(false);
         const message = document.createElement('span');
         message.textContent = 'เข้าสู่ระบบเพื่อรับเลขคิวและติดตามสถานะ';
         const loginButton = document.createElement('button');
@@ -1615,15 +1747,69 @@
       renderSiteStatus();
     }
 
+    function renderProfileDetails() {
+      if (!currentUser) return;
+      const metadata = currentUser.user_metadata || {};
+      document.getElementById('profileDetails').textContent =
+        `ชื่อ: ${getUserName(currentUser)} • อีเมล: ${currentUser.email || ''}` +
+        (metadata.birthdate ? ` • วันเกิด: ${metadata.birthdate}` : '');
+    }
+
+    function populateMemberProfileForm() {
+      const metadata = currentUser?.user_metadata || {};
+      document.getElementById('profileBirthdate').value = metadata.birthdate || '';
+      document.getElementById('profileBirthtime').value = metadata.birthtime || '';
+      document.getElementById('profileGender').value = metadata.gender || '';
+      document.getElementById('profileSaveStatus').textContent = '';
+    }
+
+    async function saveMemberProfile(event) {
+      event.preventDefault();
+      if (!currentUser) {
+        alert('กรุณาเข้าสู่ระบบก่อนแก้ไขข้อมูลสมาชิกค่ะ');
+        return;
+      }
+
+      const client = getConfiguredSupabase();
+      if (!client) return;
+
+      const saveButton = document.getElementById('saveMemberProfileButton');
+      const status = document.getElementById('profileSaveStatus');
+      saveButton.disabled = true;
+      status.textContent = 'กำลังบันทึกข้อมูล...';
+
+      const { data, error } = await client.auth.updateUser({
+        data: {
+          birthdate: document.getElementById('profileBirthdate').value || null,
+          birthtime: document.getElementById('profileBirthtime').value || null,
+          gender: document.getElementById('profileGender').value || null
+        }
+      });
+
+      saveButton.disabled = false;
+      if (error) {
+        status.textContent = `บันทึกข้อมูลไม่สำเร็จ: ${error.message}`;
+        return;
+      }
+      if (!data.user) {
+        status.textContent = 'บันทึกข้อมูลไม่สำเร็จ: ไม่พบข้อมูลสมาชิกที่อัปเดต';
+        return;
+      }
+
+      currentUser = data.user;
+      updateAuthState();
+      renderProfileDetails();
+      populateMemberProfileForm();
+      status.textContent = 'บันทึกข้อมูลแล้ว และนำไปเติมในแบบฟอร์มจองคิวเรียบร้อยค่ะ';
+    }
+
     async function openProfileModal() {
       if (!currentUser) return;
       const client = getConfiguredSupabase();
       if (!client) return;
 
-      const metadata = currentUser.user_metadata || {};
-      document.getElementById('profileDetails').textContent =
-        `ชื่อ: ${getUserName(currentUser)} • อีเมล: ${currentUser.email || ''}` +
-        (metadata.birthdate ? ` • วันเกิด: ${metadata.birthdate}` : '');
+      renderProfileDetails();
+      populateMemberProfileForm();
 
       const historyContainer = document.getElementById('bookingHistoryList');
       historyContainer.replaceChildren();
