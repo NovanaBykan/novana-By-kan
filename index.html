@@ -59,9 +59,13 @@
       pointer-events: none;
     }
 
+    html.skip-intro #intro-screen {
+      display: none;
+    }
+
     .intro-logo {
-      width: 600px;
-      height: 600px;
+      width: 400px;
+      height: 400px;
       object-fit: cover;
       margin-bottom: 25px;
       animation: fadeIn 1s ease-out;
@@ -189,7 +193,25 @@
 
     @media (max-width: 520px) {
       .nav-links {
+        display: flex;
+        gap: 0;
+      }
+
+      .nav-links a:not([href="2.html"]) {
         display: none;
+      }
+
+      .nav-links a[href="2.html"] {
+        font-size: 11px;
+        white-space: nowrap;
+      }
+
+      .nav-inner {
+        gap: 6px;
+      }
+
+      .nav-right {
+        gap: 8px;
       }
     }
 
@@ -597,6 +619,36 @@
       background: var(--gold-champagne);
     }
 
+    .btn-google {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 14px;
+      margin-top: 10px;
+      border: 1px solid rgba(44, 30, 18, 0.18);
+      border-radius: 14px;
+      background: #FFFFFF;
+      color: var(--dark-brown);
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-google:hover {
+      border-color: var(--gold-champagne);
+      background: var(--gold-light);
+    }
+
+    .google-mark {
+      color: #4285F4;
+      font-family: Arial, sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
     /* ================= 5. Modal หน้าต่างล็อกอิน / สมัครสมาชิก / ประวัติ ================= */
     .modal-overlay {
       position: fixed;
@@ -802,6 +854,11 @@
       to { opacity: 1; transform: scale(1); }
     }
   </style>
+  <script>
+    if (new URLSearchParams(window.location.search).get('skipIntro') === '1') {
+      document.documentElement.classList.add('skip-intro');
+    }
+  </script>
 </head>
 <body>
 
@@ -821,6 +878,7 @@
           <a href="#home">หน้าแรก</a>
           <a href="#services">แพ็กเกจ</a>
           <a href="#booking">จองคิว</a>
+          <a href="2.html">สถานะคิว</a>
           <a href="#contact">ติดต่อ</a>
         </div>
         <div class="business-status" id="businessStatus" role="status" aria-live="polite">
@@ -844,8 +902,8 @@
         <img src="logo.png" alt="Novana by Kan" />
       </div>
       <h1>Novana by Kan</h1>
-      <p>พยากรณ์ดวงชะตาด้วยไพ่ทาโรต์ ออราเคิล โหราศาสตร์จีนต้าลิ่วเหริน และนามศาสตร์</p>
-      <span class="exp-pill">ประสบการณ์ให้คำปรึกษาเข้าสู่ปีที่ 8</span>
+      <p>พยากรณ์ดวงชะตาด้วยไพ่ทาโรต์ ไพ่ออราเคิล โหราศาสตร์จีนต้าลิ่วเหริน ฮวงจุ้ย มหาสัตเลข เลขศาสตร์และนามศาสตร์</p>
+      <span class="exp-pill">ประสบการณ์ให้คำปรึกษาเข้าสู่ปีที่ 9</span>
     </header>
 
     <!-- 3. ส่วนแพ็กเกจบริการ -->
@@ -857,7 +915,7 @@
       </div>
 
       <div class="category-tabs">
-        <button class="tab-btn active" onclick="filterServices('all', this)">ทั้งหมด</button>
+      <button class="tab-btn active" onclick="filterServices('all', this)">ทั้งหมด</button>
         <button class="tab-btn" onclick="filterServices('chinese', this)">โหราศาสตร์จีน</button>
         <button class="tab-btn" onclick="filterServices('tarot', this)">ไพ่ทาโรต์ & ออราเคิล</button>
         <button class="tab-btn" onclick="filterServices('numerology', this)">เลขศาสตร์ & สีมงคล</button>
@@ -869,8 +927,8 @@
           <div>
             <div class="card-tag">โหราศาสตร์จีนชั้นสูง • แนะนำ</div>
             <h3>ต้าลิ่วเหริน (Da Liu Ren)</h3>
-            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
-            <p>เจาะลึกคำตอบชัดเจนทุกเรื่อง การงาน การเงิน ความรัก ครอบคลุมอดีต ปัจจุบัน และแนวโน้มอนาคต</p>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท 1 คำถาม</div>
+            <p>ตอบคำถามครอบคลุมทุกประเด็นที่ต้องการคำตอบชัดเจน</p>
           </div>
           <div class="card-footer">
             <span class="price">89.- / คำถาม</span>
@@ -887,11 +945,12 @@
           <div>
             <div class="card-tag">โหราศาสตร์จีนชั้นสูง</div>
             <h3>ต้าลิ่วเหริน (Da Liu Ren)</h3>
-            <div class="sub-type">รูปแบบ: โทรคุยส่วนตัว</div>
+            <div class="sub-type">รูปแบบ: Voice call 15 นาที</div>
             <p>สอบถามและพูดคุยเจาะลึกรายละเอียดแบบสดๆ ครอบคลุมทุกประเด็นที่ต้องการคำตอบชัดเจน</p>
-          </div>
+          <p>**สอบถามเวลาผ่านแชท**</p>
+        </div>
           <div class="card-footer">
-            <span class="price">89.- / คำถาม</span>
+            <span class="price">399-.</span>
             <div class="quantity-control">
               <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-2', -1)" aria-label="ลดจำนวนต้าลิ่วเหรินแบบโทรคุย">−</button>
               <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนต้าลิ่วเหรินแบบโทรคุย" onchange="setPackageQuantity('pkg-2', this.value)" />
@@ -899,6 +958,47 @@
             </div>
           </div>
         </div>
+
+        <!-- รายการที่ 1.3 -->
+        <div class="service-card" data-category="chinese" data-pkg="pkg-2">
+          <div>
+            <div class="card-tag">โหราศาสตร์จีนชั้นสูง</div>
+            <h3>ต้าลิ่วเหริน (Da Liu Ren)</h3>
+            <div class="sub-type">รูปแบบ: Voice call 30 นาที</div>
+            <p>สอบถามและพูดคุยเจาะลึกรายละเอียดแบบสดๆ ครอบคลุมทุกประเด็นที่ต้องการคำตอบชัดเจน
+            </p>
+            <p>**สอบถามเวลาผ่านแชท**</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">699.-</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-2', -1)" aria-label="ลดจำนวนต้าลิ่วเหรินแบบโทรคุย">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนต้าลิ่วเหรินแบบโทรคุย" onchange="setPackageQuantity('pkg-2', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-2', 1)" aria-label="เพิ่มจำนวนต้าลิ่วเหรินแบบโทรคุย">+</button>
+            </div>
+          </div>
+        </div>
+
+         <!-- รายการที่ 1.4 -->
+        <div class="service-card" data-category="chinese" data-pkg="pkg-2">
+          <div>
+            <div class="card-tag">โหราศาสตร์จีนชั้นสูง</div>
+            <h3>ต้าลิ่วเหริน (Da Liu Ren)</h3>
+            <div class="sub-type">รูปแบบ: Voice call 60 นาที</div>
+            <p>สอบถามและพูดคุยเจาะลึกรายละเอียดแบบสดๆ ครอบคลุมทุกประเด็นที่ต้องการคำตอบชัดเจน
+            </p>
+            <p>**สอบถามเวลาผ่านแชท**</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">1299.-</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-2', -1)" aria-label="ลดจำนวนต้าลิ่วเหรินแบบโทรคุย">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนต้าลิ่วเหรินแบบโทรคุย" onchange="setPackageQuantity('pkg-2', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-2', 1)" aria-label="เพิ่มจำนวนต้าลิ่วเหรินแบบโทรคุย">+</button>
+            </div>
+          </div>
+        </div>
+
 
         <!-- รายการที่ 2 -->
         <div class="service-card" data-category="tarot" data-pkg="pkg-3">
@@ -963,7 +1063,7 @@
       <div class="booking-box">
         <!-- แถบสถานะสมาชิกในฟอร์ม -->
         <div class="member-banner" id="bookingMemberBanner">
-          <span>เข้าสู่ระบบเพื่อบันทึกประวัติการจองคิว</span>
+          <span>เข้าสู่ระบบเพื่อรับเลขคิวและติดตามสถานะ</span>
           <button type="button" onclick="openAuthModal('login')">เข้าสู่ระบบ / สมัครสมาชิก</button>
         </div>
 
@@ -978,6 +1078,17 @@
               <label for="birthDate" class="field-label">วันเดือนปีเกิด *</label>
               <input type="date" id="birthDate" class="form-control" required />
             </div>
+            <div class="form-group">
+              <label for="gender" class="field-label">เพศ *</label>
+              <select id="gender" class="form-control" required>
+                <option value="">เลือกเพศ</option>
+                <option value="หญิง">หญิง</option>
+                <option value="ชาย">ชาย</option>
+                <option value="ไม่ระบุ">ไม่ประสงค์ระบุ</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
             <div class="form-group">
               <label for="birthTime" class="field-label" id="birthTimeLabel">เวลาเกิด *</label>
               <input type="time" id="birthTime" class="form-control" required />
@@ -1074,6 +1185,10 @@
 
       <!-- ฟอร์มเข้าสู่ระบบ -->
       <form id="loginForm" onsubmit="handleLogin(event)">
+        <button type="button" class="btn-google" onclick="handleGoogleSignIn()">
+          <span class="google-mark" aria-hidden="true">G</span>
+          เข้าสู่ระบบด้วย Google
+        </button>
         <div class="form-group">
           <label for="loginEmail" class="field-label">อีเมล *</label>
           <input type="email" id="loginEmail" class="form-control" placeholder="ระบุอีเมลที่สมัครไว้" autocomplete="email" required />
@@ -1082,7 +1197,9 @@
           <label class="field-label">รหัสผ่าน *</label>
           <input type="password" id="loginPassword" class="form-control" placeholder="ระบุรหัสผ่าน" required />
         </div>
-        <button type="submit" class="btn-submit">เข้าสู่ระบบ</button>
+        <botton>
+          <button type="submit" class="btn-submit">เข้าสู่ระบบ</button>
+        </botton>
       </form>
 
       <!-- ฟอร์มสมัครสมาชิก -->
@@ -1104,6 +1221,10 @@
           <input type="password" id="regPassword" class="form-control" placeholder="ตั้งรหัสผ่านอย่างน้อย 8 ตัว" minlength="8" required />
         </div>
         <button type="submit" class="btn-submit" id="registerSubmitButton">สมัครสมาชิกและเข้าสู่ระบบ</button>
+        <button type="button" class="btn-google" onclick="handleGoogleSignIn()">
+          <span class="google-mark" aria-hidden="true">G</span>
+          สมัครสมาชิกด้วย Google
+        </button>
       </form>
     </div>
   </div>
@@ -1151,13 +1272,32 @@
     const packageQuantities = Object.fromEntries(
       Object.keys(packageNames).map(pkgId => [pkgId, 0])
     );
+    const queueStatusLabels = {
+      waiting: 'รอคิว',
+      confirmed: 'ยืนยันคิว',
+      in_progress: 'กำลังให้บริการ',
+      completed: 'เสร็จสิ้น',
+      cancelled: 'ยกเลิก'
+    };
+    const completedStatusRetentionMs = 24 * 60 * 60 * 1000;
     let siteIsOnline = null;
     let siteStatusError = null;
+
+    function isQueueStatusVisible(booking) {
+      if (booking.queue_status !== 'completed') return true;
+      const completedAt = Date.parse(booking.completed_at || '');
+      return Number.isFinite(completedAt) &&
+        Date.now() - completedAt < completedStatusRetentionMs;
+    }
 
     function enterSite() {
       document.getElementById('intro-screen').classList.add('hidden');
     }
-    setTimeout(enterSite, 3500);
+    if (document.documentElement.classList.contains('skip-intro')) {
+      enterSite();
+    } else {
+      setTimeout(enterSite, 3500);
+    }
 
     function filterServices(category, btnElement) {
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -1344,7 +1484,28 @@
     }
 
     function getUserName(user) {
-      return user.user_metadata?.name || user.email || 'สมาชิก';
+      return user.user_metadata?.name ||
+        user.user_metadata?.full_name ||
+        user.user_metadata?.display_name ||
+        user.email ||
+        'สมาชิก';
+    }
+
+    async function handleGoogleSignIn() {
+      const client = getConfiguredSupabase();
+      if (!client) return;
+
+      const options = ['http:', 'https:'].includes(window.location.protocol)
+        ? { redirectTo: window.location.href.split(/[?#]/, 1)[0] }
+        : undefined;
+      const { error } = await client.auth.signInWithOAuth({
+        provider: 'google',
+        ...(options ? { options } : {})
+      });
+
+      if (error) {
+        alert(`เข้าสู่ระบบด้วย Google ไม่สำเร็จ: ${error.message}`);
+      }
     }
 
     async function handleRegister(event) {
@@ -1430,6 +1591,7 @@
         document.getElementById('navUserName').textContent = name;
         nameInput.value = name;
         nameInput.readOnly = true;
+        document.getElementById('birthDate').value = currentUser.user_metadata?.birthdate || '';
         const message = document.createElement('span');
         message.textContent = `กำลังจองคิวในชื่อ: คุณ${name}`;
         const profileButton = document.createElement('button');
@@ -1441,8 +1603,9 @@
         loginBtn.style.display = 'inline-block';
         userBadge.style.display = 'none';
         nameInput.readOnly = false;
+        document.getElementById('birthDate').value = '';
         const message = document.createElement('span');
-        message.textContent = 'เข้าสู่ระบบเพื่อบันทึกประวัติการจองคิว';
+        message.textContent = 'เข้าสู่ระบบเพื่อรับเลขคิวและติดตามสถานะ';
         const loginButton = document.createElement('button');
         loginButton.type = 'button';
         loginButton.textContent = 'เข้าสู่ระบบ / สมัครสมาชิก';
@@ -1471,9 +1634,10 @@
 
       const { data: bookings, error } = await client
         .from('bookings')
-        .select('booking_date, booking_time, packages, created_at')
+        .select('booking_date, booking_time, packages, created_at, queue_number, queue_status, completed_at')
         .eq('user_id', currentUser.id)
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(3);
 
       if (error) {
         historyContainer.replaceChildren();
@@ -1499,12 +1663,16 @@
           : `วันที่จอง: ${new Date(booking.created_at).toLocaleString('th-TH')}`;
         const packages = document.createElement('span');
         packages.textContent = `แพ็กเกจ: ${booking.packages}`;
-        item.append(date, document.createElement('br'), packages);
+        const queueStatus = document.createElement('span');
+        queueStatus.textContent = !isQueueStatusVisible(booking)
+          ? `คิว ${booking.queue_number || '-'}`
+          : `คิว ${booking.queue_number || '-'} • ${queueStatusLabels[booking.queue_status] || 'รอคิว'}`;
+        item.append(date, document.createElement('br'), packages, document.createElement('br'), queueStatus);
         historyContainer.appendChild(item);
       });
     }
 
-    // ส่งรายการจองคิวเข้า Line + บันทึกลงประวัติสมาชิก (ถ้าล็อกอินอยู่)
+    // บันทึกคิวสมาชิกและส่งรายละเอียดการจองเข้า Line
     async function submitBooking(event) {
       event.preventDefault();
       const selectedPackages = Object.entries(packageQuantities)
@@ -1514,60 +1682,61 @@
         alert('กรุณาเลือกแพ็กเกจที่ต้องการจองอย่างน้อย 1 รายการค่ะ');
         return;
       }
+      if (!currentUser) {
+        alert('กรุณาเข้าสู่ระบบก่อนจอง เพื่อรับเลขคิวและติดตามสถานะค่ะ');
+        openAuthModal('login');
+        return;
+      }
 
       const totalQuantity = selectedPackages.reduce((total, [, quantity]) => total + quantity, 0);
       const selectedList = selectedPackages
         .map(([pkgId, quantity]) => `   - ${packageNames[pkgId]} × ${quantity}`)
         .join('\n');
-      const name = currentUser
-        ? getUserName(currentUser)
-        : document.getElementById('customerName').value.trim();
+      const name = getUserName(currentUser);
       const birthDate = document.getElementById('birthDate').value;
+      const gender = document.getElementById('gender').value;
       const birthTime = document.getElementById('unknownBirthTime').checked
         ? null
         : document.getElementById('birthTime').value;
       const note = document.getElementById('note').value || '-';
+      const client = getConfiguredSupabase();
+      if (!client) return;
 
-      const message = `สวัสดีค่ะ แม่หมอกาน ต้องการจองคิวดูดวงค่ะ\n` +
-                      `• ชื่อ: ${name}\n` +
-                      `• วันเดือนปีเกิด: ${birthDate}\n` +
-                      `• เวลาเกิด: ${birthTime || 'ไม่ทราบเวลาเกิด'}\n` +
-                      `• แพ็กเกจที่เลือก (${totalQuantity} รายการ):\n${selectedList}\n` +
-                      `• รายละเอียด: ${note}`;
-
-      const lineUrl = `https://line.me/R/oaMessage/@kandudong/?${encodeURIComponent(message)}`;
       const lineWindow = window.open('about:blank', '_blank');
       if (!lineWindow) {
         alert('กรุณาอนุญาตให้เปิดหน้าต่างใหม่ เพื่อส่งข้อมูลเข้า Line ค่ะ');
         return;
       }
 
-      if (currentUser) {
-        const client = getConfiguredSupabase();
-        if (!client) {
-          lineWindow.close();
-          return;
-        }
+      const { data: booking, error } = await client.from('bookings').insert({
+        user_id: currentUser.id,
+        customer_name: name,
+        birth_date: birthDate,
+        birth_time: birthTime,
+        gender,
+        packages: selectedPackages
+          .map(([pkgId, quantity]) => `${packageNames[pkgId]} × ${quantity}`)
+          .join(', '),
+        note
+      }).select('queue_number, queue_status').single();
 
-        const { error } = await client.from('bookings').insert({
-          user_id: currentUser.id,
-          customer_name: name,
-          birth_date: birthDate,
-          birth_time: birthTime,
-          packages: selectedPackages
-            .map(([pkgId, quantity]) => `${packageNames[pkgId]} × ${quantity}`)
-            .join(', '),
-          note
-        });
-
-        if (error) {
-          lineWindow.close();
-          alert(`บันทึกประวัติการจองไม่สำเร็จ: ${error.message}`);
-          return;
-        }
+      if (error) {
+        lineWindow.close();
+        alert(`บันทึกการจองไม่สำเร็จ: ${error.message}`);
+        return;
       }
 
+      const message = `สวัสดีค่ะ แม่หมอกาน ต้องการจองคิวดูดวงค่ะ\n` +
+                      `• เลขคิว: ${booking.queue_number}\n` +
+                      `• ชื่อ: ${name}\n` +
+                      `• วันเดือนปีเกิด: ${birthDate}\n` +
+                      `• เวลาเกิด: ${birthTime || 'ไม่ทราบเวลาเกิด'}\n` +
+                      `• เพศ: ${gender}\n` +
+                      `• แพ็กเกจที่เลือก (${totalQuantity} รายการ):\n${selectedList}\n` +
+                      `• รายละเอียด: ${note}`;
+      const lineUrl = `https://line.me/R/oaMessage/@kandudong/?${encodeURIComponent(message)}`;
       lineWindow.location.href = lineUrl;
+      alert(`จองคิวสำเร็จค่ะ เลขคิว ${booking.queue_number} • สถานะ: ${queueStatusLabels[booking.queue_status]}`);
     }
 
     async function initializeAuth() {

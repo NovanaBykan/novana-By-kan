@@ -1,9 +1,17 @@
+create sequence if not exists public.booking_queue_number_seq;
+
 create table if not exists public.bookings (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
   customer_name text not null,
   birth_date date not null,
   birth_time time,
+  gender text,
+  queue_number text not null default (
+    'Q-' || lpad(nextval('public.booking_queue_number_seq')::text, 6, '0')
+  ),
+  queue_status text not null default 'waiting',
+  completed_at timestamptz,
   booking_date date,
   booking_time text,
   packages text not null,
@@ -13,8 +21,85 @@ create table if not exists public.bookings (
 
 alter table public.bookings add column if not exists birth_date date;
 alter table public.bookings add column if not exists birth_time time;
+alter table public.bookings add column if not exists gender text;
+alter table public.bookings add column if not exists queue_number text;
+alter table public.bookings add column if not exists queue_status text;
+alter table public.bookings add column if not exists completed_at timestamptz;
 alter table public.bookings alter column booking_date drop not null;
 alter table public.bookings alter column booking_time drop not null;
+
+update public.bookings
+set queue_status = 'completed'
+where queue_status is null;
+
+with current_max as (
+  select coalesce(max(substring(queue_number from 3)::bigint), 0) as last_number
+  from public.bookings
+  where queue_number ~ '^Q-[0-9]+$'
+), missing_numbers as (
+  select bookings.id,
+         current_max.last_number + row_number() over (order by bookings.created_at, bookings.id) as queue_number
+  from public.bookings
+  cross join current_max
+  where bookings.queue_number is null
+)
+update public.bookings
+set queue_number = 'Q-' || lpad(missing_numbers.queue_number::text, 6, '0')
+from missing_numbers
+where bookings.id = missing_numbers.id;
+
+select setval(
+  'public.booking_queue_number_seq',
+  greatest(
+    coalesce((
+      select max(substring(queue_number from 3)::bigint) + 1
+      from public.bookings
+      where queue_number ~ '^Q-[0-9]+$'
+    ), 1),
+    (select last_value + case when is_called then 1 else 0 end
+     from public.booking_queue_number_seq)
+  ),
+  false
+);
+
+alter table public.bookings
+  alter column queue_number set default (
+    'Q-' || lpad(nextval('public.booking_queue_number_seq')::text, 6, '0')
+  ),
+  alter column queue_number set not null,
+  alter column queue_status set default 'waiting',
+  alter column queue_status set not null;
+
+create unique index if not exists bookings_queue_number_key
+  on public.bookings (queue_number);
+
+alter table public.bookings
+  drop constraint if exists bookings_queue_status_check;
+alter table public.bookings
+  add constraint bookings_queue_status_check
+  check (queue_status in ('waiting', 'confirmed', 'in_progress', 'completed', 'cancelled'));
+
+create or replace function public.stamp_booking_completed_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.queue_status = 'completed' and old.queue_status is distinct from 'completed' then
+    new.completed_at := now();
+  elsif new.queue_status <> 'completed' then
+    new.completed_at := null;
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.stamp_booking_completed_at() from public, anon, authenticated;
+drop trigger if exists stamp_booking_completed_at on public.bookings;
+create trigger stamp_booking_completed_at
+  before update of queue_status on public.bookings
+  for each row
+  execute function public.stamp_booking_completed_at();
 
 alter table public.bookings enable row level security;
 
@@ -25,6 +110,16 @@ create policy "Members can read their own bookings"
   to authenticated
   using ((select auth.uid()) = user_id);
 
+drop policy if exists "Admins can read all bookings" on public.bookings;
+create policy "Admins can read all bookings"
+  on public.bookings
+  for select
+  to authenticated
+  using (
+    (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+    and (queue_status <> 'completed' or completed_at >= now() - interval '1 day')
+  );
+
 drop policy if exists "Members can create their own bookings" on public.bookings;
 create policy "Members can create their own bookings"
   on public.bookings
@@ -32,7 +127,31 @@ create policy "Members can create their own bookings"
   to authenticated
   with check ((select auth.uid()) = user_id);
 
-grant select, insert on table public.bookings to authenticated;
+drop policy if exists "Admins can update booking status" on public.bookings;
+create policy "Admins can update booking status"
+  on public.bookings
+  for update
+  to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
+revoke all on table public.bookings from public, anon;
+revoke insert, update on table public.bookings from authenticated;
+grant select on table public.bookings to authenticated;
+grant insert (user_id, customer_name, birth_date, birth_time, gender, packages, note)
+  on table public.bookings to authenticated;
+grant update (queue_status) on table public.bookings to authenticated;
+revoke all on sequence public.booking_queue_number_seq from public, anon, authenticated;
+grant usage on sequence public.booking_queue_number_seq to authenticated;
+
+create or replace view public.queue_board as
+  select queue_number, queue_status
+  from public.bookings
+  where queue_status in ('waiting', 'confirmed', 'in_progress')
+     or (queue_status = 'completed' and completed_at >= now() - interval '1 day');
+
+revoke all on table public.queue_board from public, anon, authenticated;
+grant select on table public.queue_board to anon, authenticated;
 
 create table if not exists public.site_status (
   id smallint primary key check (id = 1),
@@ -63,6 +182,8 @@ create policy "Admins can update site status"
 
 grant select on table public.site_status to anon, authenticated;
 grant update on table public.site_status to authenticated;
+
+notify pgrst, 'reload schema';
 
 -- After the admin has registered, run this once with their email in the SQL Editor.
 -- update auth.users

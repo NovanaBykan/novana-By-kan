@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สถานะคิว | Novana by Kan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FAF7F2;
+      --card-white: #FFFFFF;
+      --gold-champagne: #C5A059;
+      --gold-light: #F4ECE0;
+      --dark-brown: #2C1E12;
+      --border-subtle: rgba(44, 30, 18, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(197, 160, 89, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 90% 85%, rgba(236, 220, 200, 0.4) 0%, transparent 50%),
+        var(--bg-cream);
+      color: var(--dark-brown);
+      font-family: 'Noto Sans Thai', sans-serif;
+      line-height: 1.6;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(250, 247, 242, 0.94);
+      border-bottom: 1px solid var(--border-subtle);
+      backdrop-filter: blur(10px);
+      padding: 12px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      color: var(--dark-brown);
+      font-size: 22px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .topbar-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 14px;
+    }
+
+    .topbar-links a {
+      color: var(--dark-brown);
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    .topbar-links a:hover,
+    .topbar-links a[aria-current="page"] {
+      color: var(--gold-champagne);
+    }
+
+    main {
+      width: min(100% - 32px, 720px);
+      margin: 40px auto;
+    }
+
+    .page-heading {
+      margin-bottom: 22px;
+      text-align: center;
+    }
+
+    .page-heading span {
+      color: var(--gold-champagne);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .page-heading h1 {
+      margin-top: 4px;
+      font-size: clamp(24px, 5vw, 32px);
+    }
+
+    .queue-card {
+      padding: 24px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      background: var(--card-white);
+      box-shadow: 0 8px 30px rgba(44, 30, 18, 0.05);
+    }
+
+    .queue-intro {
+      margin-bottom: 16px;
+      font-size: 13px;
+      opacity: 0.75;
+    }
+
+    .queue-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      background: var(--bg-cream);
+      font-size: 13px;
+    }
+
+    .queue-item-details {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .queue-number {
+      font-size: 15px;
+    }
+
+    .queue-status {
+      flex-shrink: 0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--gold-light);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .queue-status-select {
+      max-width: 150px;
+      padding: 7px 9px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      background: #FFFFFF;
+      color: var(--dark-brown);
+      font: 12px 'Noto Sans Thai', sans-serif;
+    }
+
+    .admin-settings {
+      margin-top: 24px;
+      padding: 18px;
+      border: 1px solid rgba(197, 160, 89, 0.4);
+      border-radius: 16px;
+      background: var(--gold-light);
+    }
+
+    .admin-settings[hidden] {
+      display: none;
+    }
+
+    .admin-settings h2 {
+      margin-bottom: 4px;
+      font-size: 17px;
+    }
+
+    .admin-settings p {
+      margin-bottom: 12px;
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .empty-message {
+      padding: 14px;
+      font-size: 13px;
+      opacity: 0.65;
+      text-align: center;
+    }
+
+    footer {
+      margin: 36px 0 20px;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 520px) {
+      .topbar-inner {
+        align-items: flex-start;
+      }
+
+      .topbar-links {
+        gap: 8px 12px;
+      }
+
+      .queue-card {
+        padding: 18px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html?skipIntro=1">Novana</a>
+      <nav class="topbar-links" aria-label="เมนูหลัก">
+        <a href="index.html?skipIntro=1">กลับหน้าหลัก</a>
+        <a href="index.html?skipIntro=1#booking">จองคิว</a>
+        <a href="2.html" aria-current="page">สถานะคิว</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <header class="page-heading">
+      <span>Queue status</span>
+      <h1>สถานะคิว</h1>
+    </header>
+
+    <section class="queue-card" aria-labelledby="publicQueueHeading">
+      <h2 id="publicQueueHeading" style="font-size: 17px; margin-bottom: 6px;">คิวที่กำลังดำเนินการ</h2>
+      <p class="queue-intro">
+        แสดงเฉพาะเลขคิวและสถานะ ไม่มีการเปิดเผยข้อมูลส่วนตัว • สถานะเสร็จสิ้นจะแสดง 24 ชั่วโมงก่อนซ่อนอัตโนมัติ
+      </p>
+      <div class="queue-list" id="publicQueueList" aria-live="polite">
+        <p class="empty-message">กำลังโหลดสถานะคิว...</p>
+      </div>
+    </section>
+
+    <section class="admin-settings" id="adminQueueSettings" hidden aria-labelledby="adminQueueHeading">
+      <h2 id="adminQueueHeading">จัดการคิวจอง</h2>
+      <p id="adminQueueMessage">เฉพาะผู้ดูแลระบบเท่านั้นที่เห็นข้อมูลลูกค้าและเปลี่ยนสถานะคิวได้</p>
+      <div class="queue-list" id="adminQueueList" aria-live="polite">
+        <p class="empty-message">กำลังโหลดรายการคิว...</p>
+      </div>
+    </section>
+
+    <footer>© 2026 Novana by Kan • สงวนลิขสิทธิ์</footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://ddqjsywlekhvgpubvwms.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_YQykVCBwQUPIaJIpnrmv1w_uWHmE4hb';
+    const supabaseClient = window.supabase?.createClient &&
+      SUPABASE_URL.startsWith('https://') &&
+      !SUPABASE_ANON_KEY.includes('ที่นี่')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+    const queueStatusLabels = {
+      waiting: 'รอคิว',
+      confirmed: 'ยืนยันคิว',
+      in_progress: 'กำลังให้บริการ',
+      completed: 'เสร็จสิ้น',
+      cancelled: 'ยกเลิก'
+    };
+    const completedStatusRetentionMs = 24 * 60 * 60 * 1000;
+    let currentUser = null;
+
+    function isQueueStatusVisible(booking) {
+      if (booking.queue_status !== 'completed') return true;
+      const completedAt = Date.parse(booking.completed_at || '');
+      return Number.isFinite(completedAt) &&
+        Date.now() - completedAt < completedStatusRetentionMs;
+    }
+
+    function renderQueueItems(container, bookings, includeCustomerDetails = false) {
+      container.replaceChildren();
+      if (!bookings.length) {
+        const message = document.createElement('p');
+        message.className = 'empty-message';
+        message.textContent = includeCustomerDetails
+          ? 'ยังไม่มีรายการจอง'
+          : 'ยังไม่มีคิวที่กำลังดำเนินการ';
+        container.appendChild(message);
+        return;
+      }
+
+      bookings.forEach(booking => {
+        const item = document.createElement('div');
+        item.className = 'queue-item';
+        const details = document.createElement('div');
+        details.className = 'queue-item-details';
+        const number = document.createElement('strong');
+        number.className = 'queue-number';
+        number.textContent = booking.queue_number;
+        details.appendChild(number);
+
+        if (includeCustomerDetails) {
+          const customer = document.createElement('span');
+          customer.textContent = `ลูกค้า: ${booking.customer_name}`;
+          const packages = document.createElement('span');
+          packages.textContent = `แพ็กเกจ: ${booking.packages}`;
+          const createdAt = document.createElement('span');
+          createdAt.textContent = `จองเมื่อ: ${new Date(booking.created_at).toLocaleString('th-TH')}`;
+          details.append(customer, packages, createdAt);
+        }
+        item.appendChild(details);
+
+        if (includeCustomerDetails) {
+          const statusSelect = document.createElement('select');
+          statusSelect.className = 'queue-status-select';
+          statusSelect.setAttribute('aria-label', `เปลี่ยนสถานะคิว ${booking.queue_number}`);
+          Object.entries(queueStatusLabels).forEach(([value, label]) => {
+            statusSelect.add(new Option(label, value));
+          });
+          statusSelect.value = booking.queue_status;
+          statusSelect.addEventListener('change', () => updateBookingStatus(booking.id, statusSelect));
+          item.appendChild(statusSelect);
+        } else {
+          const status = document.createElement('span');
+          status.className = 'queue-status';
+          status.textContent = queueStatusLabels[booking.queue_status] || 'รอคิว';
+          item.appendChild(status);
+        }
+        container.appendChild(item);
+      });
+    }
+
+    async function loadPublicQueue() {
+      const container = document.getElementById('publicQueueList');
+      if (!supabaseClient) {
+        container.textContent = 'ระบบคิวยังไม่พร้อมใช้งาน';
+        return;
+      }
+
+      const { data, error } = await supabaseClient
+        .from('queue_board')
+        .select('queue_number, queue_status')
+        .order('queue_number', { ascending: true });
+
+      if (error) {
+        container.textContent = `โหลดสถานะคิวไม่สำเร็จ: ${error.message}`;
+        return;
+      }
+      renderQueueItems(container, data || []);
+    }
+
+    async function loadAdminQueue() {
+      if (currentUser?.app_metadata?.role !== 'admin') return;
+
+      const message = document.getElementById('adminQueueMessage');
+      const container = document.getElementById('adminQueueList');
+      message.textContent = 'เฉพาะผู้ดูแลระบบเท่านั้นที่เห็นข้อมูลลูกค้าและเปลี่ยนสถานะคิวได้';
+      container.innerHTML = '<p class="empty-message">กำลังโหลดรายการคิว...</p>';
+      const { data, error } = await supabaseClient
+        .from('bookings')
+        .select('id, customer_name, packages, created_at, queue_number, queue_status, completed_at')
+        .order('created_at', { ascending: true });
+
+      if (error) {
+        message.textContent = `โหลดรายการคิวไม่สำเร็จ: ${error.message}`;
+        container.replaceChildren();
+        return;
+      }
+      renderQueueItems(container, (data || []).filter(isQueueStatusVisible), true);
+    }
+
+    async function updateBookingStatus(bookingId, statusSelect) {
+      if (currentUser?.app_metadata?.role !== 'admin') {
+        alert('เฉพาะผู้ดูแลระบบเท่านั้นที่เปลี่ยนสถานะคิวได้ค่ะ');
+        return;
+      }
+
+      const status = statusSelect.value;
+      if (!Object.prototype.hasOwnProperty.call(queueStatusLabels, status)) {
+        alert('สถานะคิวไม่ถูกต้องค่ะ');
+        await loadAdminQueue();
+        return;
+      }
+
+      statusSelect.disabled = true;
+      const { error } = await supabaseClient
+        .from('bookings')
+        .update({ queue_status: status })
+        .eq('id', bookingId);
+
+      if (error) {
+        alert(`เปลี่ยนสถานะคิวไม่สำเร็จ: ${error.message}`);
+        await loadAdminQueue();
+        return;
+      }
+      await Promise.all([loadAdminQueue(), loadPublicQueue()]);
+    }
+
+    function updateAdminQueueVisibility() {
+      const isAdmin = currentUser?.app_metadata?.role === 'admin';
+      document.getElementById('adminQueueSettings').hidden = !isAdmin;
+      if (isAdmin) window.setTimeout(() => loadAdminQueue(), 0);
+    }
+
+    async function initializeQueuePage() {
+      if (!supabaseClient) {
+        document.getElementById('publicQueueList').textContent =
+          'ระบบคิวยังไม่พร้อมใช้งาน กรุณาตรวจสอบการตั้งค่า Supabase';
+        return;
+      }
+
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error) {
+        document.getElementById('adminQueueMessage').textContent =
+          `ตรวจสอบสถานะผู้ดูแลระบบไม่สำเร็จ: ${error.message}`;
+      } else {
+        currentUser = data.session?.user || null;
+        updateAdminQueueVisibility();
+      }
+
+      supabaseClient.auth.onAuthStateChange((_event, session) => {
+        currentUser = session?.user || null;
+        updateAdminQueueVisibility();
+      });
+
+      await loadPublicQueue();
+      window.setInterval(() => {
+        loadPublicQueue();
+        if (currentUser?.app_metadata?.role === 'admin') loadAdminQueue();
+      }, 60_000);
+    }
+
+    initializeQueuePage();
+  </script>
+</body>
+</html>
