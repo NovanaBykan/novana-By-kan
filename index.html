@@ -11,12 +11,12 @@
     :root {
       --bg-cream: #FAF7F2;
       --card-white: #FFFFFF;
-      --navy-deep: #0F1E3A;
-      --navy-soft: #eae0d4;
+      --beige-warm: #ECDCC8;
+      --beige-soft: #EAE0D4;
       --gold-champagne: #C5A059;
       --gold-light: #F4ECE0;
-      --text-muted: #667085;
-      --border-subtle: rgba(15, 30, 58, 0.08);
+      --dark-brown: #2C1E12;
+      --border-subtle: rgba(44, 30, 18, 0.12);
     }
 
     * {
@@ -30,9 +30,9 @@
       font-family: 'Noto Sans Thai', sans-serif;
       background-color: var(--bg-cream);
       background-image: 
-        radial-gradient(circle at 10% 10%, rgba(197, 160, 89, 0.14) 0%, transparent 45%),
-        radial-gradient(circle at 90% 85%, rgba(15, 30, 58, 0.06) 0%, transparent 50%);
-      color: var(--navy-deep);
+        radial-gradient(circle at 10% 10%, rgba(197, 160, 89, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 90% 85%, rgba(236, 220, 200, 0.4) 0%, transparent 50%);
+      color: var(--dark-brown);
       line-height: 1.6;
       min-height: 100vh;
     }
@@ -41,8 +41,8 @@
     #intro-screen {
       position: fixed;
       inset: 0;
-      background-color: var(--navy-deep);
-      color: var(--bg-cream);
+      background-color: var(--beige-warm);
+      color: var(--dark-brown);
       z-index: 999;
       display: flex;
       flex-direction: column;
@@ -59,45 +59,26 @@
       pointer-events: none;
     }
 
-    .intro-symbols {
-      font-size: 18px;
-      letter-spacing: 10px;
-      color: var(--gold-champagne);
-      margin-bottom: 16px;
-      animation: pulseGlow 2.5s infinite ease-in-out;
-    }
-
-    .intro-brand {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 40px;
-      font-weight: 600;
-      letter-spacing: 2px;
-      color: #FFFFFF;
-
-
-    }
     .intro-logo {
       width: 600px;
       height: 600px;
       object-fit: cover;
-      margin-bottom: 16px;
-      border-radius: 50%;
+      margin-bottom: 25px;
       animation: fadeIn 1s ease-out;
-    
     }
 
     .intro-tagline {
       font-size: 14px;
-      color: rgba(250, 247, 242, 0.75);
-      margin-top: 6px;
-      margin-bottom: 28px;
+      color: var(--dark-brown);
+      margin-top: 4px;
+      margin-bottom: 26px;
     }
 
     .btn-enter {
       padding: 12px 32px;
-      background: transparent;
-      color: var(--gold-champagne);
-      border: 1px solid var(--gold-champagne);
+      background: var(--dark-brown);
+      color: #FFFFFF;
+      border: 1px solid var(--dark-brown);
       border-radius: 999px;
       font-family: 'Noto Sans Thai', sans-serif;
       font-size: 14px;
@@ -108,18 +89,18 @@
 
     .btn-enter:hover {
       background: var(--gold-champagne);
-      color: var(--navy-deep);
+      border-color: var(--gold-champagne);
     }
 
-    /* ================= 2. แถบเมนูนำทางด้านบน ================= */
+    /* ================= 2. แถบเมนูนำทาง + ปุ่มล็อกอิน ================= */
     nav {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(250, 247, 242, 0.88);
+      background: rgba(250, 247, 242, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border-subtle);
-      padding: 14px 20px;
+      padding: 12px 20px;
     }
 
     .nav-inner {
@@ -128,26 +109,33 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
     }
 
     .nav-logo {
       font-family: 'Cormorant Garamond', serif;
       font-size: 22px;
       font-weight: 700;
-      color: var(--navy-deep);
+      color: var(--dark-brown);
       text-decoration: none;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
 
     .nav-links {
       display: flex;
-      gap: 18px;
+      gap: 14px;
     }
 
     .nav-links a {
       text-decoration: none;
       font-size: 13px;
       font-weight: 500;
-      color: var(--navy-soft);
+      color: var(--dark-brown);
       transition: color 0.2s;
     }
 
@@ -155,51 +143,125 @@
       color: var(--gold-champagne);
     }
 
+    .business-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      background: #FFFFFF;
+      color: var(--dark-brown);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .business-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9CA3AF;
+    }
+
+    .business-status.online {
+      border-color: rgba(22, 163, 74, 0.3);
+      color: #166534;
+    }
+
+    .business-status.online .business-status-dot {
+      background: #16A34A;
+    }
+
+    .business-status.offline {
+      border-color: rgba(220, 38, 38, 0.25);
+      color: #991B1B;
+    }
+
+    .business-status.offline .business-status-dot {
+      background: #DC2626;
+    }
+
+    .business-status.error {
+      border-color: rgba(217, 119, 6, 0.3);
+      color: #92400E;
+    }
+
+    @media (max-width: 520px) {
+      .nav-links {
+        display: none;
+      }
+    }
+
+    .btn-auth-nav {
+      padding: 7px 14px;
+      background: var(--dark-brown);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-auth-nav:hover {
+      background: var(--gold-champagne);
+    }
+
+    .user-badge {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--gold-light);
+      border: 1px solid rgba(197, 160, 89, 0.45);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--dark-brown);
+      cursor: pointer;
+    }
+
     /* ================= โครงสร้างหลัก ================= */
     .container {
       max-width: 720px;
       margin: 0 auto;
-      padding: 36px 20px 60px;
+      padding: 36px 20px 80px;
     }
 
-    /* Hero Section */
     .hero {
       text-align: center;
       margin-bottom: 40px;
     }
 
     .avatar-circle {
-      width: 92px;
-      height: 92px;
+      width: 96px;
+      height: 96px;
       margin: 0 auto 16px;
       border-radius: 50%;
       padding: 3px;
-      background: linear-gradient(135deg, var(--gold-champagne), var(--navy-deep));
+      background: linear-gradient(135deg, var(--gold-champagne), var(--dark-brown));
     }
 
-    .avatar-circle div {
+    .avatar-circle img {
       width: 100%;
       height: 100%;
       border-radius: 50%;
+      object-fit: cover;
       background: var(--card-white);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 34px;
-      font-weight: 600;
-      color: var(--navy-deep);
     }
 
     .hero h1 {
       font-family: 'Cormorant Garamond', serif;
       font-size: 36px;
-      color: var(--navy-deep);
+      color: var(--dark-brown);
     }
 
     .hero p {
       font-size: 14px;
-      color: var(--text-muted);
+      color: var(--dark-brown);
       max-width: 480px;
       margin: 6px auto 14px;
     }
@@ -208,14 +270,13 @@
       display: inline-block;
       padding: 5px 16px;
       background: var(--gold-light);
-      color: var(--navy-deep);
-      border: 1px solid rgba(197, 160, 89, 0.35);
+      color: var(--dark-brown);
+      border: 1px solid rgba(197, 160, 89, 0.4);
       border-radius: 999px;
       font-size: 12px;
       font-weight: 500;
     }
 
-    /* หัวข้อแต่ละส่วน */
     .section-header {
       text-align: center;
       margin: 44px 0 20px;
@@ -231,11 +292,18 @@
 
     .section-header h2 {
       font-size: 22px;
-      color: var(--navy-deep);
+      color: var(--dark-brown);
       margin-top: 2px;
     }
 
-    /* ================= 3. เมนูเลือกหมวดหมู่บริการ (Tabs) ================= */
+    .section-sub {
+      font-size: 13px;
+      color: var(--dark-brown);
+      opacity: 0.75;
+      margin-top: 4px;
+    }
+
+    /* ================= 3. เมนูเลือกหมวดหมู่บริการ ================= */
     .category-tabs {
       display: flex;
       flex-wrap: wrap;
@@ -249,7 +317,7 @@
       border-radius: 999px;
       border: 1px solid var(--border-subtle);
       background: var(--card-white);
-      color: var(--navy-soft);
+      color: var(--dark-brown);
       font-family: 'Noto Sans Thai', sans-serif;
       font-size: 13px;
       font-weight: 500;
@@ -258,12 +326,11 @@
     }
 
     .tab-btn.active, .tab-btn:hover {
-      background: var(--navy-deep);
+      background: var(--dark-brown);
       color: #FFFFFF;
-      border-color: var(--navy-deep);
+      border-color: var(--dark-brown);
     }
 
-    /* การ์ดรายการแพ็กเกจ */
     .service-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -278,20 +345,25 @@
 
     .service-card {
       background: var(--card-white);
-      border: 1px solid var(--border-subtle);
+      border: 1.5px solid var(--border-subtle);
       border-radius: 18px;
       padding: 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       transition: all 0.25s ease;
-      box-shadow: 0 4px 16px rgba(15, 30, 58, 0.03);
+      box-shadow: 0 4px 16px rgba(44, 30, 18, 0.04);
     }
 
     .service-card:hover {
-      transform: translateY(-3px);
+      transform: translateY(-2px);
       border-color: var(--gold-champagne);
-      box-shadow: 0 10px 24px rgba(15, 30, 58, 0.07);
+    }
+
+    .service-card.selected {
+      border-color: var(--gold-champagne);
+      background-color: #FFFDF9;
+      box-shadow: 0 8px 24px rgba(197, 160, 89, 0.18);
     }
 
     .service-card.hidden-item {
@@ -307,13 +379,20 @@
 
     .service-card h3 {
       font-size: 16px;
-      color: var(--navy-deep);
-      margin-bottom: 6px;
+      color: var(--dark-brown);
+      margin-bottom: 2px;
+    }
+
+    .service-card .sub-type {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gold-champagne);
+      margin-bottom: 8px;
     }
 
     .service-card p {
       font-size: 13px;
-      color: var(--text-muted);
+      color: var(--dark-brown);
       margin-bottom: 16px;
     }
 
@@ -328,24 +407,7 @@
     .price {
       font-size: 15px;
       font-weight: 600;
-      color: var(--navy-deep);
-    }
-
-    .btn-select {
-      padding: 7px 14px;
-      background: var(--gold-light);
-      color: var(--navy-deep);
-      border: 1px solid rgba(197, 160, 89, 0.4);
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .btn-select:hover {
-      background: var(--gold-champagne);
-      color: #FFFFFF;
+      color: var(--dark-brown);
     }
 
     /* ================= 4. ฟอร์มจองคิว ================= */
@@ -354,31 +416,154 @@
       border: 1px solid var(--border-subtle);
       border-radius: 22px;
       padding: 28px 24px;
-      box-shadow: 0 8px 30px rgba(15, 30, 58, 0.04);
+      box-shadow: 0 8px 30px rgba(44, 30, 18, 0.05);
+    }
+
+    .member-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--gold-light);
+      border: 1px solid rgba(197, 160, 89, 0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      color: var(--dark-brown);
+    }
+
+    .member-banner button {
+      background: none;
+      border: none;
+      color: var(--gold-champagne);
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: underline;
     }
 
     .form-group {
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
-    .form-group label {
+    .form-group label.field-label {
       display: block;
       font-size: 13px;
+      font-weight: 600;
+      color: var(--dark-brown);
+      margin-bottom: 8px;
+    }
+
+    .package-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .package-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      background: var(--bg-cream);
+      border: 1px solid rgba(44, 30, 18, 0.14);
+      border-radius: 12px;
+      font-size: 13.5px;
+      color: var(--dark-brown);
+      transition: all 0.2s ease;
+    }
+
+    .package-name {
+      flex: 1;
+    }
+
+    .package-item:hover {
+      border-color: var(--gold-champagne);
+    }
+
+    .package-item.checked {
+      background: var(--gold-light);
+      border-color: var(--gold-champagne);
       font-weight: 500;
-      color: var(--navy-deep);
-      margin-bottom: 6px;
+    }
+
+    .package-item[hidden] {
+      display: none;
+    }
+
+    .cart-empty {
+      padding: 12px;
+      color: rgba(44, 30, 18, 0.65);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .unknown-time-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .unknown-time-option input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--dark-brown);
+    }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .quantity-btn {
+      width: 32px;
+      height: 32px;
+      border: 1px solid rgba(197, 160, 89, 0.55);
+      border-radius: 9px;
+      background: var(--gold-light);
+      color: var(--dark-brown);
+      font: 600 18px/1 'Noto Sans Thai', sans-serif;
+      cursor: pointer;
+    }
+
+    .quantity-btn:hover {
+      background: var(--gold-champagne);
+      color: #FFFFFF;
+    }
+
+    .package-quantity {
+      width: 58px;
+      height: 32px;
+      padding: 4px;
+      border: 1px solid rgba(44, 30, 18, 0.18);
+      border-radius: 9px;
+      background: #FFFFFF;
+      color: var(--dark-brown);
+      font: 500 14px 'Noto Sans Thai', sans-serif;
+      text-align: center;
     }
 
     .form-control {
       width: 100%;
       padding: 12px 14px;
-      border: 1px solid rgba(15, 30, 58, 0.15);
+      border: 1px solid rgba(44, 30, 18, 0.18);
       border-radius: 12px;
       font-family: 'Noto Sans Thai', sans-serif;
       font-size: 14px;
-      color: var(--navy-deep);
+      color: var(--dark-brown);
       background: var(--bg-cream);
       transition: border-color 0.2s;
+    }
+
+    .form-control::placeholder {
+      color: rgba(44, 30, 18, 0.55);
     }
 
     .form-control:focus {
@@ -397,7 +582,7 @@
       width: 100%;
       padding: 14px;
       margin-top: 8px;
-      background: var(--navy-deep);
+      background: var(--dark-brown);
       color: #FFFFFF;
       border: none;
       border-radius: 14px;
@@ -409,14 +594,182 @@
     }
 
     .btn-submit:hover {
-      background: var(--navy-soft);
+      background: var(--gold-champagne);
     }
 
-    /* ช่องทางติดตามด้านล่าง */
+    /* ================= 5. Modal หน้าต่างล็อกอิน / สมัครสมาชิก / ประวัติ ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 30, 18, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--card-white);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 22px;
+      padding: 28px 24px;
+      position: relative;
+      box-shadow: 0 20px 45px rgba(44, 30, 18, 0.22);
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: var(--dark-brown);
+      cursor: pointer;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 8px;
+      background: none;
+      border: none;
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--dark-brown);
+      opacity: 0.5;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+
+    .auth-tab.active {
+      opacity: 1;
+      border-bottom-color: var(--gold-champagne);
+    }
+
+    .history-item {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .btn-logout {
+      width: 100%;
+      padding: 10px;
+      margin-top: 14px;
+      background: transparent;
+      border: 1px solid rgba(44, 30, 18, 0.25);
+      border-radius: 12px;
+      color: var(--dark-brown);
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-logout:hover {
+      background: #FEE2E2;
+      border-color: #EF4444;
+      color: #B91C1C;
+    }
+
+    .admin-settings {
+      margin: 20px 0 8px;
+      padding: 14px;
+      background: var(--gold-light);
+      border: 1px solid rgba(197, 160, 89, 0.4);
+      border-radius: 12px;
+    }
+
+    #adminStatusSettings[hidden] {
+      display: none;
+    }
+
+    .admin-settings h4 {
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .admin-settings p {
+      margin-bottom: 10px;
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .btn-admin-status {
+      width: 100%;
+      padding: 9px 12px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--dark-brown);
+      color: #FFFFFF;
+      font: 500 13px 'Noto Sans Thai', sans-serif;
+      cursor: pointer;
+    }
+
+    .btn-admin-status:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    /* แถบแจ้งเตือนจำนวนที่เลือกด้านล่างจอ */
+    .floating-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--dark-brown);
+      color: #FFFFFF;
+      padding: 12px 20px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 10px 30px rgba(44, 30, 18, 0.28);
+      z-index: 80;
+      font-size: 13px;
+      transition: transform 0.35s ease;
+      white-space: nowrap;
+    }
+
+    .floating-bar.visible {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .floating-bar a {
+      background: var(--gold-champagne);
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
     .social-bar {
       display: flex;
+      flex-wrap: wrap;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       margin-top: 32px;
     }
 
@@ -427,7 +780,7 @@
       border-radius: 999px;
       text-decoration: none;
       font-size: 13px;
-      color: var(--navy-deep);
+      color: var(--dark-brown);
       font-weight: 500;
       transition: all 0.2s;
     }
@@ -441,35 +794,45 @@
       text-align: center;
       margin-top: 36px;
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--dark-brown);
     }
 
-    @keyframes pulseGlow {
-      0%, 100% { opacity: 0.55; }
-      50% { opacity: 1; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
     }
   </style>
 </head>
 <body>
 
   <!-- 1. หน้า Intro เปิดเว็บ -->
- <div id="intro-screen">
+  <div id="intro-screen">
     <img src="logo.png" alt="Novana by Kan Logo" class="intro-logo" />
     <p class="intro-tagline">พื้นที่แห่งคำทำนายและแนวทางชีวิต • ยินดีต้อนรับ</p>
     <button class="btn-enter" onclick="enterSite()">เข้าสู่หน้าพยากรณ์และจองคิว</button>
-  </div>
-    
   </div>
 
   <!-- 2. แถบเมนูนำทาง -->
   <nav>
     <div class="nav-inner">
       <a href="#home" class="nav-logo">Novana</a>
-      <div class="nav-links">
-        <a href="#home">หน้าแรก</a>
-        <a href="#services">แพ็กเกจดูดวง</a>
-        <a href="#booking">จองคิว</a>
-        <a href="#contact">ติดต่อ</a>
+      <div class="nav-right">
+        <div class="nav-links">
+          <a href="#home">หน้าแรก</a>
+          <a href="#services">แพ็กเกจ</a>
+          <a href="#booking">จองคิว</a>
+          <a href="#contact">ติดต่อ</a>
+        </div>
+        <div class="business-status" id="businessStatus" role="status" aria-live="polite">
+          <span class="business-status-dot" aria-hidden="true"></span>
+          <span id="businessStatusText">กำลังตรวจสอบ</span>
+        </div>
+        <!-- ปุ่มเข้าสู่ระบบ / โปรไฟล์สมาชิก -->
+        <button type="button" class="btn-auth-nav" id="navLoginBtn" onclick="openAuthModal('login')">เข้าสู่ระบบ</button>
+        <div class="user-badge" id="navUserBadge" onclick="openProfileModal()">
+          <span>👤</span>
+          <span id="navUserName">สมาชิก</span>
+        </div>
       </div>
     </div>
   </nav>
@@ -478,18 +841,19 @@
     <!-- ส่วนโปรไฟล์ -->
     <header class="hero">
       <div class="avatar-circle">
-        <div>N</div>
+        <img src="logo.png" alt="Novana by Kan" />
       </div>
       <h1>Novana by Kan</h1>
       <p>พยากรณ์ดวงชะตาด้วยไพ่ทาโรต์ ออราเคิล โหราศาสตร์จีนต้าลิ่วเหริน และนามศาสตร์</p>
       <span class="exp-pill">ประสบการณ์ให้คำปรึกษาเข้าสู่ปีที่ 8</span>
     </header>
 
-    <!-- 3. ส่วนแพ็กเกจบริการ + เมนูเลือกหมวดหมู่ -->
+    <!-- 3. ส่วนแพ็กเกจบริการ -->
     <section id="services">
       <div class="section-header">
         <span>Services & Packages</span>
         <h2>เลือกศาสตร์และแพ็กเกจพยากรณ์</h2>
+        <p class="section-sub">เพิ่มแพ็กเกจลงตะกร้าและปรับจำนวนได้ตามต้องการ</p>
       </div>
 
       <div class="category-tabs">
@@ -501,34 +865,43 @@
 
       <div class="service-grid" id="serviceGrid">
         <!-- รายการที่ 1.1 -->
-        <div class="service-card" data-category="chinese">
+        <div class="service-card" data-category="chinese" data-pkg="pkg-1">
           <div>
             <div class="card-tag">โหราศาสตร์จีนชั้นสูง • แนะนำ</div>
             <h3>ต้าลิ่วเหริน (Da Liu Ren)</h3>
-                <h2>พิมพ์แชท</h2>
-                    <p>เจาะลึกคำตอบชัดเจนทุกเรื่อง การงาน การเงิน ความรัก ครอบคลุมอดีต ปัจจุบัน และแนวโน้มอนาคต</p>
-          </div>
-          <div class="card-footer">
-            <span class="price">89.- / คำถาม</span>
-            <button class="btn-select" onclick="selectPackage('ต้าลิ่วเหริน (49 บาท/คำถาม)')">เลือกแพ็กเกจนี้</button>
-          </div>
-          
-          <!-- รายการที่ 1.2 -->
-        </div>
-         <div class="service-card" data-category="chinese">
-          <div>
-            <div class="card-tag">โหราศาสตร์จีนชั้นสูง • </div>
-            <h3>ต้าลิ่วเหริน (Da Liu Ren)</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
             <p>เจาะลึกคำตอบชัดเจนทุกเรื่อง การงาน การเงิน ความรัก ครอบคลุมอดีต ปัจจุบัน และแนวโน้มอนาคต</p>
           </div>
           <div class="card-footer">
             <span class="price">89.- / คำถาม</span>
-            <button class="btn-select" onclick="selectPackage('ต้าลิ่วเหริน (49 บาท/คำถาม)')">เลือกแพ็กเกจนี้</button>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-1', -1)" aria-label="ลดจำนวนต้าลิ่วเหรินแบบพิมพ์">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนต้าลิ่วเหรินแบบพิมพ์" onchange="setPackageQuantity('pkg-1', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-1', 1)" aria-label="เพิ่มจำนวนต้าลิ่วเหรินแบบพิมพ์">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- รายการที่ 1.2 -->
+        <div class="service-card" data-category="chinese" data-pkg="pkg-2">
+          <div>
+            <div class="card-tag">โหราศาสตร์จีนชั้นสูง</div>
+            <h3>ต้าลิ่วเหริน (Da Liu Ren)</h3>
+            <div class="sub-type">รูปแบบ: โทรคุยส่วนตัว</div>
+            <p>สอบถามและพูดคุยเจาะลึกรายละเอียดแบบสดๆ ครอบคลุมทุกประเด็นที่ต้องการคำตอบชัดเจน</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">89.- / คำถาม</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-2', -1)" aria-label="ลดจำนวนต้าลิ่วเหรินแบบโทรคุย">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนต้าลิ่วเหรินแบบโทรคุย" onchange="setPackageQuantity('pkg-2', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-2', 1)" aria-label="เพิ่มจำนวนต้าลิ่วเหรินแบบโทรคุย">+</button>
+            </div>
           </div>
         </div>
 
         <!-- รายการที่ 2 -->
-        <div class="service-card" data-category="tarot">
+        <div class="service-card" data-category="tarot" data-pkg="pkg-3">
           <div>
             <div class="card-tag">ไพ่ทาโรต์ & ออราเคิล</div>
             <h3>เปิดไพ่เจาะลึกสถานการณ์</h3>
@@ -536,12 +909,16 @@
           </div>
           <div class="card-footer">
             <span class="price">เริ่มต้น 99.-</span>
-            <button class="btn-select" onclick="selectPackage('เปิดไพ่ทาโรต์ & ออราเคิล (เริ่มต้น 99 บาท)')">เลือกแพ็กเกจนี้</button>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', -1)" aria-label="ลดจำนวนเปิดไพ่ทาโรต์">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนเปิดไพ่ทาโรต์" onchange="setPackageQuantity('pkg-3', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', 1)" aria-label="เพิ่มจำนวนเปิดไพ่ทาโรต์">+</button>
+            </div>
           </div>
         </div>
 
         <!-- รายการที่ 3 -->
-        <div class="service-card" data-category="chinese">
+        <div class="service-card" data-category="chinese" data-pkg="pkg-4">
           <div>
             <div class="card-tag">โหราศาสตร์จีน & ไทย</div>
             <h3>วางพื้นดวงโป๊ยยี่สี่เถียว / เลข 7 ตัว</h3>
@@ -549,12 +926,16 @@
           </div>
           <div class="card-footer">
             <span class="price">สอบถามเรทราคา</span>
-            <button class="btn-select" onclick="selectPackage('วางพื้นดวงโป๊ยยี่สี่เถียว / เลข 7 ตัว 9 ฐาน')">เลือกแพ็กเกจนี้</button>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-4', -1)" aria-label="ลดจำนวนวางพื้นดวง">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนวางพื้นดวง" onchange="setPackageQuantity('pkg-4', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-4', 1)" aria-label="เพิ่มจำนวนวางพื้นดวง">+</button>
+            </div>
           </div>
         </div>
 
         <!-- รายการที่ 4 -->
-        <div class="service-card" data-category="numerology">
+        <div class="service-card" data-category="numerology" data-pkg="pkg-5">
           <div>
             <div class="card-tag">มหาสัตเลข & สีมงคล</div>
             <h3>วิเคราะห์ชื่อ เบอร์มงคล & วอลเปเปอร์</h3>
@@ -562,7 +943,11 @@
           </div>
           <div class="card-footer">
             <span class="price">สอบถามเรทราคา</span>
-            <button class="btn-select" onclick="selectPackage('วิเคราะห์ชื่อ-เลขศาสตร์ & วอลเปเปอร์มงคล')">เลือกแพ็กเกจนี้</button>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-5', -1)" aria-label="ลดจำนวนวิเคราะห์ชื่อและเลขศาสตร์">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนวิเคราะห์ชื่อและเลขศาสตร์" onchange="setPackageQuantity('pkg-5', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-5', 1)" aria-label="เพิ่มจำนวนวิเคราะห์ชื่อและเลขศาสตร์">+</button>
+            </div>
           </div>
         </div>
       </div>
@@ -576,52 +961,92 @@
       </div>
 
       <div class="booking-box">
+        <!-- แถบสถานะสมาชิกในฟอร์ม -->
+        <div class="member-banner" id="bookingMemberBanner">
+          <span>เข้าสู่ระบบเพื่อบันทึกประวัติการจองคิว</span>
+          <button type="button" onclick="openAuthModal('login')">เข้าสู่ระบบ / สมัครสมาชิก</button>
+        </div>
+
         <form id="bookingForm" onsubmit="submitBooking(event)">
           <div class="form-group">
-            <label for="customerName">ชื่อเล่น / ชื่อที่ใช้ติดต่อ *</label>
+            <label for="customerName" class="field-label">ชื่อเล่น / ชื่อที่ใช้ติดต่อ *</label>
             <input type="text" id="customerName" class="form-control" placeholder="ระบุชื่อของคุณ" required />
-          </div>
-
-          <div class="form-group">
-            <label for="selectedService">แพ็กเกจที่ต้องการจอง *</label>
-            <select id="selectedService" class="form-control" required>
-              <option value="">-- กรุณาเลือกแพ็กเกจ --</option>
-              <option value="ต้าลิ่วเหริน (49 บาท/คำถาม)">ต้าลิ่วเหริน (49 บาท / คำถาม)</option>
-              <option value="เปิดไพ่ทาโรต์ & ออราเคิล (เริ่มต้น 99 บาท)">เปิดไพ่ทาโรต์ & ออราเคิล (เริ่มต้น 99 บาท)</option>
-              <option value="วางพื้นดวงโป๊ยยี่สี่เถียว / เลข 7 ตัว 9 ฐาน">วางพื้นดวงโป๊ยยี่สี่เถียว / เลข 7 ตัว 9 ฐาน</option>
-              <option value="วิเคราะห์ชื่อ-เลขศาสตร์ & วอลเปเปอร์มงคล">วิเคราะห์ชื่อ-เลขศาสตร์ & วอลเปเปอร์มงคล</option>
-            </select>
           </div>
 
           <div class="form-row">
             <div class="form-group">
-              <label for="bookingDate">วันที่สะดวก *</label>
-              <input type="date" id="bookingDate" class="form-control" required />
+              <label for="birthDate" class="field-label">วันเดือนปีเกิด *</label>
+              <input type="date" id="birthDate" class="form-control" required />
             </div>
             <div class="form-group">
-              <label for="bookingTime">ช่วงเวลาที่สะดวก *</label>
-              <select id="bookingTime" class="form-control" required>
-                <option value="ช่วงบ่าย (13:00 - 17:00 น.)">ช่วงบ่าย (13:00 - 17:00 น.)</option>
-                <option value="ช่วงเย็น (17:00 - 20:00 น.)">ช่วงเย็น (17:00 - 20:00 น.)</option>
-                <option value="ช่วงค่ำ (20:00 - 23:00 น.)">ช่วงค่ำ (20:00 - 23:00 น.)</option>
-                <option value="แบบฝากคำถาม (ไม่ต้องรอคิวสด)">แบบฝากคำถาม (ส่งคำตอบทางแชท)</option>
-              </select>
+              <label for="birthTime" class="field-label" id="birthTimeLabel">เวลาเกิด *</label>
+              <input type="time" id="birthTime" class="form-control" required />
+              <label class="unknown-time-option" for="unknownBirthTime">
+                <input type="checkbox" id="unknownBirthTime" onchange="toggleUnknownBirthTime(this.checked)" />
+                <span>ไม่ทราบเวลาเกิด</span>
+              </label>
             </div>
           </div>
 
           <div class="form-group">
-            <label for="note">รายละเอียดเพิ่มเติม / จำนวนคำถาม (ถ้ามี)</label>
+            <label class="field-label">แพ็กเกจในตะกร้า — รายการที่เลือก</label>
+            <div class="package-list" id="bookingPackageList">
+              <p class="cart-empty" id="emptyPackageCart">ยังไม่มีแพ็กเกจในตะกร้า กรุณาเลือกจากรายการด้านบน</p>
+              <div class="package-item" data-pkg="pkg-1" hidden>
+                <span class="package-name">ต้าลิ่วเหริน - พิมพ์แชท (89 บาท / คำถาม)</span>
+                <div class="quantity-control">
+                  <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-1', -1)" aria-label="ลดจำนวนต้าลิ่วเหรินแบบพิมพ์">−</button>
+                  <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนต้าลิ่วเหรินแบบพิมพ์" onchange="setPackageQuantity('pkg-1', this.value)" />
+                  <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-1', 1)" aria-label="เพิ่มจำนวนต้าลิ่วเหรินแบบพิมพ์">+</button>
+                </div>
+              </div>
+              <div class="package-item" data-pkg="pkg-2" hidden>
+                <span class="package-name">ต้าลิ่วเหริน - โทรคุย (89 บาท / คำถาม)</span>
+                <div class="quantity-control">
+                  <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-2', -1)" aria-label="ลดจำนวนต้าลิ่วเหรินแบบโทรคุย">−</button>
+                  <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนต้าลิ่วเหรินแบบโทรคุย" onchange="setPackageQuantity('pkg-2', this.value)" />
+                  <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-2', 1)" aria-label="เพิ่มจำนวนต้าลิ่วเหรินแบบโทรคุย">+</button>
+                </div>
+              </div>
+              <div class="package-item" data-pkg="pkg-3" hidden>
+                <span class="package-name">เปิดไพ่ทาโรต์ &amp; ออราเคิล (เริ่มต้น 99 บาท)</span>
+                <div class="quantity-control">
+                  <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', -1)" aria-label="ลดจำนวนเปิดไพ่ทาโรต์">−</button>
+                  <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนเปิดไพ่ทาโรต์" onchange="setPackageQuantity('pkg-3', this.value)" />
+                  <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', 1)" aria-label="เพิ่มจำนวนเปิดไพ่ทาโรต์">+</button>
+                </div>
+              </div>
+              <div class="package-item" data-pkg="pkg-4" hidden>
+                <span class="package-name">วางพื้นดวงโป๊ยยี่สี่เถียว / เลข 7 ตัว 9 ฐาน</span>
+                <div class="quantity-control">
+                  <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-4', -1)" aria-label="ลดจำนวนวางพื้นดวง">−</button>
+                  <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนวางพื้นดวง" onchange="setPackageQuantity('pkg-4', this.value)" />
+                  <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-4', 1)" aria-label="เพิ่มจำนวนวางพื้นดวง">+</button>
+                </div>
+              </div>
+              <div class="package-item" data-pkg="pkg-5" hidden>
+                <span class="package-name">วิเคราะห์ชื่อ-เลขศาสตร์ &amp; วอลเปเปอร์มงคล</span>
+                <div class="quantity-control">
+                  <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-5', -1)" aria-label="ลดจำนวนวิเคราะห์ชื่อและเลขศาสตร์">−</button>
+                  <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนวิเคราะห์ชื่อและเลขศาสตร์" onchange="setPackageQuantity('pkg-5', this.value)" />
+                  <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-5', 1)" aria-label="เพิ่มจำนวนวิเคราะห์ชื่อและเลขศาสตร์">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="note" class="field-label">รายละเอียดเพิ่มเติม / จำนวนคำถาม (ถ้ามี)</label>
             <textarea id="note" rows="3" class="form-control" placeholder="เช่น ต้องการถาม 2 ข้อ เรื่องงานกับความรัก"></textarea>
           </div>
 
-          <button type="submit" class="btn-submit">ยืนยันข้อมูลและส่งคิวเข้า Line (@kandudong)</button>
+          <button type="submit" class="btn-submit">ยืนยันข้อมูลและส่งคิวเข้า Line</button>
         </form>
       </div>
     </section>
 
-    <!-- ช่องทางติดต่ออื่นๆ -->
     <div class="social-bar" id="contact">
-      <a href="https://line.me/R/ti/p/@kandudong" target="_blank" class="social-pill">Line: @kandudong</a>
+      <a href="https://lin.ee/sFbO8ub" target="_blank" class="social-pill">Line Official</a>
       <a href="https://instagram.com/NOVANABY.KAN" target="_blank" class="social-pill">IG: @NOVANABY.KAN</a>
       <a href="https://facebook.com" target="_blank" class="social-pill">FB: แม่หมอกานดูดวง</a>
     </div>
@@ -631,20 +1056,113 @@
     </footer>
   </div>
 
+  <!-- แถบลอยสรุปจำนวนที่เลือก -->
+  <div class="floating-bar" id="floatingBar">
+    <span id="selectedCountText">เลือกแล้ว 0 รายการ</span>
+    <a href="#booking">ไปกรอกข้อมูลจองคิว ↓</a>
+  </div>
+
+  <!-- 5. หน้าต่าง Modal เข้าสู่ระบบ / สมัครสมาชิก -->
+  <div class="modal-overlay" id="authModal" onclick="closeModal('authModal')">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <button type="button" class="modal-close" onclick="closeModal('authModal')">&times;</button>
+      
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">เข้าสู่ระบบ</button>
+        <button type="button" class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">สมัครสมาชิกใหม่</button>
+      </div>
+
+      <!-- ฟอร์มเข้าสู่ระบบ -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="loginEmail" class="field-label">อีเมล *</label>
+          <input type="email" id="loginEmail" class="form-control" placeholder="ระบุอีเมลที่สมัครไว้" autocomplete="email" required />
+        </div>
+        <div class="form-group">
+          <label class="field-label">รหัสผ่าน *</label>
+          <input type="password" id="loginPassword" class="form-control" placeholder="ระบุรหัสผ่าน" required />
+        </div>
+        <button type="submit" class="btn-submit">เข้าสู่ระบบ</button>
+      </form>
+
+      <!-- ฟอร์มสมัครสมาชิก -->
+      <form id="registerForm" style="display: none;" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label class="field-label">ชื่อเล่น / ชื่อที่ใช้เรียก *</label>
+          <input type="text" id="regName" class="form-control" placeholder="เช่น คุณกาน" required />
+        </div>
+        <div class="form-group">
+          <label for="regEmail" class="field-label">อีเมล (ใช้สำหรับล็อกอิน) *</label>
+          <input type="email" id="regEmail" class="form-control" placeholder="you@example.com" autocomplete="email" required />
+        </div>
+        <div class="form-group">
+          <label class="field-label">วันเดือนปีเกิด (ไม่บังคับ)</label>
+          <input type="date" id="regBirthdate" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="field-label">ตั้งรหัสผ่าน *</label>
+          <input type="password" id="regPassword" class="form-control" placeholder="ตั้งรหัสผ่านอย่างน้อย 8 ตัว" minlength="8" required />
+        </div>
+        <button type="submit" class="btn-submit" id="registerSubmitButton">สมัครสมาชิกและเข้าสู่ระบบ</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. หน้าต่าง Modal ข้อมูลสมาชิก & ประวัติการจองคิว -->
+  <div class="modal-overlay" id="profileModal" onclick="closeModal('profileModal')">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <button type="button" class="modal-close" onclick="closeModal('profileModal')">&times;</button>
+      <h3 style="margin-bottom: 4px;">ข้อมูลสมาชิก</h3>
+      <p id="profileDetails" style="font-size: 13px; margin-bottom: 18px; opacity: 0.8;"></p>
+      
+      <h4 style="font-size: 14px; margin-bottom: 10px;">ประวัติการจองคิวของฉัน</h4>
+      <div id="bookingHistoryList">
+        <p style="font-size: 13px; opacity: 0.6;">ยังไม่มีประวัติการจองคิว</p>
+      </div>
+
+      <section class="admin-settings" id="adminStatusSettings" hidden>
+        <h4>ตั้งค่าสถานะออนไลน์</h4>
+        <p id="adminStatusDescription">สถานะนี้จะแสดงให้ผู้เข้าชมเว็บไซต์เห็น</p>
+        <button type="button" class="btn-admin-status" id="adminStatusButton" onclick="toggleSiteStatus()">ตั้งเป็นออนไลน์</button>
+      </section>
+
+      <button type="button" class="btn-logout" onclick="handleLogout()">ออกจากระบบ</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // 1. ฟังก์ชันปิดหน้า Intro (และตั้งเวลาปิดอัตโนมัติใน 3.5 วินาทีเผื่อคนไม่กดปุ่ม)
+    const SUPABASE_URL = 'https://ddqjsywlekhvgpubvwms.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_YQykVCBwQUPIaJIpnrmv1w_uWHmE4hb';
+    const supabaseClient = window.supabase?.createClient &&
+      SUPABASE_URL.startsWith('https://') &&
+      !SUPABASE_URL.includes('ที่นี่') &&
+      !SUPABASE_ANON_KEY.includes('ที่นี่')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+    let currentUser = null;
+    const packageNames = {
+      'pkg-1': 'ต้าลิ่วเหริน - พิมพ์แชท (89 บาท / คำถาม)',
+      'pkg-2': 'ต้าลิ่วเหริน - โทรคุย (89 บาท / คำถาม)',
+      'pkg-3': 'เปิดไพ่ทาโรต์ & ออราเคิล (เริ่มต้น 99 บาท)',
+      'pkg-4': 'วางพื้นดวงโป๊ยยี่สี่เถียว / เลข 7 ตัว 9 ฐาน',
+      'pkg-5': 'วิเคราะห์ชื่อ-เลขศาสตร์ & วอลเปเปอร์มงคล'
+    };
+    const packageQuantities = Object.fromEntries(
+      Object.keys(packageNames).map(pkgId => [pkgId, 0])
+    );
+    let siteIsOnline = null;
+    let siteStatusError = null;
+
     function enterSite() {
       document.getElementById('intro-screen').classList.add('hidden');
     }
     setTimeout(enterSite, 3500);
 
-    // 2. ฟังก์ชันกรองหมวดหมู่บริการ
     function filterServices(category, btnElement) {
-      // เปลี่ยนสถานะปุ่ม Active
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
       btnElement.classList.add('active');
 
-      // แสดง/ซ่อนการ์ดตามหมวดหมู่
       document.querySelectorAll('.service-card').forEach(card => {
         if (category === 'all' || card.dataset.category === category) {
           card.classList.remove('hidden-item');
@@ -654,32 +1172,427 @@
       });
     }
 
-    // 3. ฟังก์ชันกดเลือกแพ็กเกจแล้วเลื่อนลงไปใส่ในฟอร์มจองคิวอัตโนมัติ
-    function selectPackage(packageName) {
-      const selectBox = document.getElementById('selectedService');
-      selectBox.value = packageName;
-      document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
+    function setPackageQuantity(pkgId, rawQuantity) {
+      if (!Object.prototype.hasOwnProperty.call(packageQuantities, pkgId)) return;
+
+      const quantity = Number(rawQuantity);
+      if (!Number.isSafeInteger(quantity) || quantity < 0) {
+        alert('กรุณาระบุจำนวนเต็มตั้งแต่ 0 ขึ้นไปค่ะ');
+        document.querySelectorAll(`[data-pkg="${pkgId}"] .package-quantity`).forEach(input => {
+          input.value = packageQuantities[pkgId];
+        });
+        return;
+      }
+
+      packageQuantities[pkgId] = quantity;
+      document.querySelectorAll(`[data-pkg="${pkgId}"]`).forEach(item => {
+        item.querySelectorAll('.package-quantity').forEach(input => {
+          input.value = quantity;
+        });
+        if (item.classList.contains('package-item')) {
+          item.hidden = quantity === 0;
+        }
+        item.classList.toggle(item.classList.contains('service-card') ? 'selected' : 'checked', quantity > 0);
+      });
+
+      const totalQuantity = Object.values(packageQuantities).reduce((total, count) => total + count, 0);
+      const selectedPackageCount = Object.values(packageQuantities).filter(count => count > 0).length;
+      document.getElementById('emptyPackageCart').hidden = totalQuantity > 0;
+      const floatingBar = document.getElementById('floatingBar');
+      if (totalQuantity > 0) {
+        document.getElementById('selectedCountText').textContent =
+          `ตะกร้า ${totalQuantity} รายการ • ${selectedPackageCount} แพ็กเกจ`;
+        floatingBar.classList.add('visible');
+      } else {
+        floatingBar.classList.remove('visible');
+      }
     }
 
-    // 4. ฟังก์ชันส่งข้อมูลฟอร์มจองคิวเข้า Line Official
-    function submitBooking(event) {
+    function changePackageQuantity(pkgId, change) {
+      if (!Object.prototype.hasOwnProperty.call(packageQuantities, pkgId)) return;
+      setPackageQuantity(pkgId, Math.max(0, packageQuantities[pkgId] + change));
+    }
+
+    function renderSiteStatus() {
+      const badge = document.getElementById('businessStatus');
+      const text = document.getElementById('businessStatusText');
+      const adminSettings = document.getElementById('adminStatusSettings');
+      const adminButton = document.getElementById('adminStatusButton');
+      const adminDescription = document.getElementById('adminStatusDescription');
+      const isAdmin = currentUser?.app_metadata?.role === 'admin';
+
+      badge.classList.remove('online', 'offline', 'error');
+      if (siteStatusError) {
+        badge.classList.add('error');
+        text.textContent = 'ตรวจสอบสถานะไม่ได้';
+        badge.title = siteStatusError;
+      } else if (siteIsOnline === true) {
+        badge.classList.add('online');
+        text.textContent = 'ออนไลน์';
+        badge.removeAttribute('title');
+      } else if (siteIsOnline === false) {
+        badge.classList.add('offline');
+        text.textContent = 'ออฟไลน์';
+        badge.removeAttribute('title');
+      } else {
+        text.textContent = 'กำลังตรวจสอบ';
+        badge.removeAttribute('title');
+      }
+
+      adminSettings.hidden = !isAdmin;
+      if (isAdmin) {
+        adminButton.disabled = siteIsOnline === null || !supabaseClient;
+        adminButton.textContent = siteIsOnline ? 'ตั้งเป็นออฟไลน์' : 'ตั้งเป็นออนไลน์';
+        adminDescription.textContent = siteStatusError
+          ? `โหลดสถานะไม่สำเร็จ: ${siteStatusError}`
+          : `สถานะปัจจุบัน: ${siteIsOnline ? 'ออนไลน์' : siteIsOnline === false ? 'ออฟไลน์' : 'กำลังโหลด'}`;
+      }
+    }
+
+    async function loadSiteStatus() {
+      if (!supabaseClient) {
+        siteStatusError = 'ยังไม่ได้ตั้งค่า Supabase';
+        renderSiteStatus();
+        return;
+      }
+
+      const { data, error } = await supabaseClient
+        .from('site_status')
+        .select('is_online')
+        .eq('id', 1)
+        .maybeSingle();
+
+      if (error) {
+        siteStatusError = error.message;
+      } else if (!data) {
+        siteStatusError = 'ไม่พบข้อมูลสถานะเว็บไซต์ กรุณารัน supabase-schema.sql';
+      } else {
+        siteIsOnline = data.is_online;
+        siteStatusError = null;
+      }
+      renderSiteStatus();
+    }
+
+    async function toggleSiteStatus() {
+      if (currentUser?.app_metadata?.role !== 'admin') {
+        alert('เฉพาะผู้ดูแลระบบเท่านั้นที่เปลี่ยนสถานะได้ค่ะ');
+        return;
+      }
+
+      const client = getConfiguredSupabase();
+      if (!client || siteIsOnline === null) return;
+
+      document.getElementById('adminStatusButton').disabled = true;
+      const { data, error } = await client
+        .from('site_status')
+        .update({
+          is_online: !siteIsOnline,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', 1)
+        .select('is_online')
+        .single();
+
+      if (error) {
+        siteStatusError = error.message;
+        renderSiteStatus();
+        alert(`เปลี่ยนสถานะไม่สำเร็จ: ${error.message}`);
+        return;
+      }
+
+      siteIsOnline = data.is_online;
+      siteStatusError = null;
+      renderSiteStatus();
+    }
+
+    function toggleUnknownBirthTime(isUnknown) {
+      const birthTime = document.getElementById('birthTime');
+      birthTime.disabled = isUnknown;
+      birthTime.required = !isUnknown;
+      if (isUnknown) birthTime.value = '';
+      document.getElementById('birthTimeLabel').textContent =
+        isUnknown ? 'เวลาเกิด' : 'เวลาเกิด *';
+    }
+
+    /* ================= ระบบจัดการสมาชิก (Login / Register) ================= */
+    function openAuthModal(tab) {
+      switchAuthTab(tab);
+      document.getElementById('authModal').classList.add('active');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('active');
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('tabLogin').classList.toggle('active', isLogin);
+      document.getElementById('tabRegister').classList.toggle('active', !isLogin);
+      document.getElementById('loginForm').style.display = isLogin ? 'block' : 'none';
+      document.getElementById('registerForm').style.display = isLogin ? 'none' : 'block';
+    }
+
+    function getConfiguredSupabase() {
+      if (!supabaseClient) {
+        const message = window.supabase?.createClient
+          ? 'ตั้งค่า Supabase ไม่ครบ กรุณาตรวจสอบ Project URL และ Publishable/anon key ใน index.html ค่ะ'
+          : 'โหลด Supabase ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตค่ะ';
+        alert(message);
+        return null;
+      }
+      return supabaseClient;
+    }
+
+    function getUserName(user) {
+      return user.user_metadata?.name || user.email || 'สมาชิก';
+    }
+
+    async function handleRegister(event) {
       event.preventDefault();
-      const name = document.getElementById('customerName').value;
-      const service = document.getElementById('selectedService').value;
-      const date = document.getElementById('bookingDate').value;
-      const time = document.getElementById('bookingTime').value;
+      const client = getConfiguredSupabase();
+      if (!client) return;
+
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const birthdate = document.getElementById('regBirthdate').value;
+      const password = document.getElementById('regPassword').value;
+      const { data, error } = await client.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { name, birthdate }
+        }
+      });
+
+      if (error) {
+        alert(`สมัครสมาชิกไม่สำเร็จ: ${error.message}`);
+        return;
+      }
+
+      if (data.session) {
+        currentUser = data.user;
+        closeModal('authModal');
+        updateAuthState();
+        alert(`ยินดีต้อนรับคุณ ${name} สมัครสมาชิกสำเร็จค่ะ`);
+      } else {
+        closeModal('authModal');
+        alert('สมัครสมาชิกแล้ว กรุณาตรวจสอบอีเมลเพื่อยืนยันบัญชีก่อนเข้าสู่ระบบค่ะ');
+      }
+    }
+
+    async function handleLogin(event) {
+      event.preventDefault();
+      const client = getConfiguredSupabase();
+      if (!client) return;
+
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      const { data, error } = await client.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) {
+        alert(`เข้าสู่ระบบไม่สำเร็จ: ${error.message}`);
+        return;
+      }
+
+      currentUser = data.user;
+      closeModal('authModal');
+      updateAuthState();
+    }
+
+    async function handleLogout() {
+      const client = getConfiguredSupabase();
+      if (!client) return;
+
+      const { error } = await client.auth.signOut();
+      if (error) {
+        alert(`ออกจากระบบไม่สำเร็จ: ${error.message}`);
+        return;
+      }
+
+      currentUser = null;
+      closeModal('profileModal');
+      updateAuthState();
+    }
+
+    function updateAuthState() {
+      const loginBtn = document.getElementById('navLoginBtn');
+      const userBadge = document.getElementById('navUserBadge');
+      const banner = document.getElementById('bookingMemberBanner');
+      const nameInput = document.getElementById('customerName');
+
+      if (currentUser) {
+        const name = getUserName(currentUser);
+        loginBtn.style.display = 'none';
+        userBadge.style.display = 'flex';
+        document.getElementById('navUserName').textContent = name;
+        nameInput.value = name;
+        nameInput.readOnly = true;
+        const message = document.createElement('span');
+        message.textContent = `กำลังจองคิวในชื่อ: คุณ${name}`;
+        const profileButton = document.createElement('button');
+        profileButton.type = 'button';
+        profileButton.textContent = 'ดูประวัติการจอง';
+        profileButton.addEventListener('click', openProfileModal);
+        banner.replaceChildren(message, profileButton);
+      } else {
+        loginBtn.style.display = 'inline-block';
+        userBadge.style.display = 'none';
+        nameInput.readOnly = false;
+        const message = document.createElement('span');
+        message.textContent = 'เข้าสู่ระบบเพื่อบันทึกประวัติการจองคิว';
+        const loginButton = document.createElement('button');
+        loginButton.type = 'button';
+        loginButton.textContent = 'เข้าสู่ระบบ / สมัครสมาชิก';
+        loginButton.addEventListener('click', () => openAuthModal('login'));
+        banner.replaceChildren(message, loginButton);
+      }
+      renderSiteStatus();
+    }
+
+    async function openProfileModal() {
+      if (!currentUser) return;
+      const client = getConfiguredSupabase();
+      if (!client) return;
+
+      const metadata = currentUser.user_metadata || {};
+      document.getElementById('profileDetails').textContent =
+        `ชื่อ: ${getUserName(currentUser)} • อีเมล: ${currentUser.email || ''}` +
+        (metadata.birthdate ? ` • วันเกิด: ${metadata.birthdate}` : '');
+
+      const historyContainer = document.getElementById('bookingHistoryList');
+      historyContainer.replaceChildren();
+      const loadingMessage = document.createElement('p');
+      loadingMessage.textContent = 'กำลังโหลดประวัติการจอง...';
+      historyContainer.appendChild(loadingMessage);
+      document.getElementById('profileModal').classList.add('active');
+
+      const { data: bookings, error } = await client
+        .from('bookings')
+        .select('booking_date, booking_time, packages, created_at')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        historyContainer.replaceChildren();
+        alert(`โหลดประวัติการจองไม่สำเร็จ: ${error.message}`);
+        return;
+      }
+
+      historyContainer.replaceChildren();
+      if (bookings.length === 0) {
+        const emptyMessage = document.createElement('p');
+        emptyMessage.style.cssText = 'font-size: 13px; opacity: 0.6;';
+        emptyMessage.textContent = 'ยังไม่มีประวัติการจองคิว';
+        historyContainer.appendChild(emptyMessage);
+        return;
+      }
+
+      bookings.forEach(booking => {
+        const item = document.createElement('div');
+        item.className = 'history-item';
+        const date = document.createElement('strong');
+        date.textContent = booking.booking_date
+          ? `วันที่นัด: ${booking.booking_date}${booking.booking_time ? ` (${booking.booking_time})` : ''}`
+          : `วันที่จอง: ${new Date(booking.created_at).toLocaleString('th-TH')}`;
+        const packages = document.createElement('span');
+        packages.textContent = `แพ็กเกจ: ${booking.packages}`;
+        item.append(date, document.createElement('br'), packages);
+        historyContainer.appendChild(item);
+      });
+    }
+
+    // ส่งรายการจองคิวเข้า Line + บันทึกลงประวัติสมาชิก (ถ้าล็อกอินอยู่)
+    async function submitBooking(event) {
+      event.preventDefault();
+      const selectedPackages = Object.entries(packageQuantities)
+        .filter(([, quantity]) => quantity > 0);
+
+      if (selectedPackages.length === 0) {
+        alert('กรุณาเลือกแพ็กเกจที่ต้องการจองอย่างน้อย 1 รายการค่ะ');
+        return;
+      }
+
+      const totalQuantity = selectedPackages.reduce((total, [, quantity]) => total + quantity, 0);
+      const selectedList = selectedPackages
+        .map(([pkgId, quantity]) => `   - ${packageNames[pkgId]} × ${quantity}`)
+        .join('\n');
+      const name = currentUser
+        ? getUserName(currentUser)
+        : document.getElementById('customerName').value.trim();
+      const birthDate = document.getElementById('birthDate').value;
+      const birthTime = document.getElementById('unknownBirthTime').checked
+        ? null
+        : document.getElementById('birthTime').value;
       const note = document.getElementById('note').value || '-';
 
       const message = `สวัสดีค่ะ แม่หมอกาน ต้องการจองคิวดูดวงค่ะ\n` +
                       `• ชื่อ: ${name}\n` +
-                      `• แพ็กเกจ: ${service}\n` +
-                      `• วันที่: ${date}\n` +
-                      `• ช่วงเวลา: ${time}\n` +
+                      `• วันเดือนปีเกิด: ${birthDate}\n` +
+                      `• เวลาเกิด: ${birthTime || 'ไม่ทราบเวลาเกิด'}\n` +
+                      `• แพ็กเกจที่เลือก (${totalQuantity} รายการ):\n${selectedList}\n` +
                       `• รายละเอียด: ${note}`;
 
       const lineUrl = `https://line.me/R/oaMessage/@kandudong/?${encodeURIComponent(message)}`;
-      window.open(lineUrl, '_blank');
+      const lineWindow = window.open('about:blank', '_blank');
+      if (!lineWindow) {
+        alert('กรุณาอนุญาตให้เปิดหน้าต่างใหม่ เพื่อส่งข้อมูลเข้า Line ค่ะ');
+        return;
+      }
+
+      if (currentUser) {
+        const client = getConfiguredSupabase();
+        if (!client) {
+          lineWindow.close();
+          return;
+        }
+
+        const { error } = await client.from('bookings').insert({
+          user_id: currentUser.id,
+          customer_name: name,
+          birth_date: birthDate,
+          birth_time: birthTime,
+          packages: selectedPackages
+            .map(([pkgId, quantity]) => `${packageNames[pkgId]} × ${quantity}`)
+            .join(', '),
+          note
+        });
+
+        if (error) {
+          lineWindow.close();
+          alert(`บันทึกประวัติการจองไม่สำเร็จ: ${error.message}`);
+          return;
+        }
+      }
+
+      lineWindow.location.href = lineUrl;
     }
+
+    async function initializeAuth() {
+      updateAuthState();
+      await loadSiteStatus();
+      if (!supabaseClient) {
+        return;
+      }
+
+      supabaseClient.auth.onAuthStateChange((_event, session) => {
+        currentUser = session?.user || null;
+        updateAuthState();
+      });
+
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error) {
+        alert(`ตรวจสอบสถานะการเข้าสู่ระบบไม่สำเร็จ: ${error.message}`);
+        return;
+      }
+
+      currentUser = data.session?.user || null;
+      updateAuthState();
+    }
+
+    initializeAuth();
   </script>
 
 </body>
