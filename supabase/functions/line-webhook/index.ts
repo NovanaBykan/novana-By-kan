@@ -35,8 +35,13 @@ type AuthUser = {
   id: string;
 };
 
+type VerifiedLineIdentity = {
+  sub: string;
+  name?: string;
+  picture?: string;
+};
+
 const encoder = new TextEncoder();
-const defaultAutoReply = 'รอแอดมินตอบกลับยืนยันคิว';
 const corsHeaders = {
   'access-control-allow-origin': '*',
   'access-control-allow-headers': 'authorization, apikey, x-client-info, content-type',
@@ -96,8 +101,8 @@ function getEnvironment() {
     lineChannelSecret,
     lineChannelAccessToken,
     lineAdminTarget,
+    lineStandardImageUrl: Deno.env.get('LINE_STANDARD_IMAGE_URL'),
     lineLoginChannelId: Deno.env.get('LINE_LOGIN_CHANNEL_ID'),
-    autoReplyText: Deno.env.get('LINE_AUTO_REPLY_TEXT') || defaultAutoReply
   };
 }
 
@@ -178,35 +183,90 @@ async function fetchLinkedLineUser(
   return rows[0]?.line_user_id || null;
 }
 
-async function isWebsiteBookingCustomer(
+async function fetchLineLinkedUserId(
   supabaseUrl: string,
   serviceRoleKey: string,
   lineUserId: string
-): Promise<boolean> {
-  const linkQuery = new URLSearchParams({
-    line_user_id: `eq.${lineUserId}`,
-    select: 'user_id',
-    limit: '1'
-  });
-  const linkedUsers = await supabaseRequest(
+): Promise<string | null> {
+  const rows = await supabaseRequest(
     supabaseUrl,
     serviceRoleKey,
-    `line_user_links?${linkQuery}`
+    `line_user_links?line_user_id=eq.${encodeURIComponent(lineUserId)}&select=user_id`
   ) as Array<{ user_id: string }>;
-  const userId = linkedUsers[0]?.user_id;
-  if (!userId) return false;
+  return rows[0]?.user_id || null;
+}
 
-  const bookingQuery = new URLSearchParams({
-    user_id: `eq.${userId}`,
-    select: 'id',
-    limit: '1'
+async function verifyLineIdToken(
+  idToken: string,
+  lineLoginChannelId: string
+): Promise<VerifiedLineIdentity | null> {
+  const response = await fetch('https://api.line.me/oauth2/v2.1/verify', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      id_token: idToken,
+      client_id: lineLoginChannelId
+    })
   });
-  const bookings = await supabaseRequest(
+  if (!response.ok) return null;
+
+  const token = await response.json() as {
+    sub?: unknown;
+    name?: unknown;
+    picture?: unknown;
+  };
+  if (typeof token.sub !== 'string' || !/^U[0-9a-f]{32}$/i.test(token.sub)) {
+    return null;
+  }
+  return {
+    sub: token.sub,
+    ...(typeof token.name === 'string' ? { name: token.name.slice(0, 100) } : {}),
+    ...(typeof token.picture === 'string' ? { picture: token.picture } : {})
+  };
+}
+
+async function adminAuthRequest(
+  supabaseUrl: string,
+  serviceRoleKey: string,
+  path: string,
+  method: 'GET' | 'POST' | 'DELETE',
+  body?: Record<string, unknown>
+): Promise<{ response: Response; data: unknown }> {
+  const response = await fetch(`${supabaseUrl}/auth/v1/${path}`, {
+    method,
+    headers: {
+      apikey: serviceRoleKey,
+      authorization: `Bearer ${serviceRoleKey}`,
+      'content-type': 'application/json'
+    },
+    ...(body ? { body: JSON.stringify(body) } : {})
+  });
+  const responseText = await response.text();
+  let data: unknown = null;
+  if (responseText) {
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      data = responseText;
+    }
+  }
+  return { response, data };
+}
+
+async function deleteLineLoginUser(
+  supabaseUrl: string,
+  serviceRoleKey: string,
+  userId: string
+): Promise<void> {
+  const { response, data } = await adminAuthRequest(
     supabaseUrl,
     serviceRoleKey,
-    `bookings?${bookingQuery}`
-  ) as Array<{ id: string }>;
-  return bookings.length > 0;
+    `admin/users/${encodeURIComponent(userId)}`,
+    'DELETE'
+  );
+  if (!response.ok) {
+    console.error('Could not clean up an unused LINE login account:', data);
+  }
 }
 
 async function processLineLink(
@@ -234,19 +294,11 @@ async function processLineLink(
     return jsonResponse({ error: 'Invalid LINE ID token' }, 400);
   }
 
-  const verifyResponse = await fetch('https://api.line.me/oauth2/v2.1/verify', {
-    method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      id_token: body.idToken,
-      client_id: environment.lineLoginChannelId
-    })
-  });
-  if (!verifyResponse.ok) {
-    return jsonResponse({ error: 'LINE account verification failed' }, 401);
-  }
-  const verifiedToken = await verifyResponse.json() as { sub?: string };
-  if (!verifiedToken.sub || !/^U[0-9a-f]{32}$/i.test(verifiedToken.sub)) {
+  const verifiedToken = await verifyLineIdToken(
+    body.idToken,
+    environment.lineLoginChannelId
+  );
+  if (!verifiedToken) {
     return jsonResponse({ error: 'LINE account verification failed' }, 401);
   }
 
@@ -274,6 +326,159 @@ async function processLineLink(
     }
   );
   return jsonResponse({ ok: true, linked: true });
+}
+
+async function processLineLogin(
+  rawBody: string,
+  environment: ReturnType<typeof getEnvironment>
+): Promise<Response> {
+  if (!environment.lineLoginChannelId) {
+    return jsonResponse({ error: 'LINE Login is not configured' }, 503);
+  }
+
+  let body: { idToken?: unknown };
+  try {
+    body = JSON.parse(rawBody);
+  } catch {
+    return jsonResponse({ error: 'Invalid JSON body' }, 400);
+  }
+  if (typeof body.idToken !== 'string' || body.idToken.length > 10_000) {
+    return jsonResponse({ error: 'Invalid LINE ID token' }, 400);
+  }
+
+  const identity = await verifyLineIdToken(
+    body.idToken,
+    environment.lineLoginChannelId
+  );
+  if (!identity) return jsonResponse({ error: 'LINE account verification failed' }, 401);
+
+  let userId = await fetchLineLinkedUserId(
+    environment.supabaseUrl,
+    environment.serviceRoleKey,
+    identity.sub
+  );
+  let createdUserId: string | null = null;
+
+  if (!userId) {
+    const email = `line-${identity.sub.toLowerCase()}@line-login.invalid`;
+    const { response: createResponse, data: createdUser } = await adminAuthRequest(
+      environment.supabaseUrl,
+      environment.serviceRoleKey,
+      'admin/users',
+      'POST',
+      {
+        email,
+        password: crypto.randomUUID(),
+        email_confirm: true,
+        user_metadata: {
+          name: identity.name || 'สมาชิก LINE',
+          ...(identity.picture ? { avatar_url: identity.picture } : {}),
+          auth_provider: 'line'
+        }
+      }
+    );
+
+    if (!createResponse.ok) {
+      userId = await fetchLineLinkedUserId(
+        environment.supabaseUrl,
+        environment.serviceRoleKey,
+        identity.sub
+      );
+      if (!userId) {
+        console.error('Could not create a Supabase account for LINE login:', createdUser);
+        return jsonResponse({ error: 'Could not create a LINE member account' }, 409);
+      }
+    } else {
+      createdUserId = (createdUser as { id?: string } | null)?.id || null;
+      if (!createdUserId) {
+        throw new Error('Supabase did not return the new LINE member account ID');
+      }
+
+      try {
+        await supabaseRequest(
+          environment.supabaseUrl,
+          environment.serviceRoleKey,
+          'line_user_links?on_conflict=line_user_id',
+          {
+            method: 'POST',
+            headers: { prefer: 'resolution=ignore-duplicates,return=minimal' },
+            body: JSON.stringify({
+              user_id: createdUserId,
+              line_user_id: identity.sub
+            })
+          }
+        );
+      } catch (error) {
+        await deleteLineLoginUser(
+          environment.supabaseUrl,
+          environment.serviceRoleKey,
+          createdUserId
+        );
+        throw error;
+      }
+
+      userId = await fetchLineLinkedUserId(
+        environment.supabaseUrl,
+        environment.serviceRoleKey,
+        identity.sub
+      );
+      if (!userId) {
+        await deleteLineLoginUser(
+          environment.supabaseUrl,
+          environment.serviceRoleKey,
+          createdUserId
+        );
+        throw new Error('Could not confirm the LINE account link');
+      }
+      if (userId !== createdUserId) {
+        await deleteLineLoginUser(
+          environment.supabaseUrl,
+          environment.serviceRoleKey,
+          createdUserId
+        );
+      }
+    }
+  }
+
+  if (!userId) {
+    return jsonResponse({ error: 'Could not resolve the LINE member account' }, 500);
+  }
+
+  const { response: userResponse, data: authUserData } = await adminAuthRequest(
+    environment.supabaseUrl,
+    environment.serviceRoleKey,
+    `admin/users/${encodeURIComponent(userId)}`,
+    'GET'
+  );
+  const email = (authUserData as { email?: string } | null)?.email;
+  if (!userResponse.ok || !email) {
+    console.error('Could not load the linked Supabase account for LINE login:', authUserData);
+    return jsonResponse({ error: 'The linked account cannot sign in with LINE' }, 409);
+  }
+
+  const { response: linkResponse, data: generatedLink } = await adminAuthRequest(
+    environment.supabaseUrl,
+    environment.serviceRoleKey,
+    'admin/generate_link',
+    'POST',
+    { type: 'magiclink', email }
+  );
+  const generatedLinkData = generatedLink as {
+    hashed_token?: string;
+    properties?: { hashed_token?: string };
+  } | null;
+  const tokenHash = generatedLinkData?.hashed_token ||
+    generatedLinkData?.properties?.hashed_token;
+  if (!linkResponse.ok || !tokenHash) {
+    console.error('Could not create a Supabase session for LINE login:', generatedLink);
+    return jsonResponse({ error: 'Could not complete LINE sign-in' }, 500);
+  }
+
+  return jsonResponse({
+    ok: true,
+    tokenHash,
+    verificationType: 'magiclink'
+  });
 }
 
 async function processLineLinkStatus(
@@ -336,22 +541,27 @@ async function processMessageEvent(
   const storedMessage = rows[0];
   if (!storedMessage) throw new Error('Stored LINE message could not be loaded');
 
-  if (
-    !storedMessage.customer_replied_at &&
-    event.replyToken &&
-    source.type === 'user' &&
-    source.userId
-  ) {
-    const isBookingCustomer = await isWebsiteBookingCustomer(
-      environment.supabaseUrl,
-      environment.serviceRoleKey,
-      source.userId
-    );
-    if (!isBookingCustomer) return;
+  const isStandardKeyword = messageType === 'text' &&
+    messageText.trim().toLowerCase() === 'standard';
+  if (isStandardKeyword && source.type === 'user') {
+    if (storedMessage.customer_replied_at) return;
+    if (!event.replyToken) throw new Error('LINE Standard keyword event is missing its reply token');
+    if (!environment.lineStandardImageUrl) {
+      throw new Error('LINE_STANDARD_IMAGE_URL is not configured for the Standard keyword');
+    }
+
+    const imageUrl = new URL(environment.lineStandardImageUrl);
+    if (imageUrl.protocol !== 'https:') {
+      throw new Error('LINE_STANDARD_IMAGE_URL must use HTTPS');
+    }
 
     await sendLineMessage(environment.lineChannelAccessToken, 'reply', {
       replyToken: event.replyToken,
-      messages: [{ type: 'text', text: environment.autoReplyText }]
+      messages: [{
+        type: 'image',
+        originalContentUrl: imageUrl.toString(),
+        previewImageUrl: imageUrl.toString()
+      }]
     });
     await supabaseRequest(
       environment.supabaseUrl,
@@ -573,6 +783,9 @@ Deno.serve(async request => {
         action = (JSON.parse(rawBody) as { action?: unknown }).action;
       } catch {
         action = undefined;
+      }
+      if (action === 'line-login') {
+        return await processLineLogin(rawBody, environment);
       }
       if (action === 'link-line') {
         return await processLineLink(rawBody, request.headers, environment);

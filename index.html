@@ -535,6 +535,24 @@
       transform: none;
     }
 
+    .booking-success-actions {
+      margin-top: 16px;
+      padding: 16px;
+      border: 1px solid rgba(6, 199, 85, 0.24);
+      border-radius: 16px;
+      background: rgba(6, 199, 85, 0.06);
+    }
+
+    .booking-success-actions[hidden] {
+      display: none;
+    }
+
+    .booking-success-actions p {
+      margin-bottom: 12px;
+      color: var(--dark-brown);
+      font-size: 13px;
+    }
+
     .line-connect-prompt[hidden],
     .btn-line-connect[hidden] {
       display: none;
@@ -771,6 +789,51 @@
     .btn-google:hover {
       border-color: var(--gold-champagne);
       background: var(--gold-light);
+    }
+
+    .btn-line-login {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 14px;
+      margin-top: 10px;
+      border: 1px solid #06C755;
+      border-radius: 14px;
+      background: #06C755;
+      color: #FFFFFF;
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-line-login:hover {
+      background: #05A94A;
+    }
+
+    .btn-line-login:disabled {
+      cursor: wait;
+      opacity: 0.65;
+    }
+
+    .line-login-mark {
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .line-login-status,
+    .line-login-hint {
+      margin-top: 8px;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .line-login-hint {
+      opacity: 0.7;
     }
 
     .google-mark {
@@ -2021,6 +2084,12 @@
           <button type="submit" class="btn-submit" id="bookingSubmitButton">
             เชื่อม LINE และยืนยันการจอง
           </button>
+          <div class="booking-success-actions" id="bookingSuccessActions" hidden>
+            <p id="bookingSuccessMessage" role="status" aria-live="polite"></p>
+            <a class="btn-line-connect" id="bookingQueueChatLink" target="_blank" rel="noopener noreferrer">
+              เปิดแชท LINE OA เพื่อส่งเลขคิว
+            </a>
+          </div>
         </form>
       </div>
     </section>
@@ -2051,12 +2120,21 @@
         <button type="button" class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">เข้าสู่ระบบ</button>
         <button type="button" class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">สมัครสมาชิกใหม่</button>
       </div>
+      <p class="line-login-status" id="lineLoginStatus" role="status" aria-live="polite"></p>
+      <p class="line-login-hint">
+        LINE ที่ยังไม่เคยเชื่อมกับสมาชิกเดิมจะสร้างบัญชีใหม่อัตโนมัติ
+        หากมีประวัติการจองเดิม กรุณาเข้าสู่ระบบบัญชีนั้นและเชื่อม LINE ก่อน
+      </p>
 
       <!-- ฟอร์มเข้าสู่ระบบ -->
       <form id="loginForm" onsubmit="handleLogin(event)">
         <button type="button" class="btn-google" onclick="handleGoogleSignIn()">
           <span class="google-mark" aria-hidden="true">G</span>
           เข้าสู่ระบบด้วย Google
+        </button>
+        <button type="button" class="btn-line-login" id="loginLineSignInButton" onclick="handleLineSignIn()">
+          <span class="line-login-mark" aria-hidden="true">LINE</span>
+          เข้าสู่ระบบด้วย LINE
         </button>
         <div class="form-group">
           <label for="loginEmail" class="field-label">อีเมล *</label>
@@ -2093,6 +2171,10 @@
         <button type="button" class="btn-google" onclick="handleGoogleSignIn()">
           <span class="google-mark" aria-hidden="true">G</span>
           สมัครสมาชิกด้วย Google
+        </button>
+        <button type="button" class="btn-line-login" id="registerLineSignInButton" onclick="handleLineSignIn()">
+          <span class="line-login-mark" aria-hidden="true">LINE</span>
+          สมัครสมาชิก / เข้าสู่ระบบด้วย LINE
         </button>
       </form>
     </div>
@@ -2164,7 +2246,11 @@
       : null;
     let currentUser = null;
     let lineAccountLinked = false;
+    let lineLiffLoggedIn = false;
+    let lineLiffInClient = false;
+    let liffInitialization = null;
     let lineLinkStatusMessage = '';
+    let lineLoginInProgress = false;
     let bookingSubmissionInProgress = false;
     const packageCatalog = {};
     const packageQuantities = {};
@@ -2550,6 +2636,123 @@
       }
     }
 
+    function setLineLoginStatus(message) {
+      document.getElementById('lineLoginStatus').textContent = message;
+    }
+
+    function updateLineLoginButtons() {
+      ['loginLineSignInButton', 'registerLineSignInButton'].forEach(id => {
+        const button = document.getElementById(id);
+        button.disabled = lineLoginInProgress;
+        if (lineLoginInProgress) {
+          button.textContent = 'กำลังเข้าสู่ระบบด้วย LINE...';
+        } else {
+          const label = id === 'loginLineSignInButton'
+            ? 'เข้าสู่ระบบด้วย LINE'
+            : 'สมัครสมาชิก / เข้าสู่ระบบด้วย LINE';
+          const mark = document.createElement('span');
+          mark.className = 'line-login-mark';
+          mark.textContent = 'LINE';
+          mark.setAttribute('aria-hidden', 'true');
+          button.replaceChildren(mark, document.createTextNode(label));
+        }
+      });
+    }
+
+    function clearLineLoginReturnMarker() {
+      const url = new URL(window.location.href);
+      if (!url.searchParams.has('line_login')) return;
+      url.searchParams.delete('line_login');
+      window.history.replaceState(window.history.state, '', url);
+    }
+
+    async function handleLineSignIn({ silent = false, fromRedirect = false } = {}) {
+      if (lineLoginInProgress) return;
+      if (!supabaseClient) {
+        setLineLoginStatus('ระบบสมาชิกยังไม่พร้อม กรุณาลองใหม่ภายหลังค่ะ');
+        if (!silent) openAuthModal('login');
+        return;
+      }
+
+      lineLoginInProgress = true;
+      updateLineLoginButtons();
+      let redirecting = false;
+      try {
+        await initializeLiffSdk();
+        if (!window.liff.isLoggedIn()) {
+          if (fromRedirect) {
+            clearLineLoginReturnMarker();
+            setLineLoginStatus('ยังเข้าสู่ระบบ LINE ไม่สำเร็จ กรุณากดปุ่ม LINE เพื่อลองอีกครั้งค่ะ');
+            openAuthModal('login');
+            return;
+          }
+
+          const redirectUrl = new URL(window.location.href);
+          redirectUrl.searchParams.set('line_login', '1');
+          window.liff.login({ redirectUri: redirectUrl.toString() });
+          redirecting = true;
+          return;
+        }
+
+        const friendship = await window.liff.getFriendship();
+        if (!friendship.friendFlag) {
+          await window.liff.requestFriendship();
+          const updatedFriendship = await window.liff.getFriendship();
+          if (!updatedFriendship.friendFlag) {
+            throw new Error('กรุณาเพิ่ม LINE Official Account ของร้านเป็นเพื่อนก่อนค่ะ');
+          }
+        }
+
+        const idToken = window.liff.getIDToken();
+        if (!idToken) throw new Error('ยืนยันบัญชี LINE ไม่สำเร็จ กรุณาลองใหม่ค่ะ');
+
+        const { data: loginData, error: loginError } =
+          await supabaseClient.functions.invoke('line-webhook', {
+            body: { action: 'line-login', idToken }
+          });
+        if (loginError) throw new Error(loginError.message);
+        if (typeof loginData?.tokenHash !== 'string') {
+          throw new Error('ไม่ได้รับข้อมูลยืนยันการเข้าสู่ระบบจากระบบสมาชิก');
+        }
+
+        const { data, error } = await supabaseClient.auth.verifyOtp({
+          token_hash: loginData.tokenHash,
+          type: loginData.verificationType || 'magiclink'
+        });
+        if (error) throw error;
+        if (!data.user) throw new Error('ไม่พบข้อมูลสมาชิกหลังเข้าสู่ระบบ');
+
+        currentUser = data.user;
+        lineAccountLinked = true;
+        lineLinkStatusMessage = '';
+        clearLineLoginReturnMarker();
+        closeModal('authModal');
+        updateAuthState();
+        await refreshLineLinkStatus();
+        await resumePendingBooking();
+        setLineLoginStatus('');
+      } catch (error) {
+        console.error('LINE sign-in failed:', error);
+        setLineLoginStatus(`เข้าสู่ระบบด้วย LINE ไม่สำเร็จ: ${error.message || 'กรุณาลองใหม่ค่ะ'}`);
+        openAuthModal('login');
+      } finally {
+        if (!redirecting) {
+          lineLoginInProgress = false;
+          updateLineLoginButtons();
+        }
+      }
+    }
+
+    async function handleLineLoginEntry() {
+      const isReturn = new URL(window.location.href).searchParams.get('line_login') === '1';
+      const isLineBrowser = lineLiffInClient || /Line\//i.test(navigator.userAgent);
+      if (!currentUser && (isReturn || isLineBrowser)) {
+        await handleLineSignIn({ silent: true, fromRedirect: isReturn });
+      } else if (currentUser && isReturn) {
+        clearLineLoginReturnMarker();
+      }
+    }
+
     async function handleRegister(event) {
       event.preventDefault();
       const client = getConfiguredSupabase();
@@ -2576,6 +2779,9 @@
         currentUser = data.user;
         closeModal('authModal');
         updateAuthState();
+        await refreshLineLinkStatus();
+        await connectLiffAccountIfLoggedIn();
+        await resumePendingBooking();
         alert(`ยินดีต้อนรับคุณ ${name} สมัครสมาชิกสำเร็จค่ะ`);
       } else {
         closeModal('authModal');
@@ -2603,6 +2809,9 @@
       currentUser = data.user;
       closeModal('authModal');
       updateAuthState();
+      await refreshLineLinkStatus();
+      await connectLiffAccountIfLoggedIn();
+      await resumePendingBooking();
     }
 
     async function handleLogout() {
@@ -2681,22 +2890,28 @@
       const memberButton = document.getElementById('memberLineConnectButton');
       const memberStatus = document.getElementById('memberLineConnectStatus');
 
-      bookingButton.textContent = !LINE_LIFF_ID
-        ? 'ระบบเชื่อม LINE ยังไม่พร้อมใช้งาน'
-        : !currentUser
-          ? 'เข้าสู่ระบบเพื่อยืนยันการจอง'
-          : lineAccountLinked
-            ? 'ยืนยันการจองและส่งรายละเอียดเข้า LINE'
-            : 'เชื่อม LINE และยืนยันการจอง';
-      bookingButton.disabled = bookingSubmissionInProgress || (!lineAccountLinked && !LINE_LIFF_ID);
+      bookingButton.textContent = !currentUser
+        ? 'เข้าสู่ระบบเพื่อยืนยันการจอง'
+        : lineAccountLinked
+          ? 'ยืนยันการจองและส่งรายละเอียดเข้า LINE'
+          : lineLiffLoggedIn
+            ? 'เชื่อม LINE และยืนยันการจอง'
+            : lineLiffInClient
+              ? 'เข้าสู่ระบบ LINE และยืนยันการจอง'
+              : 'ยืนยันการจอง';
+      bookingButton.disabled = bookingSubmissionInProgress;
       bookingStatus.textContent = lineLinkStatusMessage ||
         (!LINE_LIFF_ID
-          ? 'กรุณาตั้งค่า LIFF ID ก่อนเปิดใช้งานการจองผ่าน LINE'
+          ? 'จองผ่านเว็บไซต์ได้ตามปกติ แต่ยังไม่ได้ตั้งค่า LINE เพื่อรับข้อความยืนยัน'
           : !currentUser
-            ? 'เข้าสู่ระบบก่อน แล้วกดปุ่มเพื่อยืนยันการจองและรับรายละเอียดทาง LINE'
+            ? 'เข้าสู่ระบบก่อน แล้วกดยืนยันการจอง'
             : lineAccountLinked
               ? 'เชื่อม LINE แล้ว พร้อมรับรายละเอียดคิวและคำทำนาย'
-              : 'เมื่อกดปุ่ม ระบบจะเชื่อม LINE ก่อน แล้วดำเนินการจองต่อให้อัตโนมัติ');
+              : lineLiffLoggedIn
+                ? 'เข้าสู่ระบบ LINE แล้ว ระบบจะผูกบัญชีและส่งรายละเอียดหลังจอง'
+                : lineLiffInClient
+                  ? 'เปิดผ่าน LINE แล้ว กดปุ่มเพื่อเข้าสู่ระบบและผูกบัญชีก่อนยืนยันการจอง'
+                  : 'จองผ่านเบราว์เซอร์ได้ตามปกติ หากยังไม่เชื่อม LINE จะไม่ได้รับข้อความยืนยันทาง LINE');
       memberButton.textContent = lineAccountLinked
         ? 'เปลี่ยนบัญชี LINE'
         : 'เชื่อม LINE เพื่อรับคำทำนาย';
@@ -2705,6 +2920,52 @@
         (lineAccountLinked
           ? 'เชื่อม LINE แล้ว ใช้เป็นช่องทางรับข้อความจากเรา'
           : 'เชื่อมบัญชี LINE เพื่อให้เราส่งคำทำนายและรายละเอียดคิวทางแชต');
+    }
+
+    async function initializeLiffSdk() {
+      if (!LINE_LIFF_ID || !window.liff) {
+        throw new Error('LINE LIFF is not available');
+      }
+      if (!liffInitialization) {
+        liffInitialization = window.liff.init({ liffId: LINE_LIFF_ID }).catch(error => {
+          liffInitialization = null;
+          throw error;
+        });
+      }
+      await liffInitialization;
+      lineLiffLoggedIn = window.liff.isLoggedIn();
+      lineLiffInClient = typeof window.liff.isInClient === 'function' &&
+        window.liff.isInClient();
+      updateLineConnectControls();
+      return lineLiffLoggedIn;
+    }
+
+    async function refreshLiffSession() {
+      try {
+        await initializeLiffSdk();
+        return true;
+      } catch (error) {
+        lineLiffLoggedIn = false;
+        lineLiffInClient = false;
+        updateLineConnectControls();
+        console.warn('LIFF is unavailable in this browser session:', error);
+        return false;
+      }
+    }
+
+    async function connectLiffAccountIfLoggedIn() {
+      if (!currentUser || lineAccountLinked || !LINE_LIFF_ID) return false;
+      if (!await refreshLiffSession() || !lineLiffLoggedIn) return false;
+      return await linkLineAccount({ silent: true }) === 'linked';
+    }
+
+    function reportLineLinkError(message, silent) {
+      if (silent) {
+        lineLinkStatusMessage = message;
+        updateLineConnectControls();
+      } else {
+        alert(message);
+      }
     }
 
     async function refreshLineLinkStatus() {
@@ -2834,11 +3095,12 @@
       try {
         if (lineAccountLinked) {
           clearPendingBookingDraft();
-          await saveBooking();
-        } else {
-          const result = await linkLineAccount({ submitAfterLink: true });
-          if (result === 'failed') clearPendingBookingDraft();
+        } else if (lineLiffLoggedIn) {
+          const result = await linkLineAccount({ submitAfterLink: true, silent: true });
+          if (result === 'redirecting') return;
         }
+        clearPendingBookingDraft();
+        await saveBooking();
       } catch (error) {
         clearPendingBookingDraft();
         console.error('Could not resume the pending booking:', error);
@@ -2849,22 +3111,22 @@
       }
     }
 
-    async function linkLineAccount({ submitAfterLink = false } = {}) {
+    async function linkLineAccount({ submitAfterLink = false, silent = false } = {}) {
       if (!currentUser) {
-        alert('กรุณาเข้าสู่ระบบก่อนเชื่อม LINE ค่ะ');
+        reportLineLinkError('กรุณาเข้าสู่ระบบก่อนเชื่อม LINE ค่ะ', silent);
         return 'failed';
       }
       if (!LINE_LIFF_ID) {
-        alert('ระบบเชื่อม LINE ยังตั้งค่าไม่ครบ กรุณาติดต่อผู้ดูแลเว็บไซต์ค่ะ');
+        reportLineLinkError('ระบบเชื่อม LINE ยังตั้งค่าไม่ครบ กรุณาติดต่อผู้ดูแลเว็บไซต์ค่ะ', silent);
         return 'failed';
       }
       if (!window.liff) {
-        alert('โหลดระบบเชื่อม LINE ไม่สำเร็จ กรุณารีเฟรชหน้าเว็บแล้วลองใหม่ค่ะ');
+        reportLineLinkError('โหลดระบบเชื่อม LINE ไม่สำเร็จ กรุณารีเฟรชหน้าเว็บแล้วลองใหม่ค่ะ', silent);
         return 'failed';
       }
 
       try {
-        await window.liff.init({ liffId: LINE_LIFF_ID });
+        await initializeLiffSdk();
         if (!window.liff.isLoggedIn()) {
           if (submitAfterLink && !savePendingBookingDraft()) return 'failed';
           window.liff.login({ redirectUri: window.location.href });
@@ -2875,13 +3137,13 @@
           await window.liff.requestFriendship();
           const updatedFriendship = await window.liff.getFriendship();
           if (!updatedFriendship.friendFlag) {
-            alert('กรุณาเพิ่ม LINE Official Account ของร้านเป็นเพื่อนก่อน แล้วจึงเชื่อมบัญชี LINE ค่ะ');
+            reportLineLinkError('กรุณาเพิ่ม LINE Official Account ของร้านเป็นเพื่อนก่อน แล้วจึงเชื่อมบัญชี LINE ค่ะ', silent);
             return 'failed';
           }
         }
         const idToken = window.liff.getIDToken();
         if (!idToken) {
-          alert('ยืนยันบัญชี LINE ไม่สำเร็จ กรุณาเปิด LIFF จาก LINE แล้วลองใหม่ค่ะ');
+          reportLineLinkError('ยืนยันบัญชี LINE ไม่สำเร็จ กรุณาเปิด LIFF จาก LINE แล้วลองใหม่ค่ะ', silent);
           return 'failed';
         }
 
@@ -2891,7 +3153,7 @@
           body: { action: 'link-line', idToken }
         });
         if (error) {
-          alert(`เชื่อมบัญชี LINE ไม่สำเร็จ: ${error.message}`);
+          reportLineLinkError(`เชื่อมบัญชี LINE ไม่สำเร็จ: ${error.message}`, silent);
           return 'failed';
         }
 
@@ -2900,15 +3162,17 @@
         updateAuthState();
         if (submitAfterLink) {
           clearPendingBookingDraft();
-          await saveBooking();
-        } else {
+        } else if (!silent) {
           alert('เชื่อม LINE สำเร็จค่ะ เมื่อจองคิว OA จะส่งรายละเอียดไปยังแชต LINE นี้');
         }
         return 'linked';
       } catch (error) {
         if (submitAfterLink) clearPendingBookingDraft();
         console.error('LINE account linking failed:', error);
-        alert(`เชื่อมบัญชี LINE ไม่สำเร็จ: ${error.message || 'กรุณาลองใหม่อีกครั้งค่ะ'}`);
+        reportLineLinkError(
+          `เชื่อมบัญชี LINE ไม่สำเร็จ: ${error.message || 'กรุณาลองใหม่อีกครั้งค่ะ'}`,
+          silent
+        );
         return 'failed';
       }
     }
@@ -3083,7 +3347,13 @@
         if (lineAccountLinked) {
           await saveBooking();
         } else {
-          await linkLineAccount({ submitAfterLink: true });
+          await refreshLiffSession();
+          if (lineLiffLoggedIn || lineLiffInClient) {
+            const result = await linkLineAccount({ submitAfterLink: true });
+            if (result === 'redirecting') return;
+          }
+          clearPendingBookingDraft();
+          await saveBooking();
         }
       } catch (error) {
         console.error('Booking submission failed:', error);
@@ -3137,6 +3407,14 @@
         return;
       }
 
+      const queueChatLink = document.getElementById('bookingQueueChatLink');
+      const queueNumber = booking.queue_number || '';
+      queueChatLink.href =
+        `https://line.me/R/oaMessage/@kandudong/?${encodeURIComponent(`ส่งเลขคิว ${queueNumber}`)}`;
+      document.getElementById('bookingSuccessMessage').textContent =
+        `จองคิวสำเร็จ เลขคิว ${queueNumber} กดปุ่มเพื่อเปิดแชท LINE OA และส่งเลขคิวให้แอดมิน`;
+      document.getElementById('bookingSuccessActions').hidden = false;
+
       const { data: notification, error: notificationError } = await client.functions.invoke('line-webhook', {
         body: { bookingId: booking.id }
       });
@@ -3156,15 +3434,18 @@
         );
       } else {
         alert(
-          `บันทึกการจองสำเร็จค่ะ เลขคิว ${booking.queue_number} และแจ้งแอดมินแล้ว ` +
-          'แต่ยังส่งรายละเอียดเข้า LINE ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อแล้วส่งอีกครั้งจากประวัติการจองค่ะ'
+          notification?.linkRequired
+            ? `บันทึกการจองสำเร็จค่ะ เลขคิว ${booking.queue_number} และแจ้งแอดมินแล้ว ` +
+              'แต่ยังไม่ได้เชื่อม LINE จึงส่งข้อความยืนยันให้ลูกค้าไม่ได้ค่ะ'
+            : `บันทึกการจองสำเร็จค่ะ เลขคิว ${booking.queue_number} และแจ้งแอดมินแล้ว ` +
+              'แต่ยังส่งรายละเอียดเข้า LINE ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อแล้วส่งอีกครั้งจากประวัติการจองค่ะ'
         );
       }
     }
 
     async function initializeAuth() {
       updateAuthState();
-      await loadSiteStatus();
+      await Promise.all([loadSiteStatus(), refreshLiffSession()]);
       if (!supabaseClient) {
         return;
       }
@@ -3185,7 +3466,10 @@
       updateAuthState();
       if (currentUser) {
         await refreshLineLinkStatus();
+        await connectLiffAccountIfLoggedIn();
         await resumePendingBooking();
+      } else {
+        await handleLineLoginEntry();
       }
     }
 

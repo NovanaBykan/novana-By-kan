@@ -10,7 +10,14 @@ Run `supabase --help` to see what the CLI can do, or read the [local development
 
 The website can send a booking confirmation from the LINE Official Account to the
 customer's LINE chat after the customer links a LINE account. The same booking
-notification is also pushed to the configured admin LINE account.
+notification is also pushed to the configured admin LINE account. Customers who
+use a regular browser can still book without linking LINE; they can open the OA
+chat after booking to send their queue number to the admin.
+
+The login dialog includes LINE sign-in. Opening the site from LINE starts LIFF
+sign-in automatically; the first LINE sign-in creates a member account. If a
+customer already has a website account, they should sign in to that account and
+link LINE first to keep their existing booking history and profile.
 
 1. In LINE Developers, create a LINE Login channel under the same provider as
    the Messaging API channel used by the Official Account, link the Official
@@ -18,17 +25,28 @@ notification is also pushed to the configured admin LINE account.
    `openid` and `profile` scopes and configure its endpoint URL to the deployed
    website.
 2. Set the LIFF app ID in `LINE_LIFF_ID` in `index.html`.
-3. Configure the Supabase Edge Function secret `LINE_LOGIN_CHANNEL_ID` with the
-   LINE Login channel ID, apply the schema changes in `supabase-schema.sql`, and
-   deploy the updated `line-webhook` function.
-4. Enable one-to-one Chat in LINE Official Account Manager. Customers must add
-   the Official Account as a friend and link LINE while signed in to the
-   website. After booking, the Official Account sends the confirmation to that
-   customer's LINE chat; staff can continue the conversation from OA Manager.
+3. Configure these Edge Function secrets:
+   - `LINE_CHANNEL_SECRET` and `LINE_CHANNEL_ACCESS_TOKEN` from the Messaging
+     API channel.
+   - `LINE_ADMIN_TARGET` as the admin user, group, or room ID that should
+     receive website bookings.
+   - `LINE_LOGIN_CHANNEL_ID` as the LINE Login channel ID (not the LIFF app ID).
+   - `LINE_STANDARD_IMAGE_URL` as a public HTTPS image URL if the exact text
+     `Standard` should trigger an image reply.
+   Supabase provides `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to hosted
+   Edge Functions automatically.
+4. Apply the schema changes in `supabase-schema.sql`. Deploy the function
+   without platform JWT verification so LINE can call its webhook; the handler
+   verifies LINE signatures and authenticates website actions itself:
+   `supabase functions deploy line-webhook --no-verify-jwt`
+5. Set the LINE Messaging API webhook URL to
+   `https://<project-ref>.supabase.co/functions/v1/line-webhook` and enable
+   webhooks in LINE Developers. Enable one-to-one Chat in LINE Official Account
+   Manager.
 
-Inbound messages are stored for admin review but do not trigger LINE push
-notifications. The automatic reply is sent only to direct LINE chats linked to
-a member who has a website booking.
+Inbound messages are stored in `line_inbound_messages` without notifying the
+admin or sending a general auto-reply. Only a direct message whose entire text
+is `Standard` (case-insensitive) receives the configured image reply.
 
 The `line_user_links` table is server-only; browser clients cannot read LINE
 user IDs. LINE ID tokens are verified with LINE before a link is stored.
