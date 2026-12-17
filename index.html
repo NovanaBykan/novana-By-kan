@@ -552,6 +552,7 @@
 
     .package-name {
       flex: 1;
+      min-width: 0;
     }
 
     .package-item:hover {
@@ -573,6 +574,20 @@
       color: rgba(44, 30, 18, 0.65);
       font-size: 13px;
       text-align: center;
+    }
+
+    .package-subtotal {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .cart-total {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border-subtle);
+      color: var(--dark-brown);
+      font-size: 15px;
+      font-weight: 700;
+      text-align: right;
     }
 
     .unknown-time-option {
@@ -986,7 +1001,7 @@
       <div class="category-tabs">
          <button class="tab-btn active" id="chineseFilter" onclick="filterServices('chinese', this)">โหราศาสตร์จีน</button>
         <button class="tab-btn" onclick="filterServices('tarot', this)">ไพ่ทาโรต์ & ออราเคิล</button>
-        <button class="tab-btn" onclick="filterServices('numerology', this)">เลขศาสตร์ & สีมงคล</button>
+        <button class="tab-btn" onclick="filterServices('numerology', this)">มหาสัตเลข & สีมงคล</button>
         <button class="tab-btn" onclick="filterServices('question-pack', this)">แพ็คคำถาม</button>
         <button class="tab-btn" onclick="filterServices('promotion', this)">โปรโมชั่น</button>
        
@@ -994,7 +1009,7 @@
 
       <div class="service-grid" id="serviceGrid">
         <!-- รายการที่ 1.1 -->
-        <div class="service-card" data-category="chinese" data-pkg="pkg-1">
+        <div class="service-card" data-category="chinese" data-pkg="pkg-chinese-chat">
           <div>
             <div class="card-tag">โหราศาสตร์จีนชั้นสูง • แนะนำ</div>
             <h3>ต้าลิ่วเหริน (Da Liu Ren)</h3>
@@ -1004,33 +1019,57 @@
           <div class="card-footer">
             <span class="price">89.- / คำถาม</span>
             <div class="quantity-control">
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-1', -1)" aria-label="ลดจำนวนต้าลิ่วเหรินแบบพิมพ์">−</button>
-              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนต้าลิ่วเหรินแบบพิมพ์" onchange="setPackageQuantity('pkg-1', this.value)" />
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-1', 1)" aria-label="เพิ่มจำนวนต้าลิ่วเหรินแบบพิมพ์">+</button>
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-chinese-chat', -1)" aria-label="ลดจำนวนต้าลิ่วเหรินแบบพิมพ์">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนต้าลิ่วเหรินแบบพิมพ์" onchange="setPackageQuantity('pkg-chinese-chat', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-chinese-chat', 1)" aria-label="เพิ่มจำนวนต้าลิ่วเหรินแบบพิมพ์">+</button>
             </div>
           </div>
         </div>
 
          <!-- รายการที่ 1.1.2 -->
-        <div class="service-card" data-category="chinese" data-pkg="pkg-1">
+        <div class="service-card" data-category="chinese" data-pkg="pkg-lost-item">
           <div>
             <div class="card-tag">โหราศาสตร์จีนชั้นสูง</div>
             <h3>หาของหาย</h3>
-            <div class="sub-type">รูปแบบ: พิมพ์แชท 1 คำถาม</div>
-            <p>ใช้ศาสตร์จีนโดบการการจับยาม</p>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
+            <p>ใช้ศาสตร์จีนโดยการการจับยาม</p>
+            <p>- จะหาเจอไหม</p>
+            <p>- ของอยู่ที่ไหนใครหยิบไปหรือป่าว</p>
           </div>
           <div class="card-footer">
             <span class="price">199.- / คำถาม</span>
             <div class="quantity-control">
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-1', -1)" aria-label="ลดจำนวนต้าลิ่วเหรินแบบพิมพ์">−</button>
-              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนต้าลิ่วเหรินแบบพิมพ์" onchange="setPackageQuantity('pkg-1', this.value)" />
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-1', 1)" aria-label="เพิ่มจำนวนต้าลิ่วเหรินแบบพิมพ์">+</button>
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-lost-item', -1)" aria-label="ลดจำนวนหาของหาย">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนหาของหาย" onchange="setPackageQuantity('pkg-lost-item', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-lost-item', 1)" aria-label="เพิ่มจำนวนหาของหาย">+</button>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- รายการที่ 1.1.3 -->
+        <div class="service-card" data-category="chinese" data-pkg="pkg-lost-pet">
+          <div>
+            <div class="card-tag">โหราศาสตร์จีนชั้นสูง</div>
+            <h3>หาสัตว์หาย</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
+            <p>ใช้ศาสตร์จีนโดยการการจับยาม</p>
+            <p>- จะหาเจอไหม</p>
+            <p>- ปลอดภัยอยู่หรือป่าว</p>
+            <p>- สัตว์เลี้ยงของเราอยู่ที่ไหน ใครเอาไปหรือป่าว</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">399.- / คำถาม</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-lost-pet', -1)" aria-label="ลดจำนวนหาสัตว์หาย">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนหาสัตว์หาย" onchange="setPackageQuantity('pkg-lost-pet', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-lost-pet', 1)" aria-label="เพิ่มจำนวนหาสัตว์หาย">+</button>
             </div>
           </div>
         </div>
 
         <!-- รายการที่ 1.2 -->
-        <div class="service-card" data-category="chinese" data-pkg="pkg-2">
+        <div class="service-card" data-category="chinese" data-pkg="pkg-call-15">
           <div>
             <div class="card-tag">โหราศาสตร์จีนชั้นสูง</div>
             <h3>ต้าลิ่วเหริน (Da Liu Ren)</h3>
@@ -1041,15 +1080,15 @@
           <div class="card-footer">
             <span class="price">399-.</span>
             <div class="quantity-control">
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-2', -1)" aria-label="ลดจำนวนต้าลิ่วเหรินแบบโทรคุย">−</button>
-              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนต้าลิ่วเหรินแบบโทรคุย" onchange="setPackageQuantity('pkg-2', this.value)" />
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-2', 1)" aria-label="เพิ่มจำนวนต้าลิ่วเหรินแบบโทรคุย">+</button>
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-call-15', -1)" aria-label="ลดจำนวนต้าลิ่วเหรินแบบโทรคุย 15 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนต้าลิ่วเหรินแบบโทรคุย 15 นาที" onchange="setPackageQuantity('pkg-call-15', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-call-15', 1)" aria-label="เพิ่มจำนวนต้าลิ่วเหรินแบบโทรคุย 15 นาที">+</button>
             </div>
           </div>
         </div>
 
         <!-- รายการที่ 1.3 -->
-        <div class="service-card" data-category="chinese" data-pkg="pkg-2">
+        <div class="service-card" data-category="chinese" data-pkg="pkg-call-30">
           <div>
             <div class="card-tag">โหราศาสตร์จีนชั้นสูง • แนะนำ</div>
             <h3>ต้าลิ่วเหริน (Da Liu Ren)</h3>
@@ -1061,15 +1100,15 @@
           <div class="card-footer">
             <span class="price">699.-</span>
             <div class="quantity-control">
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-2', -1)" aria-label="ลดจำนวนต้าลิ่วเหรินแบบโทรคุย">−</button>
-              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนต้าลิ่วเหรินแบบโทรคุย" onchange="setPackageQuantity('pkg-2', this.value)" />
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-2', 1)" aria-label="เพิ่มจำนวนต้าลิ่วเหรินแบบโทรคุย">+</button>
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-call-30', -1)" aria-label="ลดจำนวนต้าลิ่วเหรินแบบโทรคุย 30 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนต้าลิ่วเหรินแบบโทรคุย 30 นาที" onchange="setPackageQuantity('pkg-call-30', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-call-30', 1)" aria-label="เพิ่มจำนวนต้าลิ่วเหรินแบบโทรคุย 30 นาที">+</button>
             </div>
           </div>
         </div>
 
          <!-- รายการที่ 1.4 -->
-        <div class="service-card" data-category="chinese question-pack" data-pkg="pkg-2">
+        <div class="service-card" data-category="chinese question-pack" data-pkg="pkg-call-60">
           <div>
             <div class="card-tag">โหราศาสตร์จีนชั้นสูง</div>
             <h3>ต้าลิ่วเหริน (Da Liu Ren)</h3>
@@ -1081,16 +1120,16 @@
           <div class="card-footer">
             <span class="price">1299.-</span>
             <div class="quantity-control">
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-2', -1)" aria-label="ลดจำนวนต้าลิ่วเหรินแบบโทรคุย">−</button>
-              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนต้าลิ่วเหรินแบบโทรคุย" onchange="setPackageQuantity('pkg-2', this.value)" />
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-2', 1)" aria-label="เพิ่มจำนวนต้าลิ่วเหรินแบบโทรคุย">+</button>
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-call-60', -1)" aria-label="ลดจำนวนต้าลิ่วเหรินแบบโทรคุย 60 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนต้าลิ่วเหรินแบบโทรคุย 60 นาที" onchange="setPackageQuantity('pkg-call-60', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-call-60', 1)" aria-label="เพิ่มจำนวนต้าลิ่วเหรินแบบโทรคุย 60 นาที">+</button>
             </div>
           </div>
         </div>
 
 <!-- หมวดไพ่พยากรณ์ -->
         <!-- รายการที่ 2.1 -->
-        <div class="service-card" data-category="tarot" data-pkg="pkg-3">
+        <div class="service-card" data-category="tarot" data-pkg="pkg-tarot-chat">
           <div>
             <div class="card-tag">ไพ่พยากรณ์</div>
             <h3>ไพ่ทาโรต์</h3>
@@ -1100,15 +1139,15 @@
           <div class="card-footer">
             <span class="price">49-. / คำถาม</span>
             <div class="quantity-control">
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', -1)" aria-label="ลดจำนวนเปิดไพ่ทาโรต์">−</button>
-              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนเปิดไพ่ทาโรต์" onchange="setPackageQuantity('pkg-3', this.value)" />
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', 1)" aria-label="เพิ่มจำนวนเปิดไพ่ทาโรต์">+</button>
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-chat', -1)" aria-label="ลดจำนวนเปิดไพ่ทาโรต์">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนเปิดไพ่ทาโรต์" onchange="setPackageQuantity('pkg-tarot-chat', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-chat', 1)" aria-label="เพิ่มจำนวนเปิดไพ่ทาโรต์">+</button>
             </div>
           </div>
         </div>
 
        <!-- รายการที่ 2.2 -->
-        <div class="service-card" data-category="tarot" data-pkg="pkg-3">
+        <div class="service-card" data-category="tarot" data-pkg="pkg-oracle-chat">
           <div>
             <div class="card-tag">ไพ่พยากรณ์</div>
             <h3>ไพ่ออราเคิล</h3>
@@ -1118,15 +1157,15 @@
           <div class="card-footer">
             <span class="price">49-. / คำถาม</span>
             <div class="quantity-control">
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', -1)" aria-label="ลดจำนวนเปิดไพ่ทาโรต์">−</button>
-              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนเปิดไพ่ทาโรต์" onchange="setPackageQuantity('pkg-3', this.value)" />
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', 1)" aria-label="เพิ่มจำนวนเปิดไพ่ทาโรต์">+</button>
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-oracle-chat', -1)" aria-label="ลดจำนวนเปิดไพ่ออราเคิล">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนเปิดไพ่ออราเคิล" onchange="setPackageQuantity('pkg-oracle-chat', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-oracle-chat', 1)" aria-label="เพิ่มจำนวนเปิดไพ่ออราเคิล">+</button>
             </div>
           </div>
         </div>
         
         <!-- รายการที่ 2.2.1 -->
-         <div class="service-card" data-category="tarot" data-pkg="pkg-3">
+         <div class="service-card" data-category="tarot" data-pkg="pkg-special-question">
           <div>
             <div class="card-tag">ไพ่พยากรณ์</div>
             <h3>คำถามพิเศษ</h3>
@@ -1136,15 +1175,15 @@
           <div class="card-footer">
             <span class="price">199-. / คำถาม</span>
             <div class="quantity-control">
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', -1)" aria-label="ลดจำนวนเปิดไพ่ทาโรต์">−</button>
-              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนเปิดไพ่ทาโรต์" onchange="setPackageQuantity('pkg-3', this.value)" />
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', 1)" aria-label="เพิ่มจำนวนเปิดไพ่ทาโรต์">+</button>
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-special-question', -1)" aria-label="ลดจำนวนคำถามพิเศษ">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนคำถามพิเศษ" onchange="setPackageQuantity('pkg-special-question', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-special-question', 1)" aria-label="เพิ่มจำนวนคำถามพิเศษ">+</button>
             </div>
           </div>
         </div>
 
         <!-- รายการที่ 2.3 -->
-        <div class="service-card" data-category="tarot" data-pkg="pkg-3">
+        <div class="service-card" data-category="tarot" data-pkg="pkg-oracle-call-15">
           <div>
             <div class="card-tag">ไพ่ออราเคิล Oracle</div>
             <h3>ไพ่พยากรณ์ไม่จำกัดคำถาม</h3>
@@ -1154,14 +1193,14 @@
           <div class="card-footer">
             <span class="price">259-.</span>
             <div class="quantity-control">
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', -1)" aria-label="ลดจำนวนเปิดไพ่ทาโรต์">−</button>
-              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนเปิดไพ่ทาโรต์" onchange="setPackageQuantity('pkg-3', this.value)" />
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', 1)" aria-label="เพิ่มจำนวนเปิดไพ่ทาโรต์">+</button>
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-oracle-call-15', -1)" aria-label="ลดจำนวนไพ่พยากรณ์โทรคุย 15 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนไพ่พยากรณ์โทรคุย 15 นาที" onchange="setPackageQuantity('pkg-oracle-call-15', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-oracle-call-15', 1)" aria-label="เพิ่มจำนวนไพ่พยากรณ์โทรคุย 15 นาที">+</button>
             </div>
           </div>
         </div>
  <!-- รายการที่ 2.4 -->
-        <div class="service-card" data-category="tarot" data-pkg="pkg-3">
+        <div class="service-card" data-category="tarot" data-pkg="pkg-tarot-call-30">
           <div>
             <div class="card-tag">ไพ่พยากรณ์</div>
             <h3>ไพ่พยากรณ์ไม่จำกัดคำถาม</h3>
@@ -1171,15 +1210,15 @@
           <div class="card-footer">
             <span class="price">499-.</span>
             <div class="quantity-control">
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', -1)" aria-label="ลดจำนวนเปิดไพ่ทาโรต์">−</button>
-              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนเปิดไพ่ทาโรต์" onchange="setPackageQuantity('pkg-3', this.value)" />
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', 1)" aria-label="เพิ่มจำนวนเปิดไพ่ทาโรต์">+</button>
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-30', -1)" aria-label="ลดจำนวนไพ่พยากรณ์โทรคุย 30 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนไพ่พยากรณ์โทรคุย 30 นาที" onchange="setPackageQuantity('pkg-tarot-call-30', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-30', 1)" aria-label="เพิ่มจำนวนไพ่พยากรณ์โทรคุย 30 นาที">+</button>
             </div>
           </div>
         </div>
 
          <!-- รายการที่ 2.5 -->
-        <div class="service-card" data-category="tarot" data-pkg="pkg-3">
+        <div class="service-card" data-category="tarot" data-pkg="pkg-tarot-call-60">
           <div>
             <div class="card-tag">ไพ่พยากรณ์</div>
             <h3>ไพ่พยากรณ์ไม่จำกัดคำถาม</h3>
@@ -1189,35 +1228,94 @@
           <div class="card-footer">
             <span class="price">799-.</span>
             <div class="quantity-control">
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', -1)" aria-label="ลดจำนวนเปิดไพ่ทาโรต์">−</button>
-              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนเปิดไพ่ทาโรต์" onchange="setPackageQuantity('pkg-3', this.value)" />
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', 1)" aria-label="เพิ่มจำนวนเปิดไพ่ทาโรต์">+</button>
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', -1)" aria-label="ลดจำนวนไพ่พยากรณ์โทรคุย 60 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนไพ่พยากรณ์โทรคุย 60 นาที" onchange="setPackageQuantity('pkg-tarot-call-60', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', 1)" aria-label="เพิ่มจำนวนไพ่พยากรณ์โทรคุย 60 นาที">+</button>
             </div>
           </div>
         </div>
 
-        <!-- รายการที่ 3 -->
-       <div class="service-card" data-category="numerology" data-pkg="pkg-5">
+        <div class="service-card" data-category="numerology" data-pkg="pkg-house-number">
           <div>
             <div class="card-tag">มหาสัตเลข & สีมงคล</div>
-            <h3>วิเคราะห์ชื่อ เบอร์มงคล & วอลเปเปอร์</h3>
-            <p>วิเคราะห์ชื่อ-นามสกุล สีเสริมดวงเฉพาะลัคนา และออกแบบวอลเปเปอร์มงคลเฉพาะบุคคล</p>
+            <h3>วิเคราะห์ทะเบียนบ้าน</h3>
+            <p>วิเคราะห์ทะเบียนบ้านส่งผลอย่างไรต่อเรา</p>
           </div>
           <div class="card-footer">
-            <span class="price">สอบถามเรทราคา</span>
+            <span class="price">299.-</span>
             <div class="quantity-control">
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-5', -1)" aria-label="ลดจำนวนวิเคราะห์ชื่อและเลขศาสตร์">−</button>
-              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนวิเคราะห์ชื่อและเลขศาสตร์" onchange="setPackageQuantity('pkg-5', this.value)" />
-              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-5', 1)" aria-label="เพิ่มจำนวนวิเคราะห์ชื่อและเลขศาสตร์">+</button>
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-house-number', -1)" aria-label="ลดจำนวนวิเคราะห์ทะเบียนบ้าน">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนวิเคราะห์ทะเบียนบ้าน" onchange="setPackageQuantity('pkg-house-number', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-house-number', 1)" aria-label="เพิ่มจำนวนวิเคราะห์ทะเบียนบ้าน">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="service-card" data-category="numerology" data-pkg="pkg-phone-number">
+          <div>
+            <div class="card-tag">มหาสัตเลข & สีมงคล</div>
+            <h3>วิเคราะห์เบอร์โทรศัพท์</h3>
+            <p>วิเคราะห์เบอร์โทรศัพท์ส่งผลอย่างไรต่อเรา</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">299.-</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-phone-number', -1)" aria-label="ลดจำนวนวิเคราะห์เบอร์โทรศัพท์">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนวิเคราะห์เบอร์โทรศัพท์" onchange="setPackageQuantity('pkg-phone-number', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-phone-number', 1)" aria-label="เพิ่มจำนวนวิเคราะห์เบอร์โทรศัพท์">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="service-card" data-category="numerology" data-pkg="pkg-lucky-number">
+          <div>
+            <div class="card-tag">มหาสัตเลข & สีมงคล</div>
+            <h3>เลขมงคล for you</h3>
+            <p>หาเลขมงคลที่เหมาะกับคุณ เป็นเลขชุดที่จะบอกเราว่าถ้าอยากจะเสริม</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">299.-</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-lucky-number', -1)" aria-label="ลดจำนวนเลขมงคล">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนเลขมงคล" onchange="setPackageQuantity('pkg-lucky-number', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-lucky-number', 1)" aria-label="เพิ่มจำนวนเลขมงคล">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="service-card" data-category="numerology" data-pkg="pkg-auspicious-time">
+          <div>
+            <div class="card-tag">มหาสัตเลข & สีมงคล</div>
+            <h3>วิเคราะห์ฤกษ์ยามมงคล</h3>
+            <p>ออกรถ ขึ้นบ้านใหม่ เปิดกิจการ ทำสัญญา</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">399.-</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-auspicious-time', -1)" aria-label="ลดจำนวนวิเคราะห์ฤกษ์ยามมงคล">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนวิเคราะห์ฤกษ์ยามมงคล" onchange="setPackageQuantity('pkg-auspicious-time', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-auspicious-time', 1)" aria-label="เพิ่มจำนวนวิเคราะห์ฤกษ์ยามมงคล">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="service-card" data-category="numerology" data-pkg="pkg-lucky-phone-layout">
+          <div>
+            <div class="card-tag">มหาสัตเลข & สีมงคล</div>
+            <h3>จัดวางเลขเบอร์มงคล</h3>
+            <p>จัดวางเบอร์มงคลสำหรับคุณ</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">999.-</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-lucky-phone-layout', -1)" aria-label="ลดจำนวนจัดวางเลขเบอร์มงคล">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนจัดวางเลขเบอร์มงคล" onchange="setPackageQuantity('pkg-lucky-phone-layout', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-lucky-phone-layout', 1)" aria-label="เพิ่มจำนวนจัดวางเลขเบอร์มงคล">+</button>
             </div>
           </div>
         </div>
       </div>
-   
-
-        <!-- รายการที่ 4 -->
-        
- </section>
+    </section>
 
 
     <!-- 4. ฟอร์มจองคิว -->
@@ -1270,47 +1368,8 @@
             <label class="field-label">แพ็กเกจในตะกร้า — รายการที่เลือก</label>
             <div class="package-list" id="bookingPackageList">
               <p class="cart-empty" id="emptyPackageCart">ยังไม่มีแพ็กเกจในตะกร้า กรุณาเลือกจากรายการด้านบน</p>
-              <div class="package-item" data-pkg="pkg-1" hidden>
-                <span class="package-name">ต้าลิ่วเหริน - พิมพ์แชท (89 บาท / คำถาม)</span>
-                <div class="quantity-control">
-                  <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-1', -1)" aria-label="ลดจำนวนต้าลิ่วเหรินแบบพิมพ์">−</button>
-                  <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนต้าลิ่วเหรินแบบพิมพ์" onchange="setPackageQuantity('pkg-1', this.value)" />
-                  <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-1', 1)" aria-label="เพิ่มจำนวนต้าลิ่วเหรินแบบพิมพ์">+</button>
-                </div>
-              </div>
-              <div class="package-item" data-pkg="pkg-2" hidden>
-                <span class="package-name">ต้าลิ่วเหริน - โทรคุย (89 บาท / คำถาม)</span>
-                <div class="quantity-control">
-                  <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-2', -1)" aria-label="ลดจำนวนต้าลิ่วเหรินแบบโทรคุย">−</button>
-                  <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนต้าลิ่วเหรินแบบโทรคุย" onchange="setPackageQuantity('pkg-2', this.value)" />
-                  <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-2', 1)" aria-label="เพิ่มจำนวนต้าลิ่วเหรินแบบโทรคุย">+</button>
-                </div>
-              </div>
-              <div class="package-item" data-pkg="pkg-3" hidden>
-                <span class="package-name">เปิดไพ่ทาโรต์ &amp; ออราเคิล (เริ่มต้น 99 บาท)</span>
-                <div class="quantity-control">
-                  <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', -1)" aria-label="ลดจำนวนเปิดไพ่ทาโรต์">−</button>
-                  <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนเปิดไพ่ทาโรต์" onchange="setPackageQuantity('pkg-3', this.value)" />
-                  <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-3', 1)" aria-label="เพิ่มจำนวนเปิดไพ่ทาโรต์">+</button>
-                </div>
-              </div>
-              <div class="package-item" data-pkg="pkg-4" hidden>
-                <span class="package-name">วางพื้นดวงโป๊ยยี่สี่เถียว / เลข 7 ตัว 9 ฐาน</span>
-                <div class="quantity-control">
-                  <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-4', -1)" aria-label="ลดจำนวนวางพื้นดวง">−</button>
-                  <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนวางพื้นดวง" onchange="setPackageQuantity('pkg-4', this.value)" />
-                  <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-4', 1)" aria-label="เพิ่มจำนวนวางพื้นดวง">+</button>
-                </div>
-              </div>
-              <div class="package-item" data-pkg="pkg-5" hidden>
-                <span class="package-name">วิเคราะห์ชื่อ-เลขศาสตร์ &amp; วอลเปเปอร์มงคล</span>
-                <div class="quantity-control">
-                  <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-5', -1)" aria-label="ลดจำนวนวิเคราะห์ชื่อและเลขศาสตร์">−</button>
-                  <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนวิเคราะห์ชื่อและเลขศาสตร์" onchange="setPackageQuantity('pkg-5', this.value)" />
-                  <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-5', 1)" aria-label="เพิ่มจำนวนวิเคราะห์ชื่อและเลขศาสตร์">+</button>
-                </div>
-              </div>
             </div>
+            <p class="cart-total" id="cartTotal" hidden></p>
           </div>
 
           <div class="form-group">
@@ -1468,17 +1527,27 @@
     let currentUser = null;
     let lineAccountLinked = false;
     let lineLinkStatusMessage = '';
-    const packageNames = {
-      'pkg-1': 'ต้าลิ่วเหริน - พิมพ์แชท (89 บาท / คำถาม)',
-      'pkg-2.1': 'ต้าลิ่วเหริน - โทรคุย 15 นาที (399 บาท / คำถาม)',
-      'pkg-2.2': 'ต้าลิ่วเหริน - โทรคุย 30 นาที (699 บาท / คำถาม)',
-      'pkg-2.3': 'ต้าลิ่วเหริน - โทรคุย 60 นาที (1299 บาท / คำถาม)',
-      'pkg-3': 'เปิดไพ่ทาโรต์ & ออราเคิล (49 บาท)',
-      'pkg-4': 'วางพื้นดวงโป๊ยยี่สี่เถียว / เลข 7 ตัว 9 ฐาน',
-      'pkg-5': 'วิเคราะห์ชื่อ-เลขศาสตร์ & วอลเปเปอร์มงคล'
+    const packageCatalog = {
+      'pkg-chinese-chat': { name: 'ต้าลิ่วเหริน - พิมพ์แชท 1 คำถาม', price: 89 },
+      'pkg-lost-item': { name: 'หาของหาย - พิมพ์แชท', price: 199 },
+      'pkg-lost-pet': { name: 'หาสัตว์หาย - พิมพ์แชท', price: 399 },
+      'pkg-call-15': { name: 'ต้าลิ่วเหริน - Voice call 15 นาที', price: 399 },
+      'pkg-call-30': { name: 'ต้าลิ่วเหริน - Voice call 30 นาที', price: 699 },
+      'pkg-call-60': { name: 'ต้าลิ่วเหริน - Voice call 60 นาที', price: 1299 },
+      'pkg-tarot-chat': { name: 'ไพ่ทาโรต์ - พิมพ์แชท 1 คำถาม', price: 49 },
+      'pkg-oracle-chat': { name: 'ไพ่ออราเคิล - พิมพ์แชท 1 คำถาม', price: 49 },
+      'pkg-special-question': { name: 'คำถามพิเศษ - พิมพ์แชท 1 คำถาม', price: 199 },
+      'pkg-oracle-call-15': { name: 'ไพ่พยากรณ์ไม่จำกัดคำถาม - Voice call 15 นาที', price: 259 },
+      'pkg-tarot-call-30': { name: 'ไพ่พยากรณ์ไม่จำกัดคำถาม - Voice call 30 นาที', price: 499 },
+      'pkg-tarot-call-60': { name: 'ไพ่พยากรณ์ไม่จำกัดคำถาม - Voice call 60 นาที', price: 799 },
+      'pkg-house-number': { name: 'วิเคราะห์ทะเบียนบ้าน', price: 299 },
+      'pkg-phone-number': { name: 'วิเคราะห์เบอร์โทรศัพท์', price: 299 },
+      'pkg-lucky-number': { name: 'เลขมงคล for you', price: 299 },
+      'pkg-auspicious-time': { name: 'วิเคราะห์ฤกษ์ยามมงคล', price: 399 },
+      'pkg-lucky-phone-layout': { name: 'จัดวางเลขเบอร์มงคล', price: 999 }
     };
     const packageQuantities = Object.fromEntries(
-      Object.keys(packageNames).map(pkgId => [pkgId, 0])
+      Object.keys(packageCatalog).map(pkgId => [pkgId, 0])
     );
     const queueStatusLabels = {
       waiting: 'รอคิว',
@@ -1533,24 +1602,100 @@
         return;
       }
 
+      const selectedTotal = Object.entries(packageQuantities).reduce((total, [id, count]) => {
+        const nextCount = id === pkgId ? quantity : count;
+        const subtotal = nextCount * packageCatalog[id].price;
+        return Number.isSafeInteger(subtotal) && Number.isSafeInteger(total + subtotal)
+          ? total + subtotal
+          : Number.NaN;
+      }, 0);
+      if (!Number.isSafeInteger(selectedTotal)) {
+        alert('จำนวนที่เลือกสูงเกินกว่าระบบจะคำนวณยอดเงินได้ค่ะ');
+        document.querySelectorAll(`[data-pkg="${pkgId}"] .package-quantity`).forEach(input => {
+          input.value = packageQuantities[pkgId];
+        });
+        return;
+      }
+
       packageQuantities[pkgId] = quantity;
       document.querySelectorAll(`[data-pkg="${pkgId}"]`).forEach(item => {
         item.querySelectorAll('.package-quantity').forEach(input => {
           input.value = quantity;
         });
-        if (item.classList.contains('package-item')) {
-          item.hidden = quantity === 0;
-        }
         item.classList.toggle(item.classList.contains('service-card') ? 'selected' : 'checked', quantity > 0);
       });
 
-      const totalQuantity = Object.values(packageQuantities).reduce((total, count) => total + count, 0);
-      const selectedPackageCount = Object.values(packageQuantities).filter(count => count > 0).length;
-      document.getElementById('emptyPackageCart').hidden = totalQuantity > 0;
+      renderPackageCart();
+    }
+
+    function formatCurrency(amount) {
+      return `${amount.toLocaleString('th-TH')} บาท`;
+    }
+
+    function renderPackageCart() {
+      const selectedPackages = Object.entries(packageQuantities)
+        .filter(([, quantity]) => quantity > 0);
+      const totalQuantity = selectedPackages.reduce((total, [, quantity]) => total + quantity, 0);
+      const totalPrice = selectedPackages.reduce(
+        (total, [pkgId, quantity]) => total + packageCatalog[pkgId].price * quantity,
+        0
+      );
+      const emptyMessage = document.getElementById('emptyPackageCart');
+      const packageList = document.getElementById('bookingPackageList');
+      const cartTotal = document.getElementById('cartTotal');
+      emptyMessage.hidden = selectedPackages.length > 0;
+
+      const packageItems = selectedPackages.map(([pkgId, quantity]) => {
+        const product = packageCatalog[pkgId];
+        const item = document.createElement('div');
+        item.className = 'package-item checked';
+        item.dataset.pkg = pkgId;
+
+        const name = document.createElement('span');
+        name.className = 'package-name';
+        name.textContent = `${product.name} (${formatCurrency(product.price)} / รายการ)`;
+
+        const subtotal = document.createElement('span');
+        subtotal.className = 'package-subtotal';
+        subtotal.textContent = formatCurrency(product.price * quantity);
+
+        const controls = document.createElement('div');
+        controls.className = 'quantity-control';
+        const decrease = document.createElement('button');
+        decrease.type = 'button';
+        decrease.className = 'quantity-btn';
+        decrease.textContent = '−';
+        decrease.setAttribute('aria-label', `ลดจำนวน${product.name}`);
+        decrease.addEventListener('click', () => changePackageQuantity(pkgId, -1));
+
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.className = 'package-quantity';
+        input.min = '0';
+        input.step = '1';
+        input.value = quantity;
+        input.setAttribute('aria-label', `จำนวน${product.name}`);
+        input.addEventListener('change', () => setPackageQuantity(pkgId, input.value));
+
+        const increase = document.createElement('button');
+        increase.type = 'button';
+        increase.className = 'quantity-btn';
+        increase.textContent = '+';
+        increase.setAttribute('aria-label', `เพิ่มจำนวน${product.name}`);
+        increase.addEventListener('click', () => changePackageQuantity(pkgId, 1));
+
+        controls.append(decrease, input, increase);
+        item.append(name, subtotal, controls);
+        return item;
+      });
+      packageList.replaceChildren(emptyMessage, ...packageItems);
+      cartTotal.hidden = selectedPackages.length === 0;
+      cartTotal.textContent = `ยอดรวมทั้งหมด: ${formatCurrency(totalPrice)}`;
+
       const floatingBar = document.getElementById('floatingBar');
       if (totalQuantity > 0) {
         document.getElementById('selectedCountText').textContent =
-          `ตะกร้า ${totalQuantity} รายการ • ${selectedPackageCount} แพ็กเกจ`;
+          `ตะกร้า ${totalQuantity} รายการ • ยอดรวม ${formatCurrency(totalPrice)}`;
         floatingBar.classList.add('visible');
       } else {
         floatingBar.classList.remove('visible');
@@ -1561,6 +1706,7 @@
       if (!Object.prototype.hasOwnProperty.call(packageQuantities, pkgId)) return;
       setPackageQuantity(pkgId, Math.max(0, packageQuantities[pkgId] + change));
     }
+    renderPackageCart();
 
     function renderSiteStatus() {
       const badge = document.getElementById('businessStatus');
@@ -2123,9 +2269,17 @@
         birth_date: birthDate,
         birth_time: birthTime,
         gender,
-        packages: selectedPackages
-          .map(([pkgId, quantity]) => `${packageNames[pkgId]} × ${quantity}`)
-          .join(', '),
+        packages: [
+          ...selectedPackages.map(([pkgId, quantity]) => {
+            const product = packageCatalog[pkgId];
+            const subtotal = product.price * quantity;
+            return `${product.name} × ${quantity} (${formatCurrency(product.price)} / รายการ) = ${formatCurrency(subtotal)}`;
+          }),
+          `ยอดรวมทั้งหมด: ${formatCurrency(selectedPackages.reduce(
+            (total, [pkgId, quantity]) => total + packageCatalog[pkgId].price * quantity,
+            0
+          ))}`
+        ].join('\n'),
         note
       }).select('id, queue_number, queue_status').single();
 
