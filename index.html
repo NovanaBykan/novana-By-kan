@@ -467,6 +467,57 @@
       text-decoration: underline;
     }
 
+    .line-connect-prompt {
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .line-connect-prompt p,
+    .line-connect-status {
+      margin-bottom: 8px;
+      color: rgba(44, 30, 18, 0.75);
+      font-size: 13px;
+    }
+
+    .btn-line-connect {
+      display: block;
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 16px;
+      border: 2px solid #00B900;
+      border-radius: 14px;
+      background: #06C755;
+      box-shadow: 0 5px 14px rgba(6, 199, 85, 0.24);
+      color: #FFFFFF;
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+    }
+
+    .btn-line-connect:hover {
+      background: #00B900;
+      box-shadow: 0 7px 18px rgba(6, 199, 85, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .btn-line-connect:focus-visible {
+      outline: 3px solid rgba(6, 199, 85, 0.35);
+      outline-offset: 3px;
+    }
+
+    .btn-line-connect:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+      transform: none;
+    }
+
+    .line-connect-prompt[hidden],
+    .btn-line-connect[hidden] {
+      display: none;
+    }
+
     .form-group {
       margin-bottom: 18px;
     }
@@ -1268,6 +1319,12 @@
           </div>
 
           <button type="submit" class="btn-submit">ยืนยันจองและส่งรายละเอียดเข้า LINE</button>
+          <div class="line-connect-prompt" id="bookingLineConnectPrompt">
+            <p>เชื่อม LINE ไว้เป็นช่องทางรับคำทำนายและรายละเอียดคิว</p>
+            <button type="button" class="btn-line-connect" id="bookingLineConnectButton" onclick="handleBookingLineConnect()">
+              เชื่อม LINE เพื่อรับคำทำนาย
+            </button>
+          </div>
         </form>
       </div>
     </section>
@@ -1351,6 +1408,12 @@
       <button type="button" class="modal-close" onclick="closeModal('profileModal')">&times;</button>
       <h3 style="margin-bottom: 4px;">ข้อมูลสมาชิก</h3>
       <p id="profileDetails" style="font-size: 13px; margin-bottom: 18px; opacity: 0.8;"></p>
+      <div class="line-connect-prompt" style="margin: 0 0 20px;">
+        <p class="line-connect-status" id="memberLineConnectStatus" role="status" aria-live="polite"></p>
+        <button type="button" class="btn-line-connect" id="memberLineConnectButton" onclick="linkLineAccount()">
+          เชื่อม LINE เพื่อรับคำทำนาย
+        </button>
+      </div>
 
       <form id="memberProfileForm" onsubmit="saveMemberProfile(event)">
         <h4 style="font-size: 14px; margin-bottom: 12px;">แก้ไขข้อมูลวันเกิด</h4>
@@ -1395,7 +1458,7 @@
   <script>
     const SUPABASE_URL = 'https://ddqjsywlekhvgpubvwms.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_YQykVCBwQUPIaJIpnrmv1w_uWHmE4hb';
-    const LINE_LIFF_ID = '2005618971-Ub48da4600138929fc0e9864aa06725b9';
+    const LINE_LIFF_ID = '2013234477-Gd0sMklN';
     const supabaseClient = window.supabase?.createClient &&
       SUPABASE_URL.startsWith('https://') &&
       !SUPABASE_URL.includes('ที่นี่') &&
@@ -1752,13 +1815,8 @@
         lineStatus.textContent = lineLinkStatusMessage ||
           (lineAccountLinked
             ? 'เชื่อม LINE แล้ว'
-            : 'เชื่อม LINE เพื่อให้แอดมินตอบกลับในแชตได้');
-        const lineButton = document.createElement('button');
-        lineButton.type = 'button';
-        lineButton.textContent = lineAccountLinked ? 'เปลี่ยนบัญชี LINE' : 'เชื่อม LINE';
-        lineButton.disabled = !LINE_LIFF_ID;
-        lineButton.addEventListener('click', linkLineAccount);
-        banner.replaceChildren(message, profileButton, lineStatus, lineButton);
+            : 'ยังไม่ได้เชื่อม LINE');
+        banner.replaceChildren(message, profileButton, lineStatus);
       } else {
         lineAccountLinked = false;
         lineLinkStatusMessage = '';
@@ -1778,7 +1836,37 @@
         loginButton.addEventListener('click', () => openAuthModal('login'));
         banner.replaceChildren(message, loginButton);
       }
+      updateLineConnectControls();
       renderSiteStatus();
+    }
+
+    function updateLineConnectControls() {
+      const bookingPrompt = document.getElementById('bookingLineConnectPrompt');
+      const bookingButton = document.getElementById('bookingLineConnectButton');
+      const memberButton = document.getElementById('memberLineConnectButton');
+      const memberStatus = document.getElementById('memberLineConnectStatus');
+
+      bookingPrompt.hidden = lineAccountLinked;
+      bookingButton.textContent = currentUser
+        ? 'เชื่อม LINE เพื่อรับคำทำนาย'
+        : 'เข้าสู่ระบบและเชื่อม LINE เพื่อรับคำทำนาย';
+      bookingButton.disabled = !LINE_LIFF_ID;
+      memberButton.textContent = lineAccountLinked
+        ? 'เปลี่ยนบัญชี LINE'
+        : 'เชื่อม LINE เพื่อรับคำทำนาย';
+      memberButton.disabled = !LINE_LIFF_ID;
+      memberStatus.textContent = lineLinkStatusMessage ||
+        (lineAccountLinked
+          ? 'เชื่อม LINE แล้ว ใช้เป็นช่องทางรับข้อความจากเรา'
+          : 'เชื่อมบัญชี LINE เพื่อให้เราส่งคำทำนายและรายละเอียดคิวทางแชต');
+    }
+
+    function handleBookingLineConnect() {
+      if (!currentUser) {
+        openAuthModal('login');
+        return;
+      }
+      void linkLineAccount();
     }
 
     async function refreshLineLinkStatus() {
