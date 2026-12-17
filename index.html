@@ -2017,13 +2017,10 @@
             <textarea id="note" rows="3" class="form-control" placeholder="เช่น ต้องการถาม 2 ข้อ เรื่องงานกับความรัก"></textarea>
           </div>
 
-          <button type="submit" class="btn-submit">ยืนยันจองและส่งรายละเอียดเข้า LINE</button>
-          <div class="line-connect-prompt" id="bookingLineConnectPrompt">
-            <p>เชื่อม LINE ไว้เป็นช่องทางรับคำทำนายและรายละเอียดคิว</p>
-            <button type="button" class="btn-line-connect" id="bookingLineConnectButton" onclick="handleBookingLineConnect()">
-              เชื่อม LINE เพื่อรับคำทำนาย
-            </button>
-          </div>
+          <p class="line-connect-status" id="bookingLineStatus" role="status" aria-live="polite"></p>
+          <button type="submit" class="btn-submit" id="bookingSubmitButton">
+            เชื่อม LINE และยืนยันการจอง
+          </button>
         </form>
       </div>
     </section>
@@ -2158,6 +2155,7 @@
     const SUPABASE_URL = 'https://ddqjsywlekhvgpubvwms.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_YQykVCBwQUPIaJIpnrmv1w_uWHmE4hb';
     const LINE_LIFF_ID = '2013234477-gK3ZvS3A';
+    const pendingBookingStorageKey = 'novana.pendingBooking';
     const supabaseClient = window.supabase?.createClient &&
       SUPABASE_URL.startsWith('https://') &&
       !SUPABASE_URL.includes('ที่นี่') &&
@@ -2167,6 +2165,7 @@
     let currentUser = null;
     let lineAccountLinked = false;
     let lineLinkStatusMessage = '';
+    let bookingSubmissionInProgress = false;
     const packageCatalog = {};
     const packageQuantities = {};
     const queueStatusLabels = {
@@ -2677,16 +2676,27 @@
     }
 
     function updateLineConnectControls() {
-      const bookingPrompt = document.getElementById('bookingLineConnectPrompt');
-      const bookingButton = document.getElementById('bookingLineConnectButton');
+      const bookingButton = document.getElementById('bookingSubmitButton');
+      const bookingStatus = document.getElementById('bookingLineStatus');
       const memberButton = document.getElementById('memberLineConnectButton');
       const memberStatus = document.getElementById('memberLineConnectStatus');
 
-      bookingPrompt.hidden = lineAccountLinked;
-      bookingButton.textContent = currentUser
-        ? 'เชื่อม LINE เพื่อรับคำทำนาย'
-        : 'เข้าสู่ระบบและเชื่อม LINE เพื่อรับคำทำนาย';
-      bookingButton.disabled = !LINE_LIFF_ID;
+      bookingButton.textContent = !LINE_LIFF_ID
+        ? 'ระบบเชื่อม LINE ยังไม่พร้อมใช้งาน'
+        : !currentUser
+          ? 'เข้าสู่ระบบเพื่อยืนยันการจอง'
+          : lineAccountLinked
+            ? 'ยืนยันการจองและส่งรายละเอียดเข้า LINE'
+            : 'เชื่อม LINE และยืนยันการจอง';
+      bookingButton.disabled = bookingSubmissionInProgress || (!lineAccountLinked && !LINE_LIFF_ID);
+      bookingStatus.textContent = lineLinkStatusMessage ||
+        (!LINE_LIFF_ID
+          ? 'กรุณาตั้งค่า LIFF ID ก่อนเปิดใช้งานการจองผ่าน LINE'
+          : !currentUser
+            ? 'เข้าสู่ระบบก่อน แล้วกดปุ่มเพื่อยืนยันการจองและรับรายละเอียดทาง LINE'
+            : lineAccountLinked
+              ? 'เชื่อม LINE แล้ว พร้อมรับรายละเอียดคิวและคำทำนาย'
+              : 'เมื่อกดปุ่ม ระบบจะเชื่อม LINE ก่อน แล้วดำเนินการจองต่อให้อัตโนมัติ');
       memberButton.textContent = lineAccountLinked
         ? 'เปลี่ยนบัญชี LINE'
         : 'เชื่อม LINE เพื่อรับคำทำนาย';
@@ -2695,14 +2705,6 @@
         (lineAccountLinked
           ? 'เชื่อม LINE แล้ว ใช้เป็นช่องทางรับข้อความจากเรา'
           : 'เชื่อมบัญชี LINE เพื่อให้เราส่งคำทำนายและรายละเอียดคิวทางแชต');
-    }
-
-    function handleBookingLineConnect() {
-      if (!currentUser) {
-        openAuthModal('login');
-        return;
-      }
-      void linkLineAccount();
     }
 
     async function refreshLineLinkStatus() {
@@ -2720,25 +2722,153 @@
       updateAuthState();
     }
 
-    async function linkLineAccount() {
+    function clearPendingBookingDraft() {
+      try {
+        sessionStorage.removeItem(pendingBookingStorageKey);
+      } catch (error) {
+        console.error('Could not clear the pending booking draft:', error);
+      }
+    }
+
+    function savePendingBookingDraft() {
+      const selectedPackages = Object.entries(packageQuantities)
+        .filter(([, quantity]) => quantity > 0)
+        .map(([pkgId, quantity]) => ({ pkgId, quantity }));
+      const unknownBirthTime = document.getElementById('unknownBirthTime').checked;
+      const draft = {
+        userId: currentUser.id,
+        createdAt: Date.now(),
+        birthDate: document.getElementById('birthDate').value,
+        gender: document.getElementById('gender').value,
+        unknownBirthTime,
+        birthTime: unknownBirthTime ? '' : document.getElementById('birthTime').value,
+        note: document.getElementById('note').value,
+        packages: selectedPackages
+      };
+
+      try {
+        sessionStorage.setItem(pendingBookingStorageKey, JSON.stringify(draft));
+        return true;
+      } catch (error) {
+        console.error('Could not save the pending booking draft:', error);
+        alert('บันทึกข้อมูลชั่วคราวไม่สำเร็จ กรุณาลองกดจองอีกครั้งค่ะ');
+        return false;
+      }
+    }
+
+    function restorePendingBookingDraft(draft) {
+      const packages = draft?.packages;
+      if (!draft || !currentUser || draft.userId !== currentUser.id ||
+          !Array.isArray(packages) || packages.length === 0) {
+        clearPendingBookingDraft();
+        alert('ข้อมูลการจองที่ค้างไว้ไม่ถูกต้อง กรุณากรอกและยืนยันการจองอีกครั้งค่ะ');
+        return false;
+      }
+
+      const packageIds = new Set();
+      const validPackages = packages.every(item => {
+        if (!item || typeof item.pkgId !== 'string' ||
+            !Object.prototype.hasOwnProperty.call(packageQuantities, item.pkgId) ||
+            !Number.isSafeInteger(item.quantity) || item.quantity <= 0 ||
+            packageIds.has(item.pkgId)) {
+          return false;
+        }
+        packageIds.add(item.pkgId);
+        return true;
+      });
+      if (!validPackages) {
+        clearPendingBookingDraft();
+        alert('รายการแพ็กเกจที่ค้างไว้ไม่ถูกต้อง กรุณาเลือกแพ็กเกจและยืนยันการจองอีกครั้งค่ะ');
+        return false;
+      }
+      const total = packages.reduce((sum, { pkgId, quantity }) =>
+        sum + packageCatalog[pkgId].price * quantity, 0);
+      if (!Number.isSafeInteger(total)) {
+        clearPendingBookingDraft();
+        alert('ยอดรวมของรายการที่ค้างไว้ไม่ถูกต้อง กรุณาเลือกแพ็กเกจและยืนยันการจองอีกครั้งค่ะ');
+        return false;
+      }
+
+      document.getElementById('birthDate').value = draft.birthDate || '';
+      document.getElementById('gender').value = draft.gender || '';
+      document.getElementById('unknownBirthTime').checked = Boolean(draft.unknownBirthTime);
+      document.getElementById('birthTime').value = draft.birthTime || '';
+      document.getElementById('note').value = draft.note || '';
+      toggleUnknownBirthTime(Boolean(draft.unknownBirthTime));
+      packages.forEach(({ pkgId, quantity }) => setPackageQuantity(pkgId, quantity));
+
+      if (!document.getElementById('bookingForm').reportValidity()) {
+        clearPendingBookingDraft();
+        return false;
+      }
+      return true;
+    }
+
+    async function resumePendingBooking() {
+      if (!currentUser || bookingSubmissionInProgress) return;
+
+      let draft;
+      try {
+        const storedDraft = sessionStorage.getItem(pendingBookingStorageKey);
+        if (!storedDraft) return;
+        draft = JSON.parse(storedDraft);
+      } catch (error) {
+        console.error('Could not read the pending booking draft:', error);
+        clearPendingBookingDraft();
+        alert('อ่านข้อมูลการจองที่ค้างไว้ไม่สำเร็จ กรุณากรอกข้อมูลและจองใหม่ค่ะ');
+        return;
+      }
+
+      if (!draft || typeof draft !== 'object' ||
+          !Number.isFinite(draft.createdAt) ||
+          Date.now() - draft.createdAt > 15 * 60 * 1000 ||
+          draft.createdAt > Date.now() + 60 * 1000) {
+        clearPendingBookingDraft();
+        alert('ข้อมูลการจองที่ค้างไว้หมดอายุ กรุณากรอกข้อมูลและยืนยันการจองอีกครั้งค่ะ');
+        return;
+      }
+      if (!restorePendingBookingDraft(draft)) return;
+
+      bookingSubmissionInProgress = true;
+      updateLineConnectControls();
+      try {
+        if (lineAccountLinked) {
+          clearPendingBookingDraft();
+          await saveBooking();
+        } else {
+          const result = await linkLineAccount({ submitAfterLink: true });
+          if (result === 'failed') clearPendingBookingDraft();
+        }
+      } catch (error) {
+        clearPendingBookingDraft();
+        console.error('Could not resume the pending booking:', error);
+        alert(`ดำเนินการจองต่อไม่สำเร็จ: ${error.message || 'กรุณาลองอีกครั้งค่ะ'}`);
+      } finally {
+        bookingSubmissionInProgress = false;
+        updateLineConnectControls();
+      }
+    }
+
+    async function linkLineAccount({ submitAfterLink = false } = {}) {
       if (!currentUser) {
         alert('กรุณาเข้าสู่ระบบก่อนเชื่อม LINE ค่ะ');
-        return;
+        return 'failed';
       }
       if (!LINE_LIFF_ID) {
         alert('ระบบเชื่อม LINE ยังตั้งค่าไม่ครบ กรุณาติดต่อผู้ดูแลเว็บไซต์ค่ะ');
-        return;
+        return 'failed';
       }
       if (!window.liff) {
         alert('โหลดระบบเชื่อม LINE ไม่สำเร็จ กรุณารีเฟรชหน้าเว็บแล้วลองใหม่ค่ะ');
-        return;
+        return 'failed';
       }
 
       try {
         await window.liff.init({ liffId: LINE_LIFF_ID });
         if (!window.liff.isLoggedIn()) {
+          if (submitAfterLink && !savePendingBookingDraft()) return 'failed';
           window.liff.login({ redirectUri: window.location.href });
-          return;
+          return 'redirecting';
         }
         const friendship = await window.liff.getFriendship();
         if (!friendship.friendFlag) {
@@ -2746,32 +2876,40 @@
           const updatedFriendship = await window.liff.getFriendship();
           if (!updatedFriendship.friendFlag) {
             alert('กรุณาเพิ่ม LINE Official Account ของร้านเป็นเพื่อนก่อน แล้วจึงเชื่อมบัญชี LINE ค่ะ');
-            return;
+            return 'failed';
           }
         }
         const idToken = window.liff.getIDToken();
         if (!idToken) {
           alert('ยืนยันบัญชี LINE ไม่สำเร็จ กรุณาเปิด LIFF จาก LINE แล้วลองใหม่ค่ะ');
-          return;
+          return 'failed';
         }
 
         const client = getConfiguredSupabase();
-        if (!client) return;
+        if (!client) return 'failed';
         const { error } = await client.functions.invoke('line-webhook', {
           body: { action: 'link-line', idToken }
         });
         if (error) {
           alert(`เชื่อมบัญชี LINE ไม่สำเร็จ: ${error.message}`);
-          return;
+          return 'failed';
         }
 
         lineAccountLinked = true;
         lineLinkStatusMessage = '';
         updateAuthState();
-        alert('เชื่อม LINE สำเร็จค่ะ เมื่อจองคิว OA จะส่งรายละเอียดไปยังแชต LINE นี้');
+        if (submitAfterLink) {
+          clearPendingBookingDraft();
+          await saveBooking();
+        } else {
+          alert('เชื่อม LINE สำเร็จค่ะ เมื่อจองคิว OA จะส่งรายละเอียดไปยังแชต LINE นี้');
+        }
+        return 'linked';
       } catch (error) {
+        if (submitAfterLink) clearPendingBookingDraft();
         console.error('LINE account linking failed:', error);
         alert(`เชื่อมบัญชี LINE ไม่สำเร็จ: ${error.message || 'กรุณาลองใหม่อีกครั้งค่ะ'}`);
+        return 'failed';
       }
     }
 
@@ -2925,19 +3063,42 @@
       }
     }
 
-    // บันทึกคิวสมาชิกและส่งรายละเอียดการจองเข้า LINE ผ่าน backend
     async function submitBooking(event) {
       event.preventDefault();
-      const selectedPackages = Object.entries(packageQuantities)
-        .filter(([, quantity]) => quantity > 0);
+      if (bookingSubmissionInProgress) return;
 
-      if (selectedPackages.length === 0) {
+      if (!Object.values(packageQuantities).some(quantity => quantity > 0)) {
         alert('กรุณาเลือกแพ็กเกจที่ต้องการจองอย่างน้อย 1 รายการค่ะ');
         return;
       }
       if (!currentUser) {
         alert('กรุณาเข้าสู่ระบบก่อนจอง เพื่อรับเลขคิวและติดตามสถานะค่ะ');
         openAuthModal('login');
+        return;
+      }
+
+      bookingSubmissionInProgress = true;
+      updateLineConnectControls();
+      try {
+        if (lineAccountLinked) {
+          await saveBooking();
+        } else {
+          await linkLineAccount({ submitAfterLink: true });
+        }
+      } catch (error) {
+        console.error('Booking submission failed:', error);
+        alert(`ยืนยันการจองไม่สำเร็จ: ${error.message || 'กรุณาลองอีกครั้งค่ะ'}`);
+      } finally {
+        bookingSubmissionInProgress = false;
+        updateLineConnectControls();
+      }
+    }
+
+    async function saveBooking() {
+      const selectedPackages = Object.entries(packageQuantities)
+        .filter(([, quantity]) => quantity > 0);
+      if (!currentUser || selectedPackages.length === 0) {
+        alert('กรุณาเข้าสู่ระบบและเลือกแพ็กเกจที่ต้องการจองค่ะ');
         return;
       }
 
@@ -2996,7 +3157,7 @@
       } else {
         alert(
           `บันทึกการจองสำเร็จค่ะ เลขคิว ${booking.queue_number} และแจ้งแอดมินแล้ว ` +
-          'แต่ยังไม่ได้เชื่อมบัญชี LINE กรุณากด “เชื่อม LINE” แล้วส่งรายละเอียดอีกครั้งจากประวัติการจองค่ะ'
+          'แต่ยังส่งรายละเอียดเข้า LINE ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อแล้วส่งอีกครั้งจากประวัติการจองค่ะ'
         );
       }
     }
@@ -3022,7 +3183,10 @@
 
       currentUser = data.session?.user || null;
       updateAuthState();
-      if (currentUser) await refreshLineLinkStatus();
+      if (currentUser) {
+        await refreshLineLinkStatus();
+        await resumePendingBooking();
+      }
     }
 
     initializeAuth();
