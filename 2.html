@@ -161,6 +161,73 @@
       font: 12px 'Noto Sans Thai', sans-serif;
     }
 
+    .queue-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .queue-delete-button {
+      padding: 7px 10px;
+      border: 1px solid rgba(185, 28, 28, 0.3);
+      border-radius: 9px;
+      background: #FFFFFF;
+      color: #991B1B;
+      font: 12px 'Noto Sans Thai', sans-serif;
+      cursor: pointer;
+    }
+
+    .queue-admin-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin: 14px 0;
+    }
+
+    .queue-admin-button {
+      padding: 9px 13px;
+      border: 1px solid var(--dark-brown);
+      border-radius: 10px;
+      background: var(--dark-brown);
+      color: #FFFFFF;
+      font: 500 13px 'Noto Sans Thai', sans-serif;
+      cursor: pointer;
+    }
+
+    .queue-admin-button:disabled,
+    .queue-delete-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .queue-status-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 8px;
+      margin: 14px 0 20px;
+    }
+
+    .queue-status-summary-item {
+      display: grid;
+      gap: 2px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      background: #FFFFFF;
+    }
+
+    .queue-status-summary-count {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .queue-status-summary-label {
+      font-size: 12px;
+      opacity: 0.75;
+    }
+
     .admin-settings {
       margin-top: 24px;
       padding: 18px;
@@ -257,6 +324,10 @@
       .queue-card {
         padding: 18px 14px;
       }
+
+      .queue-item-actions {
+        justify-content: flex-end;
+      }
     }
   </style>
 </head>
@@ -290,7 +361,15 @@
 
     <section class="admin-settings" id="adminQueueSettings" hidden aria-labelledby="adminQueueHeading">
       <h2 id="adminQueueHeading">จัดการคิวจอง</h2>
-      <p id="adminQueueMessage">เฉพาะผู้ดูแลระบบเท่านั้นที่เห็นข้อมูลลูกค้าและเปลี่ยนสถานะคิวได้</p>
+      <p id="adminQueueMessage">เฉพาะผู้ดูแลระบบเท่านั้นที่เห็นข้อมูลลูกค้าและจัดการคิวได้</p>
+      <p class="queue-intro">คิวที่เสร็จสิ้นเกิน 24 ชั่วโมงจะถูกซ่อนจากรายการและยอดนับ แต่ยังเก็บประวัติไว้</p>
+      <div class="queue-status-summary" id="queueStatusSummary" role="group" aria-label="สรุปจำนวนคิวตามสถานะ"></div>
+      <div class="queue-admin-actions">
+        <button type="button" class="queue-admin-button" id="completeAllQueuesButton" onclick="completeAllBookings()">
+          เปลี่ยนทุกคิวเป็นเสร็จสิ้น
+        </button>
+        <span class="notification-status" id="queueActionStatus" role="status" aria-live="polite"></span>
+      </div>
       <div class="notification-controls">
         <button type="button" class="notification-button" id="enableBookingNotifications" onclick="enableBrowserNotifications()">
           เปิดแจ้งเตือนบนอุปกรณ์
@@ -374,6 +453,8 @@
         item.appendChild(details);
 
         if (includeCustomerDetails) {
+          const actions = document.createElement('div');
+          actions.className = 'queue-item-actions';
           const statusSelect = document.createElement('select');
           statusSelect.className = 'queue-status-select';
           statusSelect.setAttribute('aria-label', `เปลี่ยนสถานะคิว ${booking.queue_number}`);
@@ -382,7 +463,16 @@
           });
           statusSelect.value = booking.queue_status;
           statusSelect.addEventListener('change', () => updateBookingStatus(booking.id, statusSelect));
-          item.appendChild(statusSelect);
+          const deleteButton = document.createElement('button');
+          deleteButton.type = 'button';
+          deleteButton.className = 'queue-delete-button';
+          deleteButton.textContent = 'ลบคิว';
+          deleteButton.setAttribute('aria-label', `ลบคิว ${booking.queue_number}`);
+          deleteButton.addEventListener('click', () =>
+            deleteBooking(booking.id, booking.queue_number, deleteButton)
+          );
+          actions.append(statusSelect, deleteButton);
+          item.appendChild(actions);
         } else {
           const status = document.createElement('span');
           status.className = 'queue-status';
@@ -391,6 +481,32 @@
         }
         container.appendChild(item);
       });
+    }
+
+    function renderQueueStatusSummary(bookings) {
+      const summary = document.getElementById('queueStatusSummary');
+      const counts = Object.fromEntries(
+        Object.keys(queueStatusLabels).map(status => [status, 0])
+      );
+      bookings.forEach(booking => {
+        if (Object.prototype.hasOwnProperty.call(counts, booking.queue_status)) {
+          counts[booking.queue_status] += 1;
+        }
+      });
+
+      const items = Object.entries(queueStatusLabels).map(([status, label]) => {
+        const item = document.createElement('div');
+        item.className = 'queue-status-summary-item';
+        const count = document.createElement('strong');
+        count.className = 'queue-status-summary-count';
+        count.textContent = counts[status];
+        const statusLabel = document.createElement('span');
+        statusLabel.className = 'queue-status-summary-label';
+        statusLabel.textContent = label;
+        item.append(count, statusLabel);
+        return item;
+      });
+      summary.replaceChildren(...items);
     }
 
     async function loadPublicQueue() {
@@ -417,7 +533,7 @@
 
       const message = document.getElementById('adminQueueMessage');
       const container = document.getElementById('adminQueueList');
-      message.textContent = 'เฉพาะผู้ดูแลระบบเท่านั้นที่เห็นข้อมูลลูกค้าและเปลี่ยนสถานะคิวได้';
+      message.textContent = 'เฉพาะผู้ดูแลระบบเท่านั้นที่เห็นข้อมูลลูกค้าและจัดการคิวได้';
       container.innerHTML = '<p class="empty-message">กำลังโหลดรายการคิว...</p>';
       const { data, error } = await supabaseClient
         .from('bookings')
@@ -427,10 +543,13 @@
       if (error) {
         message.textContent = `โหลดรายการคิวไม่สำเร็จ: ${error.message}`;
         container.replaceChildren();
+        document.getElementById('queueStatusSummary').replaceChildren();
         return false;
       }
 
       const bookings = data || [];
+      const visibleBookings = bookings.filter(isQueueStatusVisible);
+      renderQueueStatusSummary(visibleBookings);
       if (!adminBookingsInitialized) {
         bookings.forEach(booking => knownAdminBookingIds.add(booking.id));
         adminBookingsInitialized = true;
@@ -442,7 +561,7 @@
         });
       }
 
-      renderQueueItems(container, bookings.filter(isQueueStatusVisible), true);
+      renderQueueItems(container, visibleBookings, true);
       if (!adminRealtimeChannel) subscribeToAdminBookingNotifications();
       return true;
     }
@@ -555,6 +674,8 @@
       knownAdminBookingIds.clear();
       adminBookingsInitialized = false;
       document.getElementById('adminQueueList').replaceChildren();
+      document.getElementById('queueStatusSummary').replaceChildren();
+      document.getElementById('queueActionStatus').textContent = '';
       document.getElementById('bookingNotifications').replaceChildren();
       document.getElementById('bookingNotificationConnection').textContent =
         'การแจ้งเตือนจะแสดงให้ผู้ดูแลระบบเท่านั้น';
@@ -584,6 +705,57 @@
         await loadAdminQueue();
         return;
       }
+      await Promise.all([loadAdminQueue(), loadPublicQueue()]);
+    }
+
+    async function deleteBooking(bookingId, queueNumber, deleteButton) {
+      if (currentUser?.app_metadata?.role !== 'admin') {
+        alert('เฉพาะผู้ดูแลระบบเท่านั้นที่ลบคิวได้ค่ะ');
+        return;
+      }
+      if (!window.confirm(`ยืนยันลบคิว ${queueNumber} ออกจากรายการหรือไม่คะ?`)) return;
+
+      deleteButton.disabled = true;
+      const { error } = await supabaseClient
+        .from('bookings')
+        .delete()
+        .eq('id', bookingId);
+
+      if (error) {
+        deleteButton.disabled = false;
+        alert(`ลบคิว ${queueNumber} ไม่สำเร็จ: ${error.message}`);
+        return;
+      }
+      await Promise.all([loadAdminQueue(), loadPublicQueue()]);
+    }
+
+    async function completeAllBookings() {
+      if (currentUser?.app_metadata?.role !== 'admin') {
+        alert('เฉพาะผู้ดูแลระบบเท่านั้นที่เปลี่ยนสถานะคิวทั้งหมดได้ค่ะ');
+        return;
+      }
+      const confirmed = window.confirm(
+        'ยืนยันเปลี่ยนทุกคิวที่ยังไม่เสร็จสิ้นเป็นสถานะเสร็จสิ้นหรือไม่คะ? รวมคิวที่ยกเลิกด้วย'
+      );
+      if (!confirmed) return;
+
+      const button = document.getElementById('completeAllQueuesButton');
+      const status = document.getElementById('queueActionStatus');
+      button.disabled = true;
+      status.textContent = 'กำลังเปลี่ยนสถานะคิว...';
+      const { data, error } = await supabaseClient
+        .from('bookings')
+        .update({ queue_status: 'completed' })
+        .neq('queue_status', 'completed')
+        .select('id');
+      button.disabled = false;
+
+      if (error) {
+        status.textContent = 'เปลี่ยนสถานะคิวทั้งหมดไม่สำเร็จ';
+        alert(`เปลี่ยนสถานะคิวทั้งหมดไม่สำเร็จ: ${error.message}`);
+        return;
+      }
+      status.textContent = `เปลี่ยนเป็นเสร็จสิ้นแล้ว ${data?.length || 0} คิว`;
       await Promise.all([loadAdminQueue(), loadPublicQueue()]);
     }
 

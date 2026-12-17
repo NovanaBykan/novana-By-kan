@@ -330,12 +330,13 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 8px;
-      margin-bottom: 24px;
+      gap: 10px;
+      margin-bottom: 28px;
     }
 
     .tab-btn {
-      padding: 8px 16px;
+      min-height: 42px;
+      padding: 8px 18px;
       border-radius: 999px;
       border: 1px solid var(--border-subtle);
       background: var(--card-white);
@@ -356,7 +357,7 @@
     .service-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 14px;
+      gap: 16px;
     }
 
     @media (min-width: 600px) {
@@ -366,26 +367,29 @@
     }
 
     .service-card {
+      min-width: 0;
       background: var(--card-white);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 20px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 22px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: all 0.25s ease;
-      box-shadow: 0 4px 16px rgba(44, 30, 18, 0.04);
+      gap: 16px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 8px 24px rgba(44, 30, 18, 0.045);
     }
 
     .service-card:hover {
-      transform: translateY(-2px);
+      transform: translateY(-3px);
       border-color: var(--gold-champagne);
+      box-shadow: 0 14px 30px rgba(44, 30, 18, 0.09);
     }
 
     .service-card.selected {
       border-color: var(--gold-champagne);
-      background-color: #FFFDF9;
-      box-shadow: 0 8px 24px rgba(197, 160, 89, 0.18);
+      background: #FFFDF9;
+      box-shadow: 0 0 0 2px rgba(197, 160, 89, 0.16), 0 12px 28px rgba(197, 160, 89, 0.14);
     }
 
     .service-card.hidden-item {
@@ -393,16 +397,23 @@
     }
 
     .card-tag {
-      font-size: 11px;
-      color: var(--gold-champagne);
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--gold-light);
+      color: #94723A;
+      font-size: 10px;
       font-weight: 600;
-      margin-bottom: 6px;
+      margin-bottom: 9px;
     }
 
     .service-card h3 {
-      font-size: 16px;
+      font-size: 17px;
       color: var(--dark-brown);
-      margin-bottom: 2px;
+      line-height: 1.4;
+      margin-bottom: 4px;
     }
 
     .service-card .sub-type {
@@ -415,21 +426,32 @@
     .service-card p {
       font-size: 13px;
       color: var(--dark-brown);
-      margin-bottom: 16px;
+      margin-bottom: 8px;
+      opacity: 0.82;
     }
 
     .card-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-top: 12px;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 14px;
       border-top: 1px dashed var(--border-subtle);
     }
 
     .price {
-      font-size: 15px;
-      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 6px 12px;
+      border: 1px solid rgba(197, 160, 89, 0.3);
+      border-radius: 999px;
+      background: var(--gold-light);
       color: var(--dark-brown);
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
     }
 
     /* ================= 4. ฟอร์มจองคิว ================= */
@@ -533,18 +555,46 @@
     .package-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
+    }
+
+    .cart-heading-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .cart-heading-row .field-label {
+      margin-bottom: 0 !important;
+    }
+
+    .cart-clear-button {
+      padding: 6px 10px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      background: #FFFFFF;
+      color: var(--dark-brown);
+      font: 500 12px 'Noto Sans Thai', sans-serif;
+      cursor: pointer;
+    }
+
+    .cart-clear-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
     }
 
     .package-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 10px;
-      padding: 11px 14px;
+      padding: 12px 14px;
       background: var(--bg-cream);
       border: 1px solid rgba(44, 30, 18, 0.14);
-      border-radius: 12px;
+      border-radius: 14px;
       font-size: 13.5px;
       color: var(--dark-brown);
       transition: all 0.2s ease;
@@ -579,6 +629,7 @@
     .package-subtotal {
       font-weight: 600;
       white-space: nowrap;
+      text-align: right;
     }
 
     .cart-total {
@@ -610,17 +661,22 @@
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
+      padding: 4px;
+      border: 1px solid rgba(44, 30, 18, 0.08);
+      border-radius: 13px;
+      background: rgba(244, 236, 224, 0.68);
     }
 
     .quantity-btn {
-      width: 32px;
-      height: 32px;
-      border: 1px solid rgba(197, 160, 89, 0.55);
-      border-radius: 9px;
-      background: var(--gold-light);
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 10px;
+      background: #FFFFFF;
       color: var(--dark-brown);
       font: 600 18px/1 'Noto Sans Thai', sans-serif;
       cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
     }
 
     .quantity-btn:hover {
@@ -628,11 +684,18 @@
       color: #FFFFFF;
     }
 
+    .quantity-btn:focus-visible,
+    .cart-clear-button:focus-visible,
+    .tab-btn:focus-visible {
+      outline: 3px solid rgba(197, 160, 89, 0.38);
+      outline-offset: 2px;
+    }
+
     .package-quantity {
-      width: 58px;
-      height: 32px;
-      padding: 4px;
-      border: 1px solid rgba(44, 30, 18, 0.18);
+      width: 54px;
+      height: 34px;
+      padding: 4px 2px;
+      border: 1px solid rgba(44, 30, 18, 0.12);
       border-radius: 9px;
       background: #FFFFFF;
       color: var(--dark-brown);
@@ -933,6 +996,46 @@
       color: var(--dark-brown);
     }
 
+    @media (max-width: 520px) {
+      .category-tabs {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding: 4px 2px 12px;
+        margin-inline: -4px;
+      }
+
+      .tab-btn {
+        flex: 0 0 auto;
+      }
+
+      .service-card {
+        padding: 18px;
+      }
+
+      .package-item {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+
+      .package-name {
+        grid-column: 1 / -1;
+      }
+
+      .floating-bar {
+        width: calc(100% - 24px);
+        max-width: 480px;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 12px;
+        white-space: normal;
+      }
+
+      .floating-bar a {
+        padding: 6px 10px;
+      }
+    }
+
     @keyframes fadeIn {
       from { opacity: 0; transform: scale(0.95); }
       to { opacity: 1; transform: scale(1); }
@@ -1108,7 +1211,7 @@
         </div>
 
          <!-- รายการที่ 1.4 -->
-        <div class="service-card" data-category="chinese question-pack" data-pkg="pkg-call-60">
+        <div class="service-card" data-category="chinese" data-pkg="pkg-call-60">
           <div>
             <div class="card-tag">โหราศาสตร์จีนชั้นสูง</div>
             <h3>ต้าลิ่วเหริน (Da Liu Ren)</h3>
@@ -1137,7 +1240,7 @@
             <p>ศาสตร์โบราณ ถอดรหัสผ่านสัญลักษณ์และโครงสร้างอย่างเป็นระบบลึกซึ้ง</p>
           </div>
           <div class="card-footer">
-            <span class="price">49-. / คำถาม</span>
+            <span class="price">59-. / คำถาม</span>
             <div class="quantity-control">
               <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-chat', -1)" aria-label="ลดจำนวนเปิดไพ่ทาโรต์">−</button>
               <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนเปิดไพ่ทาโรต์" onchange="setPackageQuantity('pkg-tarot-chat', this.value)" />
@@ -1155,7 +1258,7 @@
             <p>ภาพเล่าเรื่องราว สื่อสารด้วยพลังงานและข้อความจากจักรวาลอย่างอิสระ เข้าใจง่าย</p>
           </div>
           <div class="card-footer">
-            <span class="price">49-. / คำถาม</span>
+            <span class="price">59-. / คำถาม</span>
             <div class="quantity-control">
               <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-oracle-chat', -1)" aria-label="ลดจำนวนเปิดไพ่ออราเคิล">−</button>
               <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนเปิดไพ่ออราเคิล" onchange="setPackageQuantity('pkg-oracle-chat', this.value)" />
@@ -1185,7 +1288,7 @@
         <!-- รายการที่ 2.3 -->
         <div class="service-card" data-category="tarot" data-pkg="pkg-oracle-call-15">
           <div>
-            <div class="card-tag">ไพ่ออราเคิล Oracle</div>
+            <div class="card-tag">ไพ่พยากรณ์</div>
             <h3>ไพ่พยากรณ์ไม่จำกัดคำถาม</h3>
             <div class="sub-type">รูปแบบ: Voice call 15 นาที</div>
             <p>ปรึกษาได้ทุกเรื่อง ถามได้ทุกสิ่ง ภายใต้เวลาที่กำหนด</p>
@@ -1299,7 +1402,7 @@
           </div>
         </div>
 
-        <div class="service-card" data-category="numerology" data-pkg="pkg-lucky-phone-layout">
+      <div class="service-card" data-category="numerology" data-pkg="pkg-lucky-phone-layout">
           <div>
             <div class="card-tag">มหาสัตเลข & สีมงคล</div>
             <h3>จัดวางเลขเบอร์มงคล</h3>
@@ -1315,7 +1418,541 @@
           </div>
         </div>
       </div>
+
+<div class="service-card" data-category="numerology" data-pkg="pkg-lucky-phone-layout">
+          <div>
+            <div class="card-tag">มหาสัตเลข & สีมงคล</div>
+            <h3>สีมงคลสำหรับคุณ</h3>
+            <p>งาน เงิน รัก สุขภาพ และสีกาลกีณี</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">199.-</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-lucky-phone-layout', -1)" aria-label="ลดจำนวนจัดวางเลขเบอร์มงคล">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนจัดวางเลขเบอร์มงคล" onchange="setPackageQuantity('pkg-lucky-phone-layout', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-lucky-phone-layout', 1)" aria-label="เพิ่มจำนวนจัดวางเลขเบอร์มงคล">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="service-card" data-category="numerology" data-pkg="pkg-lucky-phone-layout">
+          <div>
+            <div class="card-tag">นามศาสตร์</div>
+            <h3>วิเคราะห์ชื่อ-นามสกุล</h3>
+            <p>วิเคราะห์ชื่อ-นามสกุลส่งผลอย่างไรต่อเรา</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">299.-</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-lucky-phone-layout', -1)" aria-label="ลดจำนวนจัดวางเลขเบอร์มงคล">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนจัดวางเลขเบอร์มงคล" onchange="setPackageQuantity('pkg-lucky-phone-layout', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-lucky-phone-layout', 1)" aria-label="เพิ่มจำนวนจัดวางเลขเบอร์มงคล">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="service-card" data-category="numerology" data-pkg="pkg-lucky-phone-layout">
+          <div>
+            <div class="card-tag">นามศาสตร์</div>
+            <h3>ตั้งชื่อร้าน</h3>
+            <p>ตั้งชื่อร้านให้ส่งเสริม และเหมาะกับดวงชะตา</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">499.-</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-lucky-phone-layout', -1)" aria-label="ลดจำนวนจัดวางเลขเบอร์มงคล">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนจัดวางเลขเบอร์มงคล" onchange="setPackageQuantity('pkg-lucky-phone-layout', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-lucky-phone-layout', 1)" aria-label="เพิ่มจำนวนจัดวางเลขเบอร์มงคล">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="service-card" data-category="numerology" data-pkg="pkg-lucky-phone-layout">
+          <div>
+            <div class="card-tag">นามศาสตร์</div>
+            <h3>ตั้งชื่อจริง</h3>
+            <p>ตั้งชื่อจริงให้ส่งเสริม และเหมาะกับดวงชะตา</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">1199.-</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-lucky-phone-layout', -1)" aria-label="ลดจำนวนจัดวางเลขเบอร์มงคล">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนจัดวางเลขเบอร์มงคล" onchange="setPackageQuantity('pkg-lucky-phone-layout', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-lucky-phone-layout', 1)" aria-label="เพิ่มจำนวนจัดวางเลขเบอร์มงคล">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+       <div class="service-card" data-category="numerology" data-pkg="pkg-lucky-phone-layout">
+          <div>
+            <div class="card-tag">นามศาสตร์</div>
+            <h3>ตั้งนามสกุล</h3>
+            <p>ตั้งนามสกุลให้ส่งเสริม และเหมาะกับดวงชะตา</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">2499.-</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-lucky-phone-layout', -1)" aria-label="ลดจำนวนจัดวางเลขเบอร์มงคล">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนจัดวางเลขเบอร์มงคล" onchange="setPackageQuantity('pkg-lucky-phone-layout', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-lucky-phone-layout', 1)" aria-label="เพิ่มจำนวนจัดวางเลขเบอร์มงคล">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </section>
+
+
+    <div class="service-card" data-category="question-pack" data-pkg="pkg-tarot-call-60">
+          <div>
+            <div class="card-tag">แพ็คคำถาม</div>
+            <h3>เทพประจำตัว</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
+            <p>1 เทพประจำตัวของคุณ</p>
+            <p>2 องค์เทพที่ดูแลคุณในปีนี่้</p>
+            <p>3 เทพที่ดูแลคุณในแต่ละเดือน 12 เดือน</p>
+            <p>4 วัด / สถานที่ ที่ควรมูในปีนี้</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">599-.</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', -1)" aria-label="ลดจำนวนไพ่พยากรณ์โทรคุย 60 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนไพ่พยากรณ์โทรคุย 60 นาที" onchange="setPackageQuantity('pkg-tarot-call-60', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', 1)" aria-label="เพิ่มจำนวนไพ่พยากรณ์โทรคุย 60 นาที">+</button>
+            </div>
+          </div>
+        </div>
+
+
+<div class="service-card" data-category="question-pack" data-pkg="pkg-tarot-call-60">
+          <div>
+            <div class="card-tag">แพ็คคำถามความรัก</div>
+            <h3>ลักษณะแฟนคนถัดไป</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
+            <p>1 ลักษณะนิสัย</p>
+            <p>2 ลักษณะภายนอก</p>
+            <p>3 เขาจะเป็นรุ่นไหน</p>
+            <p>4 จะได้เจอกันช่วงไหน</p>
+            <p>5 อะไรในตัวเราที่มัดใจคนนี้</p>
+            <p>6 สิ่งที่ต้องระวังเกี่ยวกับตัวเขา</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">199-.</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', -1)" aria-label="ลดจำนวนไพ่พยากรณ์โทรคุย 60 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนไพ่พยากรณ์โทรคุย 60 นาที" onchange="setPackageQuantity('pkg-tarot-call-60', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', 1)" aria-label="เพิ่มจำนวนไพ่พยากรณ์โทรคุย 60 นาที">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="service-card" data-category="question-pack" data-pkg="pkg-tarot-call-60">
+          <div>
+            <div class="card-tag">แพ็คคำถามความรัก</div>
+            <h3>ทำไมยังไม่มีคู่</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
+            <p>1 ทำไมยังโสดนะ</p>
+            <p>2 อะไรที่ทำให้เรายังไม่มีคู่นะ</p>
+            <p>3 เมื่อไหร่จะเจอคนที่ใช่</p>
+            <p>4 ทำยังไงให้มีรักเข้ามา</p>
+            <p>5 คนแบบไหนที่เข้ากับเราได้ดี</p>
+            <p>6 วิธีเสริมดวงความรัก</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">199-.</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', -1)" aria-label="ลดจำนวนไพ่พยากรณ์โทรคุย 60 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนไพ่พยากรณ์โทรคุย 60 นาที" onchange="setPackageQuantity('pkg-tarot-call-60', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', 1)" aria-label="เพิ่มจำนวนไพ่พยากรณ์โทรคุย 60 นาที">+</button>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="service-card" data-category="question-pack" data-pkg="pkg-tarot-call-60">
+          <div>
+            <div class="card-tag">แพ็คคำถามความรัก</div>
+            <h3>ควรจะเลือกใครดี</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
+            <p>1 คนที่ 1 จริงจังกับเราแค่ไหน</p>
+            <p>2 คนที่ 2 จริงจังกับเราแค่ไหน</p>
+            <p>3 คบกับคนที่ 1 จะเป็นยังไง</p>
+            <p>4 คบกับคนที่ 2 จะเป็นยังไง</p>
+            <p>5 ควรเลือกคนไหนดี</p>
+            <p>6 คำแนะนำสำหรับความสัมพันธ์</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">199-.</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', -1)" aria-label="ลดจำนวนไพ่พยากรณ์โทรคุย 60 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนไพ่พยากรณ์โทรคุย 60 นาที" onchange="setPackageQuantity('pkg-tarot-call-60', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', 1)" aria-label="เพิ่มจำนวนไพ่พยากรณ์โทรคุย 60 นาที">+</button>
+            </div>
+          </div>
+        </div>
+
+
+  <div class="service-card" data-category="question-pack" data-pkg="pkg-tarot-call-60">
+          <div>
+            <div class="card-tag">แพ็คคำถามความรัก</div>
+            <h3>แอบรัก แอบLove</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
+            <p>1 เขารู้สึกยังไงกับเราจริงๆ</p>
+            <p>2 เขสรู้ตัวไหมว่าเราแอบชอบ</p>
+            <p>3 ในใจเขามีใครหรือยัง</p>
+            <p>4 เราควรรอเขาหรือควรเข้าหาเขา</p>
+            <p>5 เขาจริงจังกับเรา หรือมองเราเป็นทางผ่าน</p>
+            <p>6 มีโอกาสได้คบมากน้อยแค่ไหน</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">199-.</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', -1)" aria-label="ลดจำนวนไพ่พยากรณ์โทรคุย 60 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนไพ่พยากรณ์โทรคุย 60 นาที" onchange="setPackageQuantity('pkg-tarot-call-60', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', 1)" aria-label="เพิ่มจำนวนไพ่พยากรณ์โทรคุย 60 นาที">+</button>
+            </div>
+          </div>
+        </div>
+
+
+          <div class="service-card" data-category="question-pack" data-pkg="pkg-tarot-call-60">
+          <div>
+            <div class="card-tag">แพ็คคำถามความรัก</div>
+            <h3>คนไม่ชัดเจน</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
+            <p>1 เขาคิดยังไงอยู่ตอนนี้</p>
+            <p>2 เขาอยากจะมีเราไหม</p>
+            <p>3 เขาต้องการอะไรจากความสัมพันธ์นี้</p>
+            <p>4 ควรเข้าหาเขามากกว่านี้ไหม</p>
+            <p>5 เขามีคนอื่นไหม</p>
+            <p>6 ความสัมพันธ์มีโอกาสชัดเจนไหม</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">199-.</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', -1)" aria-label="ลดจำนวนไพ่พยากรณ์โทรคุย 60 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนไพ่พยากรณ์โทรคุย 60 นาที" onchange="setPackageQuantity('pkg-tarot-call-60', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', 1)" aria-label="เพิ่มจำนวนไพ่พยากรณ์โทรคุย 60 นาที">+</button>
+            </div>
+          </div>
+        </div>
+
+
+          <div class="service-card" data-category="question-pack" data-pkg="pkg-tarot-call-60">
+          <div>
+            <div class="card-tag">แพ็คคำถามความรัก</div>
+            <h3>ทิ้งไว้กลางทาง</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
+            <p>1 ทำไมความสัมพันธ์ถึงจบลงแบบนี</p>
+            <p>2 เราไม่รักกันตอนไหน</p>
+            <p>3 ตรงไหนที่เป็นปัญหา</p>
+            <p>4 ควรขอโอกาสหรือปล่อยให้จบ</p>
+            <p>5 ตอนนี้เขายังอยากมีเราไหม</p>
+            <p>6 คำแนะนำสำหรับความสัมพันธ์นี้</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">199-.</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', -1)" aria-label="ลดจำนวนไพ่พยากรณ์โทรคุย 60 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนไพ่พยากรณ์โทรคุย 60 นาที" onchange="setPackageQuantity('pkg-tarot-call-60', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', 1)" aria-label="เพิ่มจำนวนไพ่พยากรณ์โทรคุย 60 นาที">+</button>
+            </div>
+          </div>
+        </div>
+
+
+          <div class="service-card" data-category="question-pack" data-pkg="pkg-tarot-call-60">
+          <div>
+            <div class="card-tag">แพ็คคำถามความรัก</div>
+            <h3>คนคุย</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
+            <p>1 เราจะได้คบกับคนนี้ไหม</p>
+            <p>2 เขาคิดจะจริงจังกับเราแค่ไหน</p>
+            <p>3 เขามีคนคุยอื่นไหม</p>
+            <p>4 เรื่องที่ต้องระวังในช่วงนี้</p>
+            <p>5 ยังต้องคุยกันอีกนานหรือป่าว</p>
+            <p>6 วิธีเสริมดวงให้ได้เป็นแฟน</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">199-.</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', -1)" aria-label="ลดจำนวนไพ่พยากรณ์โทรคุย 60 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนไพ่พยากรณ์โทรคุย 60 นาที" onchange="setPackageQuantity('pkg-tarot-call-60', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', 1)" aria-label="เพิ่มจำนวนไพ่พยากรณ์โทรคุย 60 นาที">+</button>
+            </div>
+          </div>
+        </div>
+
+
+          <div class="service-card" data-category="question-pack" data-pkg="pkg-tarot-call-60">
+          <div>
+            <div class="card-tag">แพ็คคำถามความรัก</div>
+            <h3>คนมีคู่</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
+            <p>1 ความรักตอนนี้มั่นคงไหม</p>
+            <p>2 มีอะไรควรปรับปรุงไหม</p>
+            <p>3 มีอุปสรรค หรือเรื่องที่ซ่อนอยู่ไหม</p>
+            <p>4 เรากับเขาส่งเสริมกันไหม</p>
+            <p>5 เขาและเราใช่คู่แท้ไหม</p>
+            <p>6 คำแนะนำสำหรับความสัมพันธ์นี้</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">199-.</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', -1)" aria-label="ลดจำนวนไพ่พยากรณ์โทรคุย 60 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนไพ่พยากรณ์โทรคุย 60 นาที" onchange="setPackageQuantity('pkg-tarot-call-60', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', 1)" aria-label="เพิ่มจำนวนไพ่พยากรณ์โทรคุย 60 นาที">+</button>
+            </div>
+          </div>
+        </div>
+
+
+          <div class="service-card" data-category="question-pack" data-pkg="pkg-tarot-call-60">
+          <div>
+            <div class="card-tag">แพ็คคำถามความรัก</div>
+            <h3>ทำไมไม่ move on</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
+            <p>1 ทำไมไม่ move on สักที</p>
+            <p>2 เมื่อไหร่จะ moveon ได้</p>
+            <p>3 วิธีไหนช่วยให้ move on ได้</p>
+            <p>4 เขารู้สึกยังไงกับเราจริงๆ</p>
+            <p>5 จะมีคนใหม่เข้ามาบ้างไหม</p>
+            <p>6 คนใหม่จะดีกว่าหรือทำให้ลืมไหม</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">199-.</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', -1)" aria-label="ลดจำนวนไพ่พยากรณ์โทรคุย 60 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนไพ่พยากรณ์โทรคุย 60 นาที" onchange="setPackageQuantity('pkg-tarot-call-60', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', 1)" aria-label="เพิ่มจำนวนไพ่พยากรณ์โทรคุย 60 นาที">+</button>
+            </div>
+          </div>
+        </div>
+
+
+          <div class="service-card" data-category="question-pack" data-pkg="pkg-tarot-call-60">
+          <div>
+            <div class="card-tag">แพ็คคำถามความรัก</div>
+            <h3>คนอกหัก</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
+            <p>1 เขารู้สึกยังไงกับเรา</p>
+            <p>2 อะไรที่ทำให้เขาไม่รักเรา</p>
+            <p>3 ความสัมพันธ์นี้จบหรือยัง</p>
+            <p>4 ควรปรับปรุงอะไรให้รักดีขึ้น</p>
+            <p>5 ควรทักไปหาเขาไหม</p>
+            <p>6 ไปต่อหรือพอแค่นี้</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">199-.</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', -1)" aria-label="ลดจำนวนไพ่พยากรณ์โทรคุย 60 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนไพ่พยากรณ์โทรคุย 60 นาที" onchange="setPackageQuantity('pkg-tarot-call-60', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', 1)" aria-label="เพิ่มจำนวนไพ่พยากรณ์โทรคุย 60 นาที">+</button>
+            </div>
+          </div>
+        </div>
+
+
+          <div class="service-card" data-category="question-pack" data-pkg="pkg-tarot-call-60">
+          <div>
+            <div class="card-tag">แพ็คคำถามความรัก</div>
+            <h3>คนเก่าที่ลืมไม่ลง</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
+            <p>1 เขาคิดยังกับเราในตอนนี้</p>
+            <p>2 จะได้รีเทิร์นกันไหม</p>
+            <p>3 เขาต้องการมีเราไหม</p>
+            <p>4 กลับมาจะหวานหรือช้ำ</p>
+            <p>5 เราควรรอ หรือเดินหน้าสุ่รักใหม่</p>
+            <p>6 เส้นทางรักครั้งใหม่เป็นไงบ้าง</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">199-.</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', -1)" aria-label="ลดจำนวนไพ่พยากรณ์โทรคุย 60 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนไพ่พยากรณ์โทรคุย 60 นาที" onchange="setPackageQuantity('pkg-tarot-call-60', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', 1)" aria-label="เพิ่มจำนวนไพ่พยากรณ์โทรคุย 60 นาที">+</button>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="service-card" data-category="question-pack" data-pkg="pkg-tarot-call-60">
+          <div>
+            <div class="card-tag">แพ็คคำถามความรัก</div>
+            <h3>โดนนอกใจ</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
+            <p>1 ทำไมเขานอกใจเรา</p>
+            <p>2 เขาคิดยังไงกับเรา</p>
+            <p>3 ความสัมพันธ์จะยังไปต่อได้ไหม</p>
+            <p>4 ควรให้อภัย หรือพอได้แล้ว</p>
+            <p>5 เขาจะทำตัวดีขึ้นไหม</p>
+            <p>6 ทำไงให้ไปต่อกันได้</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">199-.</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', -1)" aria-label="ลดจำนวนไพ่พยากรณ์โทรคุย 60 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนไพ่พยากรณ์โทรคุย 60 นาที" onchange="setPackageQuantity('pkg-tarot-call-60', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', 1)" aria-label="เพิ่มจำนวนไพ่พยากรณ์โทรคุย 60 นาที">+</button>
+            </div>
+          </div>
+        </div>
+
+
+    <div class="service-card" data-category="question-pack" data-pkg="pkg-tarot-call-60">
+          <div>
+            <div class="card-tag">แพ็คคำถาม</div>
+            <h3>แพ็คเนื้อคู่ Tiny Packet</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
+            <p>1 ดวงมีเนื้อคู่ไหม</p>
+            <p>2 ดวงมีเนื้อคู่กี่คน</p>
+            <p>3 ลักษณะภายนอก</p>
+            <p>4 ลักษณะภายนิสัย</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">399-.</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', -1)" aria-label="ลดจำนวนไพ่พยากรณ์โทรคุย 60 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนไพ่พยากรณ์โทรคุย 60 นาที" onchange="setPackageQuantity('pkg-tarot-call-60', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', 1)" aria-label="เพิ่มจำนวนไพ่พยากรณ์โทรคุย 60 นาที">+</button>
+            </div>
+          </div>
+        </div>
+
+
+         <div class="service-card" data-category="question-pack" data-pkg="pkg-tarot-call-60">
+          <div>
+            <div class="card-tag">แพ็คคำถาม</div>
+            <h3>แพ็คเนื้อคู่ Medium Packet</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
+            <p>1 ดวงมีเนื้อคู่ไหม</p>
+            <p>2 ดวงมีเนื้อคู่กี่คน</p>
+            <p>3 ลักษณะภายนอก</p>
+            <p>4 ลักษณะภายนิสัย</p>
+            <p>5 เนื้อคู่เป็นรุ่นไหน</p>
+            <p>6 แนวโน้มอาชีพเนื้อคู่</p>
+            <p>7 ฐานะการเงินของเนื้อคู่</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">599-.</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', -1)" aria-label="ลดจำนวนไพ่พยากรณ์โทรคุย 60 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนไพ่พยากรณ์โทรคุย 60 นาที" onchange="setPackageQuantity('pkg-tarot-call-60', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', 1)" aria-label="เพิ่มจำนวนไพ่พยากรณ์โทรคุย 60 นาที">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="service-card" data-category="question-pack" data-pkg="pkg-tarot-call-60">
+          <div>
+            <div class="card-tag">แพ็คคำถาม</div>
+            <h3>แพ็คเนื้อคู่ Titan Packet</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
+            <p>1 ดวงมีเนื้อคู่ไหม</p>
+            <p>2 ดวงมีเนื้อคู่กี่คน</p>
+            <p>3 ลักษณะภายนอก</p>
+            <p>4 ลักษณะภายนิสัย</p>
+            <p>5 เนื้อคู่เป็นรุ่นไหน</p>
+            <p>6 แนวโน้มอาชีพเนื้อคู่</p>
+            <p>7 ฐานะการเงินของเนื้อคู่</p>
+            <p>8 เจอกันได้อย่างไร</p>
+            <p>9 จะพบกันตอนอายุเท่าไหร่</p>
+            <p>10 เขาจะดูแลเราดีไหม</p>
+            <p>11 คู่เราเข้ากันได้ดีไหม</p>
+            <p>12 พบกันแล้วต้องปรับสิ่งใดบ้าง</p>
+            <p>13 เชื้อชาติอะไร</p>
+            <p>14 มีดวงแต่งงานกันไหม</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">799-.</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', -1)" aria-label="ลดจำนวนไพ่พยากรณ์โทรคุย 60 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนไพ่พยากรณ์โทรคุย 60 นาที" onchange="setPackageQuantity('pkg-tarot-call-60', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', 1)" aria-label="เพิ่มจำนวนไพ่พยากรณ์โทรคุย 60 นาที">+</button>
+            </div>
+          </div>
+        </div>
+</section>
+
+<div class="service-card" data-category="promotion" data-pkg="pkg-tarot-call-60">
+          <div>
+            <div class="card-tag">Promotion</div>
+            <h3>3 คำถาม</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
+            <p>Tarot หรือ Oracle</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">169-.</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', -1)" aria-label="ลดจำนวนไพ่พยากรณ์โทรคุย 60 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนไพ่พยากรณ์โทรคุย 60 นาที" onchange="setPackageQuantity('pkg-tarot-call-60', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', 1)" aria-label="เพิ่มจำนวนไพ่พยากรณ์โทรคุย 60 นาที">+</button>
+            </div>
+          </div>
+        </div>
+</section>
+
+
+<div class="service-card" data-category="promotion" data-pkg="pkg-tarot-call-60">
+          <div>
+            <div class="card-tag">Promotion</div>
+            <h3>5 คำถาม</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
+            <p>Tarot หรือ Oracle</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">269-.</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', -1)" aria-label="ลดจำนวนไพ่พยากรณ์โทรคุย 60 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนไพ่พยากรณ์โทรคุย 60 นาที" onchange="setPackageQuantity('pkg-tarot-call-60', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', 1)" aria-label="เพิ่มจำนวนไพ่พยากรณ์โทรคุย 60 นาที">+</button>
+            </div>
+          </div>
+        </div>
+</section>
+
+
+<div class="service-card" data-category="promotion" data-pkg="pkg-tarot-call-60">
+          <div>
+            <div class="card-tag">Promotion</div>
+            <h3>7 คำถาม</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
+            <p>Tarot หรือ Oracle</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">369-.</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', -1)" aria-label="ลดจำนวนไพ่พยากรณ์โทรคุย 60 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนไพ่พยากรณ์โทรคุย 60 นาที" onchange="setPackageQuantity('pkg-tarot-call-60', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', 1)" aria-label="เพิ่มจำนวนไพ่พยากรณ์โทรคุย 60 นาที">+</button>
+            </div>
+          </div>
+        </div>
+</section>
+
+
+<div class="service-card" data-category="promotion" data-pkg="pkg-tarot-call-60">
+          <div>
+            <div class="card-tag">Promotion</div>
+            <h3>10 คำถาม</h3>
+            <div class="sub-type">รูปแบบ: พิมพ์แชท</div>
+            <p>Tarot หรือ Oracle</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">469-.</span>
+            <div class="quantity-control">
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', -1)" aria-label="ลดจำนวนไพ่พยากรณ์โทรคุย 60 นาที">−</button>
+              <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนไพ่พยากรณ์โทรคุย 60 นาที" onchange="setPackageQuantity('pkg-tarot-call-60', this.value)" />
+              <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-tarot-call-60', 1)" aria-label="เพิ่มจำนวนไพ่พยากรณ์โทรคุย 60 นาที">+</button>
+            </div>
+          </div>
+        </div>
+</section>
 
 
     <!-- 4. ฟอร์มจองคิว -->
@@ -1365,11 +2002,14 @@
           </div>
 
           <div class="form-group">
-            <label class="field-label">แพ็กเกจในตะกร้า — รายการที่เลือก</label>
+            <div class="cart-heading-row">
+              <span class="field-label">แพ็กเกจในตะกร้า — รายการที่เลือก</span>
+              <button type="button" class="cart-clear-button" id="clearPackageCart" onclick="clearSelectedPackages()" disabled>ล้างตะกร้า</button>
+            </div>
             <div class="package-list" id="bookingPackageList">
               <p class="cart-empty" id="emptyPackageCart">ยังไม่มีแพ็กเกจในตะกร้า กรุณาเลือกจากรายการด้านบน</p>
             </div>
-            <p class="cart-total" id="cartTotal" hidden></p>
+            <p class="cart-total" id="cartTotal" role="status" aria-live="polite" hidden></p>
           </div>
 
           <div class="form-group">
@@ -1527,28 +2167,8 @@
     let currentUser = null;
     let lineAccountLinked = false;
     let lineLinkStatusMessage = '';
-    const packageCatalog = {
-      'pkg-chinese-chat': { name: 'ต้าลิ่วเหริน - พิมพ์แชท 1 คำถาม', price: 89 },
-      'pkg-lost-item': { name: 'หาของหาย - พิมพ์แชท', price: 199 },
-      'pkg-lost-pet': { name: 'หาสัตว์หาย - พิมพ์แชท', price: 399 },
-      'pkg-call-15': { name: 'ต้าลิ่วเหริน - Voice call 15 นาที', price: 399 },
-      'pkg-call-30': { name: 'ต้าลิ่วเหริน - Voice call 30 นาที', price: 699 },
-      'pkg-call-60': { name: 'ต้าลิ่วเหริน - Voice call 60 นาที', price: 1299 },
-      'pkg-tarot-chat': { name: 'ไพ่ทาโรต์ - พิมพ์แชท 1 คำถาม', price: 49 },
-      'pkg-oracle-chat': { name: 'ไพ่ออราเคิล - พิมพ์แชท 1 คำถาม', price: 49 },
-      'pkg-special-question': { name: 'คำถามพิเศษ - พิมพ์แชท 1 คำถาม', price: 199 },
-      'pkg-oracle-call-15': { name: 'ไพ่พยากรณ์ไม่จำกัดคำถาม - Voice call 15 นาที', price: 259 },
-      'pkg-tarot-call-30': { name: 'ไพ่พยากรณ์ไม่จำกัดคำถาม - Voice call 30 นาที', price: 499 },
-      'pkg-tarot-call-60': { name: 'ไพ่พยากรณ์ไม่จำกัดคำถาม - Voice call 60 นาที', price: 799 },
-      'pkg-house-number': { name: 'วิเคราะห์ทะเบียนบ้าน', price: 299 },
-      'pkg-phone-number': { name: 'วิเคราะห์เบอร์โทรศัพท์', price: 299 },
-      'pkg-lucky-number': { name: 'เลขมงคล for you', price: 299 },
-      'pkg-auspicious-time': { name: 'วิเคราะห์ฤกษ์ยามมงคล', price: 399 },
-      'pkg-lucky-phone-layout': { name: 'จัดวางเลขเบอร์มงคล', price: 999 }
-    };
-    const packageQuantities = Object.fromEntries(
-      Object.keys(packageCatalog).map(pkgId => [pkgId, 0])
-    );
+    const packageCatalog = {};
+    const packageQuantities = {};
     const queueStatusLabels = {
       waiting: 'รอคิว',
       confirmed: 'ยืนยันคิว',
@@ -1576,11 +2196,64 @@
       setTimeout(enterSite, 3500);
     }
 
+    function initializeServiceCards() {
+      const serviceGrid = document.getElementById('serviceGrid');
+      if (!serviceGrid) throw new Error('ไม่พบพื้นที่แสดงรายการบริการ');
+
+      const cards = Array.from(document.querySelectorAll('.service-card'));
+      cards.forEach((card, index) => {
+        serviceGrid.append(card);
+
+        const pkgId = `service-${index + 1}`;
+        const title = card.querySelector('h3')?.textContent.trim();
+        const priceElement = card.querySelector('.price');
+        const priceText = priceElement?.textContent.trim() || '';
+        const priceMatch = priceText.match(/\d[\d,]*/);
+        const price = priceMatch ? Number(priceMatch[0].replace(/,/g, '')) : Number.NaN;
+        if (!title || !priceElement || !Number.isSafeInteger(price) || price < 0) {
+          throw new Error(`ข้อมูลชื่อหรือราคาบริการไม่ถูกต้อง: ${title || pkgId}`);
+        }
+
+        const variant = card.querySelector('.sub-type')?.textContent.trim()
+          .replace(/^รูปแบบ:\s*/, '');
+        const name = variant ? `${title} - ${variant}` : title;
+        packageCatalog[pkgId] = { name, price };
+        packageQuantities[pkgId] = 0;
+        card.dataset.pkg = pkgId;
+        card.dataset.unitPrice = String(price);
+
+        const quantityButtons = Array.from(card.querySelectorAll('.quantity-btn'));
+        const quantityInput = card.querySelector('.package-quantity');
+        if (quantityButtons.length !== 2 || !quantityInput) {
+          throw new Error(`ตัวควบคุมจำนวนของบริการไม่ครบ: ${name}`);
+        }
+
+        quantityButtons[0].removeAttribute('onclick');
+        quantityButtons[0].setAttribute('aria-label', `ลดจำนวน${name}`);
+        quantityButtons[0].addEventListener('click', () => changePackageQuantity(pkgId, -1));
+        quantityButtons[1].removeAttribute('onclick');
+        quantityButtons[1].setAttribute('aria-label', `เพิ่มจำนวน${name}`);
+        quantityButtons[1].addEventListener('click', () => changePackageQuantity(pkgId, 1));
+        quantityInput.removeAttribute('onchange');
+        quantityInput.setAttribute('aria-label', `จำนวน${name}`);
+        quantityInput.addEventListener('change', () => setPackageQuantity(pkgId, quantityInput.value));
+
+        const unit = priceText
+          .replace(priceMatch[0], '')
+          .replace(/^[\s.-]+/, '')
+          .replace(/^\/\s*/, '')
+          .trim();
+        priceElement.textContent = unit
+          ? `${formatCurrency(price)} / ${unit}`
+          : formatCurrency(price);
+      });
+    }
+
     function filterServices(category, btnElement) {
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
       btnElement.classList.add('active');
 
-      document.querySelectorAll('.service-card').forEach(card => {
+      document.querySelectorAll('#serviceGrid .service-card').forEach(card => {
         if (card.dataset.category.split(/\s+/).includes(category)) {
           card.classList.remove('hidden-item');
         } else {
@@ -1588,6 +2261,7 @@
         }
       });
     }
+    initializeServiceCards();
     filterServices('chinese', document.getElementById('chineseFilter'));
 
     function setPackageQuantity(pkgId, rawQuantity) {
@@ -1643,7 +2317,9 @@
       const emptyMessage = document.getElementById('emptyPackageCart');
       const packageList = document.getElementById('bookingPackageList');
       const cartTotal = document.getElementById('cartTotal');
+      const clearButton = document.getElementById('clearPackageCart');
       emptyMessage.hidden = selectedPackages.length > 0;
+      clearButton.disabled = selectedPackages.length === 0;
 
       const packageItems = selectedPackages.map(([pkgId, quantity]) => {
         const product = packageCatalog[pkgId];
@@ -1698,8 +2374,20 @@
           `ตะกร้า ${totalQuantity} รายการ • ยอดรวม ${formatCurrency(totalPrice)}`;
         floatingBar.classList.add('visible');
       } else {
+        document.getElementById('selectedCountText').textContent = 'ตะกร้า 0 รายการ • ยอดรวม 0 บาท';
         floatingBar.classList.remove('visible');
       }
+    }
+
+    function clearSelectedPackages() {
+      Object.keys(packageQuantities).forEach(pkgId => {
+        packageQuantities[pkgId] = 0;
+      });
+      document.querySelectorAll('#serviceGrid .service-card').forEach(card => {
+        card.classList.remove('selected');
+        card.querySelector('.package-quantity').value = '0';
+      });
+      renderPackageCart();
     }
 
     function changePackageQuantity(pkgId, change) {

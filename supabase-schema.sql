@@ -117,10 +117,7 @@ create policy "Admins can read all bookings"
   on public.bookings
   for select
   to authenticated
-  using (
-    (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
-    and (queue_status <> 'completed' or completed_at >= now() - interval '1 day')
-  );
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 drop policy if exists "Members can create their own bookings" on public.bookings;
 create policy "Members can create their own bookings"
@@ -137,12 +134,21 @@ create policy "Admins can update booking status"
   using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
   with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
+drop policy if exists "Admins can delete bookings" on public.bookings;
+create policy "Admins can delete bookings"
+  on public.bookings
+  for delete
+  to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
 revoke all on table public.bookings from public, anon;
 revoke insert, update on table public.bookings from authenticated;
 grant select on table public.bookings to authenticated;
 grant insert (user_id, customer_name, birth_date, birth_time, gender, packages, note)
   on table public.bookings to authenticated;
 grant update (queue_status) on table public.bookings to authenticated;
+revoke delete on table public.bookings from authenticated;
+grant delete on table public.bookings to authenticated;
 revoke all on sequence public.booking_queue_number_seq from public, anon, authenticated;
 grant usage on sequence public.booking_queue_number_seq to authenticated;
 

@@ -26,5 +26,19 @@ notification is also pushed to the configured admin LINE account.
    website. After booking, the Official Account sends the confirmation to that
    customer's LINE chat; staff can continue the conversation from OA Manager.
 
+Inbound messages are stored for admin review but do not trigger LINE push
+notifications. The automatic reply is sent only to direct LINE chats linked to
+a member who has a website booking.
+
 The `line_user_links` table is server-only; browser clients cannot read LINE
 user IDs. LINE ID tokens are verified with LINE before a link is stored.
+
+## Queue administration
+
+The admin controls on `2.html` show counts for every visible booking status and
+allow admins to delete queues or mark all non-completed queues as completed.
+Completed bookings older than 24 hours are hidden from the admin list and counts
+but retained in the database and customer history. Access is restricted by the
+`app_metadata.role = 'admin'` check in the page and matching row-level security
+policies. Reapply `supabase-schema.sql` to enable admin queue access and
+admin-only delete permission.

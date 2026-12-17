@@ -15,13 +15,6 @@ type LineWebhookEvent = {
 };
 
 type StoredLineMessage = {
-  line_event_id: string;
-  source_type: string;
-  source_id: string | null;
-  message_type: string;
-  message_text: string;
-  queue_number: string | null;
-  admin_notified_at: string | null;
   customer_replied_at: string | null;
 };
 
@@ -185,6 +178,37 @@ async function fetchLinkedLineUser(
   return rows[0]?.line_user_id || null;
 }
 
+async function isWebsiteBookingCustomer(
+  supabaseUrl: string,
+  serviceRoleKey: string,
+  lineUserId: string
+): Promise<boolean> {
+  const linkQuery = new URLSearchParams({
+    line_user_id: `eq.${lineUserId}`,
+    select: 'user_id',
+    limit: '1'
+  });
+  const linkedUsers = await supabaseRequest(
+    supabaseUrl,
+    serviceRoleKey,
+    `line_user_links?${linkQuery}`
+  ) as Array<{ user_id: string }>;
+  const userId = linkedUsers[0]?.user_id;
+  if (!userId) return false;
+
+  const bookingQuery = new URLSearchParams({
+    user_id: `eq.${userId}`,
+    select: 'id',
+    limit: '1'
+  });
+  const bookings = await supabaseRequest(
+    supabaseUrl,
+    serviceRoleKey,
+    `bookings?${bookingQuery}`
+  ) as Array<{ id: string }>;
+  return bookings.length > 0;
+}
+
 async function processLineLink(
   rawBody: string,
   headers: Headers,
@@ -307,38 +331,24 @@ async function processMessageEvent(
   const rows = await supabaseRequest(
     environment.supabaseUrl,
     environment.serviceRoleKey,
-    `line_inbound_messages?line_event_id=eq.${eventId}&select=line_event_id,source_type,source_id,message_type,message_text,queue_number,admin_notified_at,customer_replied_at`
+    `line_inbound_messages?line_event_id=eq.${eventId}&select=customer_replied_at`
   ) as StoredLineMessage[];
   const storedMessage = rows[0];
   if (!storedMessage) throw new Error('Stored LINE message could not be loaded');
 
-  if (!storedMessage.admin_notified_at && environment.lineAdminTarget) {
-    const queueLabel = storedMessage.queue_number || 'ไม่พบเลขคิวในข้อความ';
-    const messagePreview = storedMessage.message_text.length > 4_300
-      ? `${storedMessage.message_text.slice(0, 4_300)}…`
-      : storedMessage.message_text;
-    await sendLineMessage(environment.lineChannelAccessToken, 'push', {
-      to: environment.lineAdminTarget,
-      messages: [{
-        type: 'text',
-        text: `มีข้อความใหม่จาก LINE OA\nเลขคิว: ${queueLabel}\nข้อความ: ${messagePreview}`
-      }]
-    });
-    await supabaseRequest(
+  if (
+    !storedMessage.customer_replied_at &&
+    event.replyToken &&
+    source.type === 'user' &&
+    source.userId
+  ) {
+    const isBookingCustomer = await isWebsiteBookingCustomer(
       environment.supabaseUrl,
       environment.serviceRoleKey,
-      `line_inbound_messages?line_event_id=eq.${eventId}`,
-      {
-        method: 'PATCH',
-        headers: { prefer: 'return=minimal' },
-        body: JSON.stringify({ admin_notified_at: new Date().toISOString() })
-      }
+      source.userId
     );
-  } else if (!environment.lineAdminTarget) {
-    console.warn('LINE_ADMIN_TARGET is not configured; stored message was not pushed to an admin');
-  }
+    if (!isBookingCustomer) return;
 
-  if (!storedMessage.customer_replied_at && event.replyToken) {
     await sendLineMessage(environment.lineChannelAccessToken, 'reply', {
       replyToken: event.replyToken,
       messages: [{ type: 'text', text: environment.autoReplyText }]
