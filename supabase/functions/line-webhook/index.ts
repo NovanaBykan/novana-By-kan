@@ -35,6 +35,7 @@ type Booking = {
   note: string;
   queue_number: string;
   line_notified_at: string | null;
+  line_customer_notified_at: string | null;
 };
 
 type AuthUser = {
@@ -102,6 +103,7 @@ function getEnvironment() {
     lineChannelSecret,
     lineChannelAccessToken,
     lineAdminTarget,
+    lineLoginChannelId: Deno.env.get('LINE_LOGIN_CHANNEL_ID'),
     autoReplyText: Deno.env.get('LINE_AUTO_REPLY_TEXT') || defaultAutoReply
   };
 }
@@ -150,6 +152,122 @@ async function sendLineMessage(
     const responseText = await response.text();
     throw new Error(`LINE ${endpoint} request failed (${response.status}): ${responseText.slice(0, 300)}`);
   }
+}
+
+async function authenticateSupabaseUser(
+  supabaseUrl: string,
+  apiKey: string | null,
+  authorization: string | null
+): Promise<AuthUser | null> {
+  if (!authorization?.startsWith('Bearer ') || !apiKey) return null;
+  const response = await fetch(`${supabaseUrl}/auth/v1/user`, {
+    headers: { apikey: apiKey, authorization }
+  });
+  if (!response.ok) return null;
+  const user = await response.json() as AuthUser;
+  return user.id ? user : null;
+}
+
+async function fetchLinkedLineUser(
+  supabaseUrl: string,
+  serviceRoleKey: string,
+  userId: string
+): Promise<string | null> {
+  const query = new URLSearchParams({
+    user_id: `eq.${userId}`,
+    select: 'line_user_id'
+  });
+  const rows = await supabaseRequest(
+    supabaseUrl,
+    serviceRoleKey,
+    `line_user_links?${query}`
+  ) as Array<{ line_user_id: string }>;
+  return rows[0]?.line_user_id || null;
+}
+
+async function processLineLink(
+  rawBody: string,
+  headers: Headers,
+  environment: ReturnType<typeof getEnvironment>
+): Promise<Response> {
+  const user = await authenticateSupabaseUser(
+    environment.supabaseUrl,
+    headers.get('apikey'),
+    headers.get('authorization')
+  );
+  if (!user) return jsonResponse({ error: 'Authentication required' }, 401);
+  if (!environment.lineLoginChannelId) {
+    return jsonResponse({ error: 'LINE Login is not configured' }, 503);
+  }
+
+  let body: { idToken?: unknown };
+  try {
+    body = JSON.parse(rawBody);
+  } catch {
+    return jsonResponse({ error: 'Invalid JSON body' }, 400);
+  }
+  if (typeof body.idToken !== 'string' || body.idToken.length > 10_000) {
+    return jsonResponse({ error: 'Invalid LINE ID token' }, 400);
+  }
+
+  const verifyResponse = await fetch('https://api.line.me/oauth2/v2.1/verify', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      id_token: body.idToken,
+      client_id: environment.lineLoginChannelId
+    })
+  });
+  if (!verifyResponse.ok) {
+    return jsonResponse({ error: 'LINE account verification failed' }, 401);
+  }
+  const verifiedToken = await verifyResponse.json() as { sub?: string };
+  if (!verifiedToken.sub || !/^U[0-9a-f]{32}$/i.test(verifiedToken.sub)) {
+    return jsonResponse({ error: 'LINE account verification failed' }, 401);
+  }
+
+  const existingLink = await supabaseRequest(
+    environment.supabaseUrl,
+    environment.serviceRoleKey,
+    `line_user_links?line_user_id=eq.${encodeURIComponent(verifiedToken.sub)}&select=user_id`
+  ) as Array<{ user_id: string }>;
+  if (existingLink[0] && existingLink[0].user_id !== user.id) {
+    return jsonResponse({ error: 'This LINE account is linked to another member' }, 409);
+  }
+
+  await supabaseRequest(
+    environment.supabaseUrl,
+    environment.serviceRoleKey,
+    'line_user_links?on_conflict=user_id',
+    {
+      method: 'POST',
+      headers: { prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({
+        user_id: user.id,
+        line_user_id: verifiedToken.sub,
+        linked_at: new Date().toISOString()
+      })
+    }
+  );
+  return jsonResponse({ ok: true, linked: true });
+}
+
+async function processLineLinkStatus(
+  headers: Headers,
+  environment: ReturnType<typeof getEnvironment>
+): Promise<Response> {
+  const user = await authenticateSupabaseUser(
+    environment.supabaseUrl,
+    headers.get('apikey'),
+    headers.get('authorization')
+  );
+  if (!user) return jsonResponse({ error: 'Authentication required' }, 401);
+  const lineUserId = await fetchLinkedLineUser(
+    environment.supabaseUrl,
+    environment.serviceRoleKey,
+    user.id
+  );
+  return jsonResponse({ linked: Boolean(lineUserId) });
 }
 
 async function processMessageEvent(
@@ -247,7 +365,7 @@ async function fetchBooking(
   const query = new URLSearchParams({
     id: `eq.${bookingId}`,
     user_id: `eq.${userId}`,
-    select: 'id,customer_name,birth_date,birth_time,gender,packages,note,queue_number,line_notified_at'
+    select: 'id,customer_name,birth_date,birth_time,gender,packages,note,queue_number,line_notified_at,line_customer_notified_at'
   });
   const response = await fetch(`${supabaseUrl}/rest/v1/bookings?${query}`, {
     headers: {
@@ -280,6 +398,15 @@ function formatBookingMessage(booking: Booking): string {
     : text;
 }
 
+function formatCustomerBookingMessage(booking: Booking): string {
+  return [
+    'จองคิวกับ Novana สำเร็จค่ะ',
+    `เลขคิว: ${booking.queue_number}`,
+    `แพ็กเกจ: ${booking.packages}`,
+    'แอดมินจะตอบกลับในแชตนี้ค่ะ'
+  ].join('\n');
+}
+
 async function processBookingNotification(
   rawBody: string,
   headers: Headers,
@@ -294,13 +421,12 @@ async function processBookingNotification(
     return jsonResponse({ error: 'LINE_ADMIN_TARGET is not configured' }, 503);
   }
 
-  const authResponse = await fetch(`${environment.supabaseUrl}/auth/v1/user`, {
-    headers: { apikey: apiKey, authorization }
-  });
-  if (!authResponse.ok) return jsonResponse({ error: 'Invalid user session' }, 401);
-
-  const user = await authResponse.json() as AuthUser;
-  if (!user.id) return jsonResponse({ error: 'Invalid user session' }, 401);
+  const user = await authenticateSupabaseUser(
+    environment.supabaseUrl,
+    apiKey,
+    authorization
+  );
+  if (!user) return jsonResponse({ error: 'Invalid user session' }, 401);
 
   let body: { bookingId?: unknown };
   try {
@@ -320,44 +446,96 @@ async function processBookingNotification(
     user.id
   );
   if (!booking) return jsonResponse({ error: 'Booking not found' }, 404);
-  if (booking.line_notified_at) return jsonResponse({ ok: true, alreadySent: true });
 
-  const lineResponse = await fetch('https://api.line.me/v2/bot/message/push', {
-    method: 'POST',
-    headers: {
-      authorization: `Bearer ${environment.lineChannelAccessToken}`,
-      'content-type': 'application/json'
-    },
-    body: JSON.stringify({
-      to: environment.lineAdminTarget,
-      messages: [{ type: 'text', text: formatBookingMessage(booking) }]
-    })
-  });
-  if (!lineResponse.ok) {
-    const errorText = await lineResponse.text();
-    console.error(`LINE booking push failed (${lineResponse.status}):`, errorText.slice(0, 300));
-    return jsonResponse({ error: 'Could not send booking to LINE' }, 502);
-  }
-
-  const updateResponse = await fetch(
-    `${environment.supabaseUrl}/rest/v1/bookings?id=eq.${encodeURIComponent(booking.id)}`,
-    {
-      method: 'PATCH',
+  if (!booking.line_notified_at) {
+    const adminResponse = await fetch('https://api.line.me/v2/bot/message/push', {
+      method: 'POST',
       headers: {
-        apikey: environment.serviceRoleKey,
-        authorization: `Bearer ${environment.serviceRoleKey}`,
-        'content-type': 'application/json',
-        prefer: 'return=minimal'
+        authorization: `Bearer ${environment.lineChannelAccessToken}`,
+        'content-type': 'application/json'
       },
-      body: JSON.stringify({ line_notified_at: new Date().toISOString() })
+      body: JSON.stringify({
+        to: environment.lineAdminTarget,
+        messages: [{ type: 'text', text: formatBookingMessage(booking) }]
+      })
+    });
+    if (!adminResponse.ok) {
+      const errorText = await adminResponse.text();
+      console.error(`LINE booking push failed (${adminResponse.status}):`, errorText.slice(0, 300));
+      return jsonResponse({ error: 'Could not send booking to LINE admin' }, 502);
     }
-  );
-  if (!updateResponse.ok) {
-    console.error(`Could not mark booking as sent (${updateResponse.status})`);
-    return jsonResponse({ ok: true, notificationStatusSaved: false });
+
+    const adminUpdateResponse = await fetch(
+      `${environment.supabaseUrl}/rest/v1/bookings?id=eq.${encodeURIComponent(booking.id)}`,
+      {
+        method: 'PATCH',
+        headers: {
+          apikey: environment.serviceRoleKey,
+          authorization: `Bearer ${environment.serviceRoleKey}`,
+          'content-type': 'application/json',
+          prefer: 'return=minimal'
+        },
+        body: JSON.stringify({ line_notified_at: new Date().toISOString() })
+      }
+    );
+    if (!adminUpdateResponse.ok) {
+      console.error(`Could not mark admin booking notification as sent (${adminUpdateResponse.status})`);
+      return jsonResponse({ error: 'Admin was notified but delivery status could not be saved' }, 500);
+    }
   }
 
-  return jsonResponse({ ok: true });
+  const lineUserId = await fetchLinkedLineUser(
+    environment.supabaseUrl,
+    environment.serviceRoleKey,
+    user.id
+  );
+  if (!lineUserId) {
+    return jsonResponse({
+      ok: true,
+      adminNotified: true,
+      customerNotified: false,
+      linkRequired: true
+    });
+  }
+
+  if (!booking.line_customer_notified_at) {
+    const customerResponse = await fetch('https://api.line.me/v2/bot/message/push', {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${environment.lineChannelAccessToken}`,
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify({
+        to: lineUserId,
+        messages: [{ type: 'text', text: formatCustomerBookingMessage(booking) }]
+      })
+    });
+    if (!customerResponse.ok) {
+      const errorText = await customerResponse.text();
+      console.error(`LINE customer booking push failed (${customerResponse.status}):`, errorText.slice(0, 300));
+      return jsonResponse({ error: 'Could not send booking to customer LINE' }, 502);
+    }
+
+    const customerUpdateResponse = await fetch(
+      `${environment.supabaseUrl}/rest/v1/bookings?id=eq.${encodeURIComponent(booking.id)}`,
+      {
+        method: 'PATCH',
+        headers: {
+          apikey: environment.serviceRoleKey,
+          authorization: `Bearer ${environment.serviceRoleKey}`,
+          'content-type': 'application/json',
+          prefer: 'return=minimal'
+        },
+        body: JSON.stringify({ line_customer_notified_at: new Date().toISOString() })
+      }
+    );
+    if (!customerUpdateResponse.ok) {
+      console.error(`Could not mark customer LINE notification as sent (${customerUpdateResponse.status})`);
+      return jsonResponse({ error: 'Customer was notified but delivery status could not be saved' }, 500);
+    }
+  }
+
+  return jsonResponse({ ok: true, adminNotified: true, customerNotified: true });
 }
 
 Deno.serve(async request => {
@@ -380,10 +558,22 @@ Deno.serve(async request => {
   const suppliedSignature = request.headers.get('x-line-signature');
   if (!suppliedSignature) {
     try {
+      let action: unknown;
+      try {
+        action = (JSON.parse(rawBody) as { action?: unknown }).action;
+      } catch {
+        action = undefined;
+      }
+      if (action === 'link-line') {
+        return await processLineLink(rawBody, request.headers, environment);
+      }
+      if (action === 'line-link-status') {
+        return await processLineLinkStatus(request.headers, environment);
+      }
       return await processBookingNotification(rawBody, request.headers, environment);
     } catch (error) {
-      console.error('LINE booking notification failed:', error);
-      return jsonResponse({ error: 'Could not send booking to LINE' }, 500);
+      console.error('LINE request processing failed:', error);
+      return jsonResponse({ error: 'Could not process LINE request' }, 500);
     }
   }
 

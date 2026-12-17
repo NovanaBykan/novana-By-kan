@@ -26,6 +26,7 @@ alter table public.bookings add column if not exists queue_number text;
 alter table public.bookings add column if not exists queue_status text;
 alter table public.bookings add column if not exists completed_at timestamptz;
 alter table public.bookings add column if not exists line_notified_at timestamptz;
+alter table public.bookings add column if not exists line_customer_notified_at timestamptz;
 alter table public.bookings alter column booking_date drop not null;
 alter table public.bookings alter column booking_time drop not null;
 
@@ -145,6 +146,16 @@ grant update (queue_status) on table public.bookings to authenticated;
 revoke all on sequence public.booking_queue_number_seq from public, anon, authenticated;
 grant usage on sequence public.booking_queue_number_seq to authenticated;
 
+create table if not exists public.line_user_links (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  line_user_id text not null unique,
+  linked_at timestamptz not null default now()
+);
+
+alter table public.line_user_links enable row level security;
+revoke all on table public.line_user_links from public, anon, authenticated;
+grant select, insert, update, delete on table public.line_user_links to service_role;
+
 create table if not exists public.line_inbound_messages (
   line_event_id text primary key,
   source_type text not null,
@@ -168,6 +179,9 @@ create policy "Admins can read LINE messages"
 
 revoke all on table public.line_inbound_messages from public, anon, authenticated;
 grant select on table public.line_inbound_messages to authenticated;
+grant select, insert, update on table public.line_inbound_messages to service_role;
+grant select on table public.bookings to service_role;
+grant update (line_notified_at, line_customer_notified_at) on table public.bookings to service_role;
 
 do $$
 begin

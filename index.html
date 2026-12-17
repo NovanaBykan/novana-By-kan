@@ -445,6 +445,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
       background: var(--gold-light);
       border: 1px solid rgba(197, 160, 89, 0.35);
       border-radius: 12px;
@@ -1389,9 +1391,11 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <script>
     const SUPABASE_URL = 'https://ddqjsywlekhvgpubvwms.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_YQykVCBwQUPIaJIpnrmv1w_uWHmE4hb';
+    const LINE_LIFF_ID = '2005618971-Ub48da4600138929fc0e9864aa06725b9';
     const supabaseClient = window.supabase?.createClient &&
       SUPABASE_URL.startsWith('https://') &&
       !SUPABASE_URL.includes('ที่นี่') &&
@@ -1399,6 +1403,8 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
     let currentUser = null;
+    let lineAccountLinked = false;
+    let lineLinkStatusMessage = '';
     const packageNames = {
       'pkg-1': 'ต้าลิ่วเหริน - พิมพ์แชท (89 บาท / คำถาม)',
       'pkg-2': 'ต้าลิ่วเหริน - โทรคุย (89 บาท / คำถาม)',
@@ -1742,8 +1748,20 @@
         profileButton.type = 'button';
         profileButton.textContent = 'ดูประวัติการจอง';
         profileButton.addEventListener('click', openProfileModal);
-        banner.replaceChildren(message, profileButton);
+        const lineStatus = document.createElement('span');
+        lineStatus.textContent = lineLinkStatusMessage ||
+          (lineAccountLinked
+            ? 'เชื่อม LINE แล้ว'
+            : 'เชื่อม LINE เพื่อให้แอดมินตอบกลับในแชตได้');
+        const lineButton = document.createElement('button');
+        lineButton.type = 'button';
+        lineButton.textContent = lineAccountLinked ? 'เปลี่ยนบัญชี LINE' : 'เชื่อม LINE';
+        lineButton.disabled = !LINE_LIFF_ID;
+        lineButton.addEventListener('click', linkLineAccount);
+        banner.replaceChildren(message, profileButton, lineStatus, lineButton);
       } else {
+        lineAccountLinked = false;
+        lineLinkStatusMessage = '';
         loginBtn.style.display = 'inline-block';
         userBadge.style.display = 'none';
         nameInput.readOnly = false;
@@ -1761,6 +1779,76 @@
         banner.replaceChildren(message, loginButton);
       }
       renderSiteStatus();
+    }
+
+    async function refreshLineLinkStatus() {
+      if (!currentUser || !supabaseClient) return;
+      const { data, error } = await supabaseClient.functions.invoke('line-webhook', {
+        body: { action: 'line-link-status' }
+      });
+      if (error) {
+        lineLinkStatusMessage = 'ตรวจสอบการเชื่อม LINE ไม่สำเร็จ';
+        console.error('Could not load LINE link status:', error);
+      } else {
+        lineAccountLinked = Boolean(data?.linked);
+        lineLinkStatusMessage = '';
+      }
+      updateAuthState();
+    }
+
+    async function linkLineAccount() {
+      if (!currentUser) {
+        alert('กรุณาเข้าสู่ระบบก่อนเชื่อม LINE ค่ะ');
+        return;
+      }
+      if (!LINE_LIFF_ID) {
+        alert('ระบบเชื่อม LINE ยังตั้งค่าไม่ครบ กรุณาติดต่อผู้ดูแลเว็บไซต์ค่ะ');
+        return;
+      }
+      if (!window.liff) {
+        alert('โหลดระบบเชื่อม LINE ไม่สำเร็จ กรุณารีเฟรชหน้าเว็บแล้วลองใหม่ค่ะ');
+        return;
+      }
+
+      try {
+        await window.liff.init({ liffId: LINE_LIFF_ID });
+        if (!window.liff.isLoggedIn()) {
+          window.liff.login({ redirectUri: window.location.href });
+          return;
+        }
+        const friendship = await window.liff.getFriendship();
+        if (!friendship.friendFlag) {
+          await window.liff.requestFriendship();
+          const updatedFriendship = await window.liff.getFriendship();
+          if (!updatedFriendship.friendFlag) {
+            alert('กรุณาเพิ่ม LINE Official Account ของร้านเป็นเพื่อนก่อน แล้วจึงเชื่อมบัญชี LINE ค่ะ');
+            return;
+          }
+        }
+        const idToken = window.liff.getIDToken();
+        if (!idToken) {
+          alert('ยืนยันบัญชี LINE ไม่สำเร็จ กรุณาเปิด LIFF จาก LINE แล้วลองใหม่ค่ะ');
+          return;
+        }
+
+        const client = getConfiguredSupabase();
+        if (!client) return;
+        const { error } = await client.functions.invoke('line-webhook', {
+          body: { action: 'link-line', idToken }
+        });
+        if (error) {
+          alert(`เชื่อมบัญชี LINE ไม่สำเร็จ: ${error.message}`);
+          return;
+        }
+
+        lineAccountLinked = true;
+        lineLinkStatusMessage = '';
+        updateAuthState();
+        alert('เชื่อม LINE สำเร็จค่ะ เมื่อจองคิว OA จะส่งรายละเอียดไปยังแชต LINE นี้');
+      } catch (error) {
+        console.error('LINE account linking failed:', error);
+        alert(`เชื่อมบัญชี LINE ไม่สำเร็จ: ${error.message || 'กรุณาลองใหม่อีกครั้งค่ะ'}`);
+      }
     }
 
     function renderProfileDetails() {
@@ -1836,7 +1924,7 @@
 
       const { data: bookings, error } = await client
         .from('bookings')
-        .select('id, booking_date, booking_time, packages, created_at, queue_number, queue_status, completed_at, line_notified_at')
+        .select('id, booking_date, booking_time, packages, created_at, queue_number, queue_status, completed_at, line_notified_at, line_customer_notified_at')
         .eq('user_id', currentUser.id)
         .order('created_at', { ascending: false })
         .limit(3);
@@ -1870,7 +1958,7 @@
           ? `คิว ${booking.queue_number || '-'}`
           : `คิว ${booking.queue_number || '-'} • ${queueStatusLabels[booking.queue_status] || 'รอคิว'}`;
         item.append(date, document.createElement('br'), packages, document.createElement('br'), queueStatus);
-        if (!booking.line_notified_at) {
+        if (!booking.line_notified_at || !booking.line_customer_notified_at) {
           const retryButton = document.createElement('button');
           retryButton.type = 'button';
           retryButton.className = 'btn-retry-line';
@@ -1894,7 +1982,7 @@
         return;
       }
 
-      const { error } = await client.functions.invoke('line-webhook', {
+      const { data, error } = await client.functions.invoke('line-webhook', {
         body: { bookingId }
       });
       if (error) {
@@ -1904,7 +1992,13 @@
         return;
       }
 
-      button.textContent = 'ส่งเข้า LINE แล้ว';
+      if (data?.customerNotified) {
+        button.textContent = 'ส่งเข้า LINE แล้ว';
+      } else {
+        button.disabled = false;
+        button.textContent = 'เชื่อม LINE แล้วกดส่งอีกครั้ง';
+        alert('แอดมินได้รับแจ้งเตือนแล้ว แต่ยังไม่ได้เชื่อมบัญชี LINE ของผู้จอง กรุณาเชื่อม LINE ก่อนค่ะ');
+      }
     }
 
     // บันทึกคิวสมาชิกและส่งรายละเอียดการจองเข้า LINE ผ่าน backend
@@ -1950,7 +2044,7 @@
         return;
       }
 
-      const { error: notificationError } = await client.functions.invoke('line-webhook', {
+      const { data: notification, error: notificationError } = await client.functions.invoke('line-webhook', {
         body: { bookingId: booking.id }
       });
       if (notificationError) {
@@ -1962,10 +2056,17 @@
         return;
       }
 
-      alert(
-        `จองคิวสำเร็จค่ะ เลขคิว ${booking.queue_number} ` +
-        `• สถานะ: ${queueStatusLabels[booking.queue_status]} • ส่งรายละเอียดเข้า LINE แอดมินแล้ว`
-      );
+      if (notification?.customerNotified) {
+        alert(
+          `จองคิวสำเร็จค่ะ เลขคิว ${booking.queue_number} ` +
+          `• สถานะ: ${queueStatusLabels[booking.queue_status]} • ส่งรายละเอียดเข้า LINE ของคุณและแจ้งแอดมินแล้ว`
+        );
+      } else {
+        alert(
+          `บันทึกการจองสำเร็จค่ะ เลขคิว ${booking.queue_number} และแจ้งแอดมินแล้ว ` +
+          'แต่ยังไม่ได้เชื่อมบัญชี LINE กรุณากด “เชื่อม LINE” แล้วส่งรายละเอียดอีกครั้งจากประวัติการจองค่ะ'
+        );
+      }
     }
 
     async function initializeAuth() {
@@ -1978,6 +2079,7 @@
       supabaseClient.auth.onAuthStateChange((_event, session) => {
         currentUser = session?.user || null;
         updateAuthState();
+        if (currentUser) void refreshLineLinkStatus();
       });
 
       const { data, error } = await supabaseClient.auth.getSession();
@@ -1988,6 +2090,7 @@
 
       currentUser = data.session?.user || null;
       updateAuthState();
+      if (currentUser) await refreshLineLinkStatus();
     }
 
     initializeAuth();
