@@ -11,6 +11,7 @@ create table if not exists public.bookings (
     'Q-' || lpad(nextval('public.booking_queue_number_seq')::text, 6, '0')
   ),
   queue_status text not null default 'waiting',
+  queue_type text not null default 'normal',
   completed_at timestamptz,
   booking_date date,
   booking_time text,
@@ -25,10 +26,15 @@ alter table public.bookings add column if not exists birth_time time;
 alter table public.bookings add column if not exists gender text;
 alter table public.bookings add column if not exists queue_number text;
 alter table public.bookings add column if not exists queue_status text;
+alter table public.bookings add column if not exists queue_type text not null default 'normal';
 alter table public.bookings add column if not exists completed_at timestamptz;
 alter table public.bookings add column if not exists line_notified_at timestamptz;
 alter table public.bookings add column if not exists line_customer_notified_at timestamptz;
 alter table public.bookings add column if not exists payment_slip_path text;
+update public.bookings set queue_type = 'normal' where queue_type is null;
+alter table public.bookings
+  alter column queue_type set default 'normal',
+  alter column queue_type set not null;
 alter table public.bookings alter column booking_date drop not null;
 alter table public.bookings alter column booking_time drop not null;
 
@@ -83,6 +89,12 @@ alter table public.bookings
   add constraint bookings_queue_status_check
   check (queue_status in ('waiting', 'confirmed', 'in_progress', 'completed', 'cancelled'));
 
+alter table public.bookings
+  drop constraint if exists bookings_queue_type_check;
+alter table public.bookings
+  add constraint bookings_queue_type_check
+  check (queue_type in ('normal', 'urgent'));
+
 create or replace function public.stamp_booking_completed_at()
 returns trigger
 language plpgsql
@@ -128,6 +140,7 @@ create policy "Members can create their own bookings"
   to authenticated
   with check (
     (select auth.uid()) = user_id
+    and queue_type in ('normal', 'urgent')
     and payment_slip_path is not null
     and split_part(payment_slip_path, '/', 1) = (select auth.uid()::text)
     and split_part(payment_slip_path, '/', 2) <> ''
@@ -152,7 +165,7 @@ create policy "Admins can delete bookings"
 revoke all on table public.bookings from public, anon;
 revoke insert, update on table public.bookings from authenticated;
 grant select on table public.bookings to authenticated;
-grant insert (user_id, customer_name, birth_date, birth_time, gender, packages, payment_slip_path, note)
+grant insert (user_id, customer_name, birth_date, birth_time, gender, queue_type, packages, payment_slip_path, note)
   on table public.bookings to authenticated;
 grant update (queue_status) on table public.bookings to authenticated;
 revoke delete on table public.bookings from authenticated;
@@ -251,7 +264,7 @@ end
 $$;
 
 create or replace view public.queue_board as
-  select queue_number, queue_status
+  select queue_number, queue_status, queue_type
   from public.bookings
   where queue_status in ('waiting', 'confirmed', 'in_progress')
      or (queue_status = 'completed' and completed_at >= now() - interval '1 day');

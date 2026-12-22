@@ -74,6 +74,17 @@ Place the shop's real payment QR image at the website root as `QR.png`, alongsid
 QR image points to the intended account before publishing. The booking page
 also lists KBank account `1001452335` and TrueMoney Wallet `0821567230`.
 
+## Cart and priority queues
+
+The website stores the cart and checkout draft in the visitor's browser
+(`novana_cart_items` and `novana_checkout_draft`). Applying the updated
+`supabase-schema.sql` adds `bookings.queue_type` (`normal` by default, or
+`urgent`) and exposes the type on the public queue board. Urgent fees are
+calculated as 50% of service prices only; the fee is not compounded.
+
+Deploy the updated `line-webhook` Edge Function after applying the schema so
+urgent queue bookings are highlighted in LINE notifications.
+
 ## Customer reviews
 
 The `reviews` table allows public submissions and exposes only visible reviews

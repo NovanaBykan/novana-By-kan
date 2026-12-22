@@ -9,12 +9,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-cream: #FAF7F2;
-      --card-white: #FFFFFF;
+      --bg-cream: #F6F0E6;
+      --card-white: #FFFDF9;
       --gold-champagne: #C5A059;
       --gold-light: #F4ECE0;
-      --dark-brown: #2C1E12;
-      --border-subtle: rgba(44, 30, 18, 0.12);
+      --dark-brown: #2B2118;
+      --border-subtle: #DFD1BD;
     }
 
     * {
@@ -38,7 +38,7 @@
       position: sticky;
       top: 0;
       z-index: 10;
-      background: rgba(250, 247, 242, 0.94);
+      background: rgba(246, 240, 230, 0.94);
       border-bottom: 1px solid var(--border-subtle);
       backdrop-filter: blur(10px);
       padding: 12px 20px;
@@ -149,6 +149,18 @@
       background: var(--gold-light);
       font-size: 12px;
       font-weight: 600;
+    }
+
+    .queue-priority-badge {
+      display: inline-flex;
+      width: fit-content;
+      padding: 2px 8px;
+      border: 1px solid #E7A8A8;
+      border-radius: 999px;
+      background: #FDECEC;
+      color: #C62828;
+      font-size: 11px;
+      font-weight: 700;
     }
 
     .queue-status-select {
@@ -532,6 +544,12 @@
         number.className = 'queue-number';
         number.textContent = booking.queue_number;
         details.appendChild(number);
+        if (booking.queue_type === 'urgent') {
+          const priority = document.createElement('span');
+          priority.className = 'queue-priority-badge';
+          priority.textContent = 'คิวด่วน';
+          details.appendChild(priority);
+        }
 
         if (includeCustomerDetails) {
           const customer = document.createElement('span');
@@ -626,7 +644,7 @@
 
       const { data, error } = await supabaseClient
         .from('queue_board')
-        .select('queue_number, queue_status')
+        .select('queue_number, queue_status, queue_type')
         .order('queue_number', { ascending: true });
 
       if (error) {
@@ -645,7 +663,7 @@
       container.innerHTML = '<p class="empty-message">กำลังโหลดรายการคิว...</p>';
       const { data, error } = await supabaseClient
         .from('bookings')
-        .select('id, customer_name, packages, payment_slip_path, created_at, queue_number, queue_status, completed_at')
+        .select('id, customer_name, packages, payment_slip_path, created_at, queue_number, queue_status, queue_type, completed_at')
         .order('created_at', { ascending: true });
 
       if (error) {
@@ -852,7 +870,7 @@
       const card = document.createElement('div');
       card.className = 'booking-notification';
       const heading = document.createElement('strong');
-      heading.textContent = `มีการจองคิวใหม่: ${booking.queue_number}`;
+      heading.textContent = `${booking.queue_type === 'urgent' ? '🔴 คิวด่วน • ' : ''}มีการจองคิวใหม่: ${booking.queue_number}`;
       const details = document.createElement('span');
       details.textContent = `ลูกค้า: ${booking.customer_name || 'ไม่ระบุ'} • แพ็กเกจ: ${booking.packages || 'ไม่ระบุ'}`;
       card.append(heading, details);
@@ -864,7 +882,7 @@
       if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
         try {
           const deviceNotification = new Notification('มีการจองคิวใหม่', {
-            body: `คิว ${booking.queue_number} • ${booking.customer_name || 'ไม่ระบุชื่อลูกค้า'}`
+            body: `${booking.queue_type === 'urgent' ? '🔴 คิวด่วน • ' : ''}คิว ${booking.queue_number} • ${booking.customer_name || 'ไม่ระบุชื่อลูกค้า'}`
           });
           deviceNotification.onclick = () => window.focus();
         } catch (error) {

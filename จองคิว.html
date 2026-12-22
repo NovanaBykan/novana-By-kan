@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ตะกร้า &amp; จองคิวพยากรณ์ | Novana by Kan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #F6F0E6;
+      --card-white: #FFFDF9;
+      --border-beige: #DFD1BD;
+      --dark-brown: #2B2118;
+      --gold: #C5A059;
+      --gold-pale: #F4ECE0;
+      --error: #B42318;
+      --urgent: #C62828;
+      --urgent-pale: #FDECEC;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(circle at 8% 8%, rgba(197, 160, 89, 0.13), transparent 38%),
+        var(--bg-cream);
+      color: var(--dark-brown);
+      font-family: 'Noto Sans Thai', sans-serif;
+      line-height: 1.65;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border-beige);
+      background: rgba(246, 240, 230, 0.96);
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar-inner {
+      display: flex;
+      width: min(100%, 1100px);
+      margin: 0 auto;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      color: var(--dark-brown);
+      font-size: 20px;
+      font-weight: 700;
+      font-family: 'Cormorant Garamond', serif;
+      text-decoration: none;
+    }
+
+    .back-link {
+      color: var(--dark-brown);
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    main {
+      width: min(100% - 32px, 1040px);
+      margin: 34px auto 60px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(24px, 4vw, 32px);
+      text-align: center;
+    }
+
+    .page-intro {
+      margin: 0 0 24px;
+      color: rgba(43, 33, 24, 0.72);
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .card {
+      margin: 18px 0;
+      padding: 22px;
+      border: 1px solid var(--border-beige);
+      border-radius: 20px;
+      background: var(--card-white);
+      box-shadow: 0 8px 26px rgba(43, 33, 24, 0.05);
+    }
+
+    .card h2 {
+      margin: 0 0 5px;
+      font-size: 19px;
+    }
+
+    .card-intro {
+      margin: 0 0 16px;
+      color: rgba(43, 33, 24, 0.72);
+      font-size: 13px;
+    }
+
+    .member-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 0 0 18px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-beige);
+      border-radius: 12px;
+      background: var(--gold-pale);
+      font-size: 13px;
+    }
+
+    .member-banner button {
+      padding: 7px 12px;
+      border: 1px solid var(--dark-brown);
+      border-radius: 9px;
+      background: var(--dark-brown);
+      color: #FFFFFF;
+      cursor: pointer;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .form-group {
+      min-width: 0;
+      margin: 14px 0;
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .form-control {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-beige);
+      border-radius: 10px;
+      background: #FFFFFF;
+      color: var(--dark-brown);
+      font: inherit;
+      font-size: 14px;
+    }
+
+    textarea.form-control {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .form-control:focus,
+    .quantity-value:focus {
+      outline: 2px solid rgba(197, 160, 89, 0.45);
+      outline-offset: 1px;
+    }
+
+    .unknown-time-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
+    .payment-card {
+      margin: 20px 0;
+      padding: 18px;
+      border: 1px solid var(--border-beige);
+      border-radius: 16px;
+      background: #FFFFFF;
+    }
+
+    .payment-card h3 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .payment-card-intro,
+    .payment-instructions,
+    .payment-slip-help,
+    .payment-slip-status {
+      color: rgba(43, 33, 24, 0.72);
+      font-size: 12px;
+    }
+
+    .payment-details {
+      display: grid;
+      grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+      align-items: center;
+      gap: 18px;
+      margin: 14px 0;
+    }
+
+    .payment-qr {
+      display: grid;
+      place-items: center;
+    }
+
+    .payment-qr img {
+      display: block;
+      width: min(100%, 220px);
+      aspect-ratio: 1;
+      object-fit: contain;
+    }
+
+    .payment-qr img[hidden] {
+      display: none;
+    }
+
+    .payment-qr-fallback {
+      color: rgba(43, 33, 24, 0.7);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .payment-account,
+    .payment-wallet {
+      display: grid;
+      gap: 5px;
+      font-size: 13px;
+    }
+
+    .payment-wallet {
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-beige);
+    }
+
+    .payment-account-number {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .copy-account-button {
+      justify-self: start;
+      padding: 7px 12px;
+      border: 1px solid var(--dark-brown);
+      border-radius: 9px;
+      background: var(--dark-brown);
+      color: #FFFFFF;
+      cursor: pointer;
+    }
+
+    .payment-slip-help {
+      margin-top: 5px;
+    }
+
+    .payment-slip-status,
+    .line-connect-status {
+      min-height: 1.5em;
+      margin-top: 6px;
+    }
+
+    .cart-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .cart-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border: 1px solid var(--border-beige);
+      border-radius: 14px;
+      background: #FFFFFF;
+    }
+
+    .item-name {
+      display: block;
+      overflow-wrap: anywhere;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .item-category,
+    .item-price {
+      display: block;
+      color: rgba(43, 33, 24, 0.7);
+      font-size: 12px;
+    }
+
+    .item-subtotal {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .quantity-control button,
+    .remove-button {
+      min-width: 34px;
+      min-height: 34px;
+      border: 1px solid var(--border-beige);
+      border-radius: 9px;
+      background: var(--card-white);
+      color: var(--dark-brown);
+      cursor: pointer;
+    }
+
+    .quantity-value {
+      width: 42px;
+      padding: 5px 2px;
+      border: 1px solid var(--border-beige);
+      border-radius: 8px;
+      color: var(--dark-brown);
+      text-align: center;
+    }
+
+    .remove-button {
+      padding: 5px 9px;
+      color: var(--error);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .empty-cart {
+      padding: 24px 12px;
+      color: rgba(43, 33, 24, 0.68);
+      text-align: center;
+    }
+
+    .cart-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-beige);
+    }
+
+    .item-count {
+      font-size: 13px;
+    }
+
+    .grand-total {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .queue-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .queue-option {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: start;
+      gap: 10px;
+      min-width: 0;
+      padding: 15px;
+      border: 1px solid var(--border-beige);
+      border-radius: 14px;
+      background: #FFFFFF;
+      cursor: pointer;
+    }
+
+    .queue-option.selected {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(197, 160, 89, 0.15);
+    }
+
+    .queue-option input {
+      width: 18px;
+      height: 18px;
+      margin: 4px 0 0;
+      accent-color: var(--dark-brown);
+    }
+
+    .queue-option-title {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .queue-option-description {
+      display: block;
+      color: rgba(43, 33, 24, 0.72);
+      font-size: 12px;
+    }
+
+    .queue-fee {
+      font-size: 13px;
+      font-weight: 700;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .urgent-option .queue-option-title,
+    .urgent-fee {
+      color: var(--urgent);
+    }
+
+    .urgent-reminder {
+      display: block;
+      margin-top: 3px;
+      color: var(--urgent);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .fee-note {
+      margin: 0 0 15px;
+      color: rgba(43, 33, 24, 0.72);
+      font-size: 12px;
+    }
+
+    .price-breakdown {
+      display: grid;
+      gap: 4px;
+      margin-top: 16px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: var(--gold-pale);
+      font-size: 13px;
+    }
+
+    .price-breakdown strong {
+      margin-top: 3px;
+      font-size: 15px;
+    }
+
+    details.policy-details {
+      margin: 18px 0;
+      padding: 15px 18px;
+      border: 1px solid var(--border-beige);
+      border-radius: 14px;
+      background: var(--card-white);
+    }
+
+    .policy-details summary {
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .policy-details p {
+      margin-top: 10px;
+      color: rgba(43, 33, 24, 0.8);
+      font-size: 13px;
+    }
+
+    .consent-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid var(--border-beige);
+      border-radius: 12px;
+      background: var(--card-white);
+      font-size: 13px;
+    }
+
+    .consent-row input {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      margin-top: 3px;
+      accent-color: var(--dark-brown);
+    }
+
+    .inline-link {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--dark-brown);
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .form-message {
+      min-height: 1.5em;
+      margin: 8px 0;
+      color: var(--error);
+      font-size: 12px;
+    }
+
+    .action-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .action-button {
+      display: inline-flex;
+      min-height: 46px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border: 1px solid var(--dark-brown);
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .action-secondary {
+      background: var(--card-white);
+      color: var(--dark-brown);
+    }
+
+    .action-primary {
+      background: var(--dark-brown);
+      color: #FFFFFF;
+    }
+
+    .storage-error {
+      margin-top: 10px;
+      color: var(--error);
+      font-size: 12px;
+    }
+
+    .form-message {
+      min-height: 1.5em;
+      margin: 8px 0;
+      color: var(--error);
+      font-size: 12px;
+    }
+
+    .booking-success {
+      margin-top: 16px;
+      padding: 14px;
+      border: 1px solid var(--border-beige);
+      border-radius: 12px;
+      background: var(--gold-pale);
+    }
+
+    .booking-success a {
+      display: inline-block;
+      margin-top: 8px;
+      color: var(--dark-brown);
+      font-weight: 700;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      min-height: 40px;
+      border: 1px solid var(--border-beige);
+      border-radius: 10px;
+      background: #FFFFFF;
+      color: var(--dark-brown);
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      border-color: var(--dark-brown);
+      background: var(--dark-brown);
+      color: #FFFFFF;
+    }
+
+    .line-login-status {
+      min-height: 1.5em;
+      color: var(--error);
+      font-size: 12px;
+    }
+
+    .btn-line-login {
+      display: flex;
+      width: 100%;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 8px 0 14px;
+      border: 0;
+      border-radius: 10px;
+      background: #06C755;
+      color: #FFFFFF;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .line-login-mark {
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #FFFFFF;
+      color: #06C755;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(43, 33, 24, 0.55);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      position: relative;
+      width: min(100%, 640px);
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 25px;
+      border: 1px solid var(--border-beige);
+      border-radius: 20px;
+      background: var(--card-white);
+    }
+
+    .modal-card h2 {
+      padding-right: 28px;
+      font-size: 19px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 15px;
+      border: 0;
+      background: none;
+      color: var(--dark-brown);
+      font-size: 25px;
+      cursor: pointer;
+    }
+
+    .terms-list {
+      display: grid;
+      gap: 11px;
+      margin: 14px 0 0;
+      padding-left: 22px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 700px) {
+      main {
+        margin-top: 22px;
+      }
+
+      .card {
+        padding: 17px;
+      }
+
+      .cart-item {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+      }
+
+      .item-subtotal {
+        grid-column: 1;
+      }
+
+      .item-actions {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        flex-direction: column;
+        align-items: flex-end;
+      }
+
+      .queue-options {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid,
+      .payment-details {
+        grid-template-columns: 1fr;
+      }
+
+      .payment-qr img {
+        width: min(100%, 220px);
+      }
+
+      .action-row {
+        flex-direction: column-reverse;
+      }
+
+      .action-button {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .topbar {
+        padding-inline: 14px;
+      }
+
+      main {
+        width: min(100% - 20px, 1040px);
+      }
+
+      .cart-item {
+        padding: 11px;
+      }
+
+      .queue-option {
+        grid-template-columns: auto minmax(0, 1fr);
+      }
+
+      .queue-fee {
+        grid-column: 2;
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Novana by Kan</a>
+      <a class="back-link" href="index.html?skipIntro=1#services">← เลือกบริการเพิ่ม</a>
+    </div>
+  </header>
+
+  <main>
+    <h1>ตะกร้า &amp; จองคิวพยากรณ์</h1>
+    <p class="page-intro">ตรวจสอบรายการและเลือกประเภทคิวก่อนเข้าสู่ขั้นตอนชำระเงินค่ะ</p>
+
+    <section class="card" aria-labelledby="queueTypeHeading">
+      <h2 id="queueTypeHeading">⚡ เลือกประเภทคิว (ไม่บังคับ)</h2>
+      <p class="fee-note">ค่าลัดคิวคิดจากยอดรวมบริการทั้งหมด ไม่คิดเปอร์เซ็นต์ทบจากค่าลัดคิว</p>
+      <div class="queue-options">
+        <label class="queue-option selected" data-queue-option="normal">
+          <input type="radio" name="queueType" value="normal" checked />
+          <span>
+            <span class="queue-option-title">คิวปกติ</span>
+            <span class="queue-option-description">ไม่มีค่าใช้จ่ายเพิ่มเติม</span>
+          </span>
+          <span class="queue-fee">+0 บาท</span>
+        </label>
+        <label class="queue-option urgent-option" data-queue-option="urgent">
+          <input type="radio" name="queueType" value="urgent" />
+          <span>
+            <span class="queue-option-title">คิวด่วน (รับคำทำนายภายใน 1–2 ชั่วโมง) +50%</span>
+            <span class="queue-option-description urgent-reminder">สอบถามคิวก่อนกดชำระเงินนะคะ</span>
+          </span>
+          <span class="queue-fee urgent-fee" id="urgentFee">+0 บาท</span>
+        </label>
+      </div>
+      <div class="price-breakdown" aria-live="polite">
+        <span>ยอดรวมบริการ: <strong id="serviceTotal">0 บาท</strong></span>
+        <span id="feeSummary">ค่าคิวปกติ: 0 บาท</span>
+        <strong id="payableTotal">ยอดชำระรวม: 0 บาท</strong>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="cartHeading">
+      <h2 id="cartHeading">รายการในตะกร้า</h2>
+      <div id="cartList" class="cart-list" aria-live="polite"></div>
+      <div class="cart-summary">
+        <span id="itemCount" class="item-count">รวม 0 ชิ้น จาก 0 รายการ</span>
+        <span id="grandTotal" class="grand-total">ยอดรวมทั้งหมด 0 บาท</span>
+      </div>
+      <p id="storageError" class="storage-error" role="alert" aria-live="assertive"></p>
+    </section>
+
+    <section class="card" aria-labelledby="bookingFormHeading">
+      <h2 id="bookingFormHeading">ข้อมูลสำหรับจองคิวพยากรณ์</h2>
+      <p class="card-intro">กรอกข้อมูลและแนบสลิปเพื่อยืนยันการจองคิวค่ะ</p>
+      <div class="member-banner" id="checkoutMemberBanner">
+        <span id="checkoutMemberStatus">เข้าสู่ระบบก่อนยืนยันการจอง เพื่อรับเลขคิวและติดตามสถานะค่ะ</span>
+        <button type="button" id="checkoutLoginButton" onclick="openAuthModal('login')">เข้าสู่ระบบ / สมัครสมาชิก</button>
+        <button type="button" id="checkoutLineLinkButton" onclick="linkCheckoutLineAccount()" hidden>เชื่อม LINE เพื่อรับข้อความแจ้งเตือน</button>
+      </div>
+
+      <form id="bookingForm" onsubmit="submitBooking(event)">
+        <div class="form-group">
+          <label for="customerName" class="field-label">ชื่อเล่น / ชื่อที่ใช้ติดต่อ *</label>
+          <input type="text" id="customerName" class="form-control" placeholder="ระบุชื่อของคุณ" required />
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="birthDate" class="field-label">วันเดือนปีเกิด *</label>
+            <input type="date" id="birthDate" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="gender" class="field-label">เพศ *</label>
+            <select id="gender" class="form-control" required>
+              <option value="">เลือกเพศ</option>
+              <option value="หญิง">หญิง</option>
+              <option value="ชาย">ชาย</option>
+              <option value="ไม่ระบุ">ไม่ประสงค์ระบุ</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="birthTime" class="field-label" id="birthTimeLabel">เวลาเกิด *</label>
+          <input type="time" id="birthTime" class="form-control" required />
+          <label class="unknown-time-option" for="unknownBirthTime">
+            <input type="checkbox" id="unknownBirthTime" onchange="toggleUnknownBirthTime(this.checked)" />
+            <span>ไม่ทราบเวลาเกิด</span>
+          </label>
+        </div>
+        <div class="form-group">
+          <label for="note" class="field-label">รายละเอียดเพิ่มเติม / จำนวนคำถาม (ถ้ามี)</label>
+          <textarea id="note" rows="3" class="form-control" placeholder="เช่น ต้องการถาม 2 ข้อ เรื่องงานกับความรัก"></textarea>
+        </div>
+
+        <section class="payment-card" aria-labelledby="paymentHeading">
+          <h3 id="paymentHeading">ช่องทางการชำระเงิน (Payment)</h3>
+          <p class="payment-card-intro">กรุณาตรวจสอบข้อมูลบัญชีก่อนชำระเงิน</p>
+          <div class="payment-details">
+            <div class="payment-qr">
+              <img id="paymentQrImage" src="QR.png" alt="QR Code สำหรับชำระเงิน Novana by Kan" />
+              <p class="payment-qr-fallback" id="paymentQrFallback" hidden>
+                ยังไม่พบไฟล์ QR.png กรุณาติดต่อร้านเพื่อขอ QR Code สำหรับชำระเงิน
+              </p>
+            </div>
+            <div class="payment-account">
+              <span>ธนาคาร: กสิกรไทย (KBank)</span>
+              <span>เลขที่บัญชี</span>
+              <strong class="payment-account-number">1001452335</strong>
+              <button type="button" class="copy-account-button" id="copyAccountButton">คัดลอกเลขบัญชี</button>
+              <span id="copyAccountStatus" class="payment-slip-status" role="status" aria-live="polite"></span>
+              <span>ชื่อบัญชี: อรกานต์ มณีวงศ์วิจิตร</span>
+              <div class="payment-wallet">
+                <strong>TrueMoney Wallet</strong>
+                <span class="payment-account-number">0821567230</span>
+                <button type="button" class="copy-account-button" id="copyWalletButton">คัดลอกเบอร์ TrueMoney</button>
+                <span id="copyWalletStatus" class="payment-slip-status" role="status" aria-live="polite"></span>
+              </div>
+            </div>
+          </div>
+          <p class="payment-instructions">หลังโอนเงินแล้ว กรุณาแนบสลิปเพื่อยืนยันคิวนะคะ</p>
+          <div class="form-group">
+            <label for="paymentSlip" class="field-label">แนบสลิปการโอนเงิน *</label>
+            <input
+              type="file"
+              id="paymentSlip"
+              class="form-control"
+              accept="image/jpeg,image/png,image/webp,application/pdf"
+              required
+            />
+            <p class="payment-slip-help">รองรับไฟล์ JPG, PNG, WebP หรือ PDF ขนาดไม่เกิน 5 MB</p>
+            <p id="paymentSlipStatus" class="payment-slip-status" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <details class="policy-details">
+          <summary>📜 กดอ่านนโยบายความเป็นส่วนตัวและเงื่อนไขการจองคิว</summary>
+          <p>กรุณาตรวจสอบข้อมูลการจองให้ถูกต้องก่อนส่ง คิวจะสมบูรณ์เมื่อชำระเงินและแนบสลิปแล้ว ข้อมูลส่วนตัวจะใช้เพื่อให้บริการและเก็บรักษาเป็นความลับ</p>
+          <p>อ่านรายละเอียดทั้งหมดได้จากปุ่ม “เงื่อนไขการจองคิว” ด้านล่าง</p>
+        </details>
+        <div class="consent-row">
+          <input
+            type="checkbox"
+            id="termsAccepted"
+            required
+            oninvalid="event.preventDefault(); showTermsError()"
+            onchange="clearTermsError()"
+          />
+          <div>
+            <label for="termsAccepted">ข้าพเจ้าได้ตรวจสอบข้อมูลถูกต้องแล้ว และยอมรับ</label>
+            <button type="button" class="inline-link" onclick="openTermsModal()">เงื่อนไขการจองคิว</button>
+          </div>
+        </div>
+        <p id="termsError" class="form-message" role="alert" aria-live="assertive"></p>
+        <p id="checkoutError" class="form-message" role="alert" aria-live="assertive"></p>
+        <p id="bookingLineStatus" class="line-connect-status" role="status" aria-live="polite"></p>
+        <div class="action-row">
+          <a class="action-button action-secondary" href="index.html?skipIntro=1#services">+ เลือกเพิ่ม</a>
+          <button type="submit" class="action-button action-primary" id="bookingSubmitButton">ยืนยันการจองคิว →</button>
+        </div>
+        <div class="booking-success" id="bookingSuccessActions" hidden>
+          <p id="bookingSuccessMessage" role="status" aria-live="polite"></p>
+          <a id="bookingQueueChatLink" target="_blank" rel="noopener noreferrer">เปิดแชท LINE OA เพื่อส่งเลขคิว</a>
+        </div>
+      </form>
+    </section>
+
+    <div class="modal-overlay" id="termsModal" onclick="closeTermsModal()">
+      <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="termsModalHeading" onclick="event.stopPropagation()">
+        <button type="button" class="modal-close" aria-label="ปิด" onclick="closeTermsModal()">&times;</button>
+        <h2 id="termsModalHeading">เงื่อนไขและข้อกำหนดในการจองคิว</h2>
+        <ol class="terms-list">
+          <li>คิวจะสมบูรณ์เมื่อโอนเงินและแนบสลิปเรียบร้อยแล้วเท่านั้น กรุณาตรวจสอบข้อมูลวันเดือนปีเกิดให้ถูกต้องก่อนส่ง</li>
+          <li>เมื่อชำระเงินแล้ว ขอสงวนสิทธิ์ไม่รับคืนเงินในทุกกรณี (เว้นแต่เกิดเหตุขัดข้องจากทางร้าน)</li>
+          <li>คำพยากรณ์เป็นแนวทางประกอบการตัดสินใจเท่านั้น งดรับคำถามเรื่องผิดกฎหมาย การพนัน หรือการวินิจฉัยโรคทางการแพทย์</li>
+          <li>หลังจองคิวสำเร็จ กรุณากดส่งเลขคิวในแชท LINE OA @kandudong เพื่อยืนยันและรับคำทำนาย</li>
+          <li>ข้อมูลส่วนตัวของลูกค้าจะถูกเก็บรักษาเป็นความลับอย่างเคร่งครัด</li>
+        </ol>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="authModal" onclick="closeModal('authModal')">
+    <section class="modal-card" role="dialog" aria-modal="true" aria-label="เข้าสู่ระบบหรือสมัครสมาชิก" onclick="event.stopPropagation()">
+      <button type="button" class="modal-close" aria-label="ปิด" onclick="closeModal('authModal')">&times;</button>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">เข้าสู่ระบบ</button>
+        <button type="button" class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">สมัครสมาชิกด้วย LINE</button>
+      </div>
+      <p class="line-login-status" id="lineLoginStatus" role="status" aria-live="polite"></p>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <button type="button" class="btn-line-login" id="loginLineSignInButton" onclick="handleLineSignIn()">
+          <span class="line-login-mark" aria-hidden="true">LINE</span>
+          เข้าสู่ระบบด้วย LINE
+        </button>
+        <div class="form-group">
+          <label for="loginEmail" class="field-label">อีเมล *</label>
+          <input type="email" id="loginEmail" class="form-control" autocomplete="email" placeholder="ระบุอีเมลที่สมัครไว้" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword" class="field-label">รหัสผ่าน *</label>
+          <input type="password" id="loginPassword" class="form-control" autocomplete="current-password" placeholder="ระบุรหัสผ่าน" required />
+        </div>
+        <button type="submit" class="action-button action-primary" style="width: 100%;">เข้าสู่ระบบ</button>
+      </form>
+      <div id="registerForm" hidden>
+        <p class="card-intro">สมัครสมาชิกใหม่ด้วยบัญชี LINE เพื่อเชื่อมต่อและติดตามข้อมูลการจองได้สะดวกค่ะ</p>
+        <button type="button" class="btn-line-login" id="registerLineSignInButton" onclick="handleLineSignIn()">
+          <span class="line-login-mark" aria-hidden="true">LINE</span>
+          สมัครสมาชิกด้วย LINE
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const cartStorageKey = 'novana_cart_items';
+    const checkoutDraftStorageKey = 'novana_checkout_draft';
+    const cartList = document.getElementById('cartList');
+    const checkoutError = document.getElementById('checkoutError');
+    let cartItems = [];
+    let storageAvailable = true;
+
+    function formatCurrency(amount) {
+      return `${amount.toLocaleString('th-TH')} บาท`;
+    }
+
+    function readCart() {
+      let serialized;
+      try {
+        serialized = localStorage.getItem(cartStorageKey);
+      } catch (error) {
+        console.error('Could not access the shopping cart:', error);
+        storageAvailable = false;
+        document.getElementById('storageError').textContent =
+          'อ่านตะกร้าจากเบราว์เซอร์ไม่สำเร็จ กรุณาเปิดใช้งาน localStorage แล้วลองใหม่ค่ะ';
+        return [];
+      }
+      if (!serialized) return [];
+
+      try {
+        const parsed = JSON.parse(serialized);
+        if (!Array.isArray(parsed)) throw new TypeError('Expected cart items to be an array');
+        const seenIds = new Set();
+        let runningTotal = 0;
+        const validItems = [];
+        parsed.forEach(item => {
+          const valid = item &&
+            typeof item.pkgId === 'string' &&
+            item.pkgId.length > 0 &&
+            !seenIds.has(item.pkgId) &&
+            typeof item.name === 'string' &&
+            typeof item.category === 'string' &&
+            Number.isSafeInteger(item.unitPrice) &&
+            item.unitPrice >= 0 &&
+            Number.isSafeInteger(item.quantity) &&
+            item.quantity > 0 &&
+            Number.isSafeInteger(item.unitPrice * item.quantity) &&
+            Number.isSafeInteger(runningTotal + item.unitPrice * item.quantity);
+          if (!valid) {
+            console.warn('Skipped an invalid saved cart item:', item);
+            return;
+          }
+          seenIds.add(item.pkgId);
+          runningTotal += item.unitPrice * item.quantity;
+          validItems.push({
+            pkgId: item.pkgId,
+            name: item.name,
+            category: item.category,
+            unitPrice: item.unitPrice,
+            quantity: item.quantity
+          });
+        });
+        return validItems;
+      } catch (error) {
+        console.error('Could not parse the shopping cart:', error);
+        storageAvailable = false;
+        document.getElementById('storageError').textContent =
+          'ข้อมูลในตะกร้าไม่ถูกต้อง กรุณากลับไปเลือกสินค้าใหม่ค่ะ';
+        return [];
+      }
+    }
+
+    function saveCart() {
+      try {
+        localStorage.setItem(cartStorageKey, JSON.stringify(cartItems));
+        storageAvailable = true;
+        document.getElementById('storageError').textContent = '';
+        return true;
+      } catch (error) {
+        console.error('Could not save the shopping cart:', error);
+        storageAvailable = false;
+        document.getElementById('storageError').textContent =
+          'บันทึกตะกร้าไม่สำเร็จ กรุณาเปิดใช้งานพื้นที่จัดเก็บของเบราว์เซอร์ค่ะ';
+        return false;
+      }
+    }
+
+    function saveCheckoutDraft() {
+      if (!cartItems.length) {
+        try {
+          localStorage.removeItem(checkoutDraftStorageKey);
+        } catch (error) {
+          console.error('Could not clear an empty checkout draft:', error);
+        }
+        return;
+      }
+      const totals = calculateTotals();
+      try {
+        localStorage.setItem(checkoutDraftStorageKey, JSON.stringify({
+          version: 1,
+          createdAt: Date.now(),
+          queueType: totals.queueType,
+          serviceTotal: totals.serviceTotal,
+          urgentFee: totals.urgentFee,
+          total: totals.total,
+          termsAccepted: false
+        }));
+      } catch (error) {
+        console.error('Could not save the selected queue type:', error);
+        document.getElementById('storageError').textContent =
+          'บันทึกประเภทคิวไม่สำเร็จ กรุณาเลือกประเภทคิวใหม่ก่อนยืนยันค่ะ';
+      }
+    }
+
+    function calculateTotals() {
+      const quantity = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+      const serviceTotal = cartItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+      const queueType = document.querySelector('input[name="queueType"]:checked')?.value || 'normal';
+      const urgentFee = queueType === 'urgent' ? serviceTotal * 0.5 : 0;
+      return {
+        quantity,
+        serviceTotal,
+        urgentFee,
+        total: serviceTotal + urgentFee,
+        queueType
+      };
+    }
+
+    function updateQueueOptionStyle() {
+      document.querySelectorAll('[data-queue-option]').forEach(option => {
+        const input = option.querySelector('input');
+        option.classList.toggle('selected', input.checked);
+      });
+    }
+
+    function renderCart() {
+      if (!cartItems.length) {
+        const empty = document.createElement('p');
+        empty.className = 'empty-cart';
+        empty.textContent = 'ยังไม่มีรายการในตะกร้า กรุณาเลือกบริการที่ต้องการก่อนค่ะ';
+        cartList.replaceChildren(empty);
+      } else {
+        const rows = cartItems.map((item, index) => {
+          const row = document.createElement('article');
+          row.className = 'cart-item';
+
+          const detail = document.createElement('div');
+          const name = document.createElement('span');
+          name.className = 'item-name';
+          name.textContent = item.name;
+          const category = document.createElement('span');
+          category.className = 'item-category';
+          category.textContent = item.category;
+          const price = document.createElement('span');
+          price.className = 'item-price';
+          price.textContent = `${formatCurrency(item.unitPrice)} / ชิ้น`;
+          detail.append(name, category, price);
+
+          const subtotal = document.createElement('span');
+          subtotal.className = 'item-subtotal';
+          subtotal.textContent = formatCurrency(item.unitPrice * item.quantity);
+
+          const actions = document.createElement('div');
+          actions.className = 'item-actions';
+          const quantity = document.createElement('div');
+          quantity.className = 'quantity-control';
+          const decrease = document.createElement('button');
+          decrease.type = 'button';
+          decrease.textContent = '−';
+          decrease.setAttribute('aria-label', `ลดจำนวน ${item.name}`);
+          decrease.addEventListener('click', () => changeQuantity(index, -1));
+          const input = document.createElement('input');
+          input.className = 'quantity-value';
+          input.type = 'number';
+          input.min = '1';
+          input.step = '1';
+          input.value = String(item.quantity);
+          input.setAttribute('aria-label', `จำนวน ${item.name}`);
+          input.addEventListener('change', () => setQuantity(index, input.value));
+          const increase = document.createElement('button');
+          increase.type = 'button';
+          increase.textContent = '+';
+          increase.setAttribute('aria-label', `เพิ่มจำนวน ${item.name}`);
+          increase.addEventListener('click', () => changeQuantity(index, 1));
+          quantity.append(decrease, input, increase);
+
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 'remove-button';
+          remove.textContent = 'ลบรายการ';
+          remove.addEventListener('click', () => removeItem(index));
+          actions.append(quantity, remove);
+
+          row.append(detail, subtotal, actions);
+          return row;
+        });
+        cartList.replaceChildren(...rows);
+      }
+
+      const totals = calculateTotals();
+      document.getElementById('itemCount').textContent =
+        `รวม ${totals.quantity} ชิ้น จาก ${cartItems.length} รายการ`;
+      document.getElementById('grandTotal').textContent =
+        `ยอดรวมทั้งหมด ${formatCurrency(totals.total)}`;
+      document.getElementById('urgentFee').textContent = `+${formatCurrency(totals.urgentFee)}`;
+      document.getElementById('serviceTotal').textContent = formatCurrency(totals.serviceTotal);
+      document.getElementById('feeSummary').textContent = totals.queueType === 'urgent'
+        ? `ค่าคิวด่วน (+50%): ${formatCurrency(totals.urgentFee)}`
+        : 'ค่าคิวปกติ: 0 บาท';
+      document.getElementById('payableTotal').textContent =
+        `ยอดชำระรวม: ${formatCurrency(totals.total)}`;
+      updateQueueOptionStyle();
+    }
+
+    function persistAndRender(previousItems) {
+      if (!saveCart()) cartItems = previousItems;
+      renderCart();
+      saveCheckoutDraft();
+    }
+
+    function changeQuantity(index, change) {
+      const previousItems = cartItems.map(item => ({ ...item }));
+      const item = cartItems[index];
+      if (!item) return;
+      const next = item.quantity + change;
+      if (!Number.isSafeInteger(next)) return;
+      if (next <= 0) {
+        cartItems.splice(index, 1);
+      } else if (Number.isSafeInteger(item.unitPrice * next)) {
+        item.quantity = next;
+      } else {
+        checkoutError.textContent = 'จำนวนสินค้ามากเกินไป กรุณาลดจำนวนแล้วลองใหม่ค่ะ';
+        return;
+      }
+      checkoutError.textContent = '';
+      persistAndRender(previousItems);
+    }
+
+    function setQuantity(index, rawValue) {
+      const previousItems = cartItems.map(item => ({ ...item }));
+      const item = cartItems[index];
+      const quantity = Number(rawValue);
+      if (!item || !Number.isSafeInteger(quantity) || quantity <= 0 ||
+          !Number.isSafeInteger(item.unitPrice * quantity)) {
+        checkoutError.textContent = 'กรุณาระบุจำนวนเต็มตั้งแต่ 1 ขึ้นไปค่ะ';
+        renderCart();
+        return;
+      }
+      item.quantity = quantity;
+      checkoutError.textContent = '';
+      persistAndRender(previousItems);
+    }
+
+    function removeItem(index) {
+      const previousItems = cartItems.map(item => ({ ...item }));
+      cartItems.splice(index, 1);
+      checkoutError.textContent = '';
+      persistAndRender(previousItems);
+    }
+
+    function showTermsError() {
+      document.getElementById('termsError').textContent =
+        'กรุณาติ๊กยอมรับเงื่อนไขการจองคิวก่อนกดยืนยันนะคะ';
+    }
+
+    function clearTermsError() {
+      document.getElementById('termsError').textContent = '';
+    }
+
+    function openTermsModal() {
+      document.getElementById('termsModal').classList.add('active');
+    }
+
+    function closeTermsModal() {
+      document.getElementById('termsModal').classList.remove('active');
+    }
+
+    document.querySelectorAll('input[name="queueType"]').forEach(input => {
+      input.addEventListener('change', () => {
+        renderCart();
+        saveCheckoutDraft();
+      });
+    });
+
+    function restoreQueueType() {
+      try {
+        const saved = localStorage.getItem(checkoutDraftStorageKey);
+        if (!saved) return;
+        const draft = JSON.parse(saved);
+        if (draft?.queueType === 'urgent' || draft?.queueType === 'normal') {
+          document.querySelector(`input[name="queueType"][value="${draft.queueType}"]`).checked = true;
+        } else if (draft?.queueType !== undefined) {
+          throw new TypeError('Invalid queue type in the saved checkout draft');
+        }
+      } catch (error) {
+        console.error('Could not restore the queue type:', error);
+        document.getElementById('storageError').textContent =
+          'อ่านประเภทคิวที่บันทึกไว้ไม่สำเร็จ กรุณาเลือกประเภทคิวใหม่ค่ะ';
+      }
+    }
+
+    cartItems = readCart();
+    if (!cartItems.length) {
+      try {
+        localStorage.removeItem(checkoutDraftStorageKey);
+      } catch (error) {
+        console.error('Could not clear an empty checkout draft:', error);
+      }
+    }
+    restoreQueueType();
+    renderCart();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <script src="booking-page.js"></script>
+</body>
+</html>

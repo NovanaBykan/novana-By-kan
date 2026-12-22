@@ -27,6 +27,7 @@ type Booking = {
   packages: string;
   note: string;
   queue_number: string;
+  queue_type: 'normal' | 'urgent';
   line_notified_at: string | null;
   line_customer_notified_at: string | null;
 };
@@ -585,7 +586,7 @@ async function fetchBooking(
   const query = new URLSearchParams({
     id: `eq.${bookingId}`,
     user_id: `eq.${userId}`,
-    select: 'id,customer_name,birth_date,birth_time,gender,packages,note,queue_number,line_notified_at,line_customer_notified_at'
+    select: 'id,customer_name,birth_date,birth_time,gender,packages,note,queue_number,queue_type,line_notified_at,line_customer_notified_at'
   });
   const response = await fetch(`${supabaseUrl}/rest/v1/bookings?${query}`, {
     headers: {
@@ -602,8 +603,12 @@ async function fetchBooking(
 
 function formatBookingMessage(booking: Booking): string {
   const text = [
+    ...(booking.queue_type === 'urgent'
+      ? ['🔴 คิวด่วน (รับคำทำนายภายใน 1–2 ชม.)']
+      : []),
     'มีการจองคิวใหม่จากเว็บไซต์ Novana',
     `เลขคิว: ${booking.queue_number}`,
+    `ประเภทคิว: ${booking.queue_type === 'urgent' ? 'คิวด่วน' : 'คิวปกติ'}`,
     `ชื่อ: ${booking.customer_name}`,
     `วันเดือนปีเกิด: ${booking.birth_date}`,
     `เวลาเกิด: ${booking.birth_time || 'ไม่ทราบเวลาเกิด'}`,
@@ -622,6 +627,7 @@ function formatCustomerBookingMessage(booking: Booking): string {
   return [
     'จองคิวกับ Novana สำเร็จค่ะ',
     `เลขคิว: ${booking.queue_number}`,
+    `ประเภทคิว: ${booking.queue_type === 'urgent' ? 'คิวด่วน' : 'คิวปกติ'}`,
     `แพ็กเกจ: ${booking.packages}`,
     'แอดมินจะตอบกลับในแชตนี้ค่ะ'
   ].join('\n');
