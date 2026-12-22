@@ -299,6 +299,54 @@
       display: block;
     }
 
+    .payment-slip-link {
+      display: inline-block;
+      margin-top: 5px;
+      color: var(--dark-brown);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .review-admin-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .review-admin-item {
+      padding: 14px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      background: #FFFFFF;
+    }
+
+    .review-admin-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 12px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
+    .review-admin-rating {
+      color: #94723A;
+      letter-spacing: 0.06em;
+    }
+
+    .review-admin-comment {
+      margin-bottom: 10px;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .review-admin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     .empty-message {
       padding: 14px;
       font-size: 13px;
@@ -312,21 +360,54 @@
       text-align: center;
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 760px) {
+      .topbar {
+        padding: 10px 14px;
+      }
+
       .topbar-inner {
-        align-items: flex-start;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .brand {
+        flex: 0 0 100%;
+        font-size: 20px;
+        text-align: center;
       }
 
       .topbar-links {
-        gap: 8px 12px;
+        width: 100%;
+        justify-content: center;
+        gap: 6px 12px;
       }
 
-      .queue-card {
-        padding: 18px 14px;
+      .topbar-links a {
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .queue-item {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .queue-item-details {
+        width: 100%;
+        overflow-wrap: anywhere;
       }
 
       .queue-item-actions {
-        justify-content: flex-end;
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .queue-card {
+        padding: 18px 14px;
       }
     }
   </style>
@@ -338,6 +419,7 @@
       <nav class="topbar-links" aria-label="เมนูหลัก">
         <a href="index.html?skipIntro=1">กลับหน้าหลัก</a>
         <a href="index.html?skipIntro=1#booking">จองคิว</a>
+        <a href="reviews.html">รีวิว</a>
         <a href="2.html" aria-current="page">สถานะคิว</a>
       </nav>
     </div>
@@ -385,6 +467,14 @@
       </div>
     </section>
 
+    <section class="admin-settings" id="adminReviewSettings" hidden aria-labelledby="adminReviewHeading">
+      <h2 id="adminReviewHeading">จัดการรีวิว</h2>
+      <p id="adminReviewMessage">เฉพาะผู้ดูแลระบบเท่านั้นที่ดูและจัดการรีวิวได้</p>
+      <div class="review-admin-list" id="adminReviewList" aria-live="polite">
+        <p class="empty-message">กำลังโหลดรีวิว...</p>
+      </div>
+    </section>
+
     <footer>© 2026 Novana by Kan • สงวนลิขสิทธิ์</footer>
   </main>
 
@@ -407,6 +497,8 @@
     const completedStatusRetentionMs = 24 * 60 * 60 * 1000;
     const bookingNotificationLimit = 5;
     const knownAdminBookingIds = new Set();
+    const paymentSlipUrlCache = new Map();
+    const paymentSlipUrlLifetimeMs = 14 * 60 * 1000;
     let currentUser = null;
     let adminRealtimeChannel = null;
     let adminBookingsInitialized = false;
@@ -449,6 +541,22 @@
           const createdAt = document.createElement('span');
           createdAt.textContent = `จองเมื่อ: ${new Date(booking.created_at).toLocaleString('th-TH')}`;
           details.append(customer, packages, createdAt);
+          if (booking.payment_slip_path) {
+            if (booking.payment_slip_url) {
+              const slipLink = document.createElement('a');
+              slipLink.className = 'payment-slip-link';
+              slipLink.href = booking.payment_slip_url;
+              slipLink.target = '_blank';
+              slipLink.rel = 'noopener noreferrer';
+              slipLink.textContent = 'เปิดดูสลิปการโอนเงิน';
+              details.appendChild(slipLink);
+            } else {
+              const slipStatus = document.createElement('span');
+              slipStatus.className = 'payment-slip-link';
+              slipStatus.textContent = 'เปิดสลิปไม่สำเร็จ กรุณาลองโหลดรายการใหม่';
+              details.appendChild(slipStatus);
+            }
+          }
         }
         item.appendChild(details);
 
@@ -537,7 +645,7 @@
       container.innerHTML = '<p class="empty-message">กำลังโหลดรายการคิว...</p>';
       const { data, error } = await supabaseClient
         .from('bookings')
-        .select('id, customer_name, packages, created_at, queue_number, queue_status, completed_at')
+        .select('id, customer_name, packages, payment_slip_path, created_at, queue_number, queue_status, completed_at')
         .order('created_at', { ascending: true });
 
       if (error) {
@@ -549,6 +657,25 @@
 
       const bookings = data || [];
       const visibleBookings = bookings.filter(isQueueStatusVisible);
+      const visibleBookingsWithSlipLinks = await Promise.all(visibleBookings.map(async booking => {
+        if (!booking.payment_slip_path) return booking;
+        const cachedUrl = paymentSlipUrlCache.get(booking.payment_slip_path);
+        if (cachedUrl && cachedUrl.expiresAt > Date.now()) {
+          return { ...booking, payment_slip_url: cachedUrl.url };
+        }
+        const { data: signedUrl, error: signedUrlError } = await supabaseClient.storage
+          .from('payment-slips')
+          .createSignedUrl(booking.payment_slip_path, 15 * 60);
+        if (signedUrlError) {
+          console.error(`Could not create a signed URL for booking ${booking.id}:`, signedUrlError);
+          return { ...booking, payment_slip_error: true };
+        }
+        paymentSlipUrlCache.set(booking.payment_slip_path, {
+          url: signedUrl.signedUrl,
+          expiresAt: Date.now() + paymentSlipUrlLifetimeMs
+        });
+        return { ...booking, payment_slip_url: signedUrl.signedUrl };
+      }));
       renderQueueStatusSummary(visibleBookings);
       if (!adminBookingsInitialized) {
         bookings.forEach(booking => knownAdminBookingIds.add(booking.id));
@@ -561,9 +688,122 @@
         });
       }
 
-      renderQueueItems(container, visibleBookings, true);
+      renderQueueItems(container, visibleBookingsWithSlipLinks, true);
       if (!adminRealtimeChannel) subscribeToAdminBookingNotifications();
       return true;
+    }
+
+    async function loadAdminReviews() {
+      if (currentUser?.app_metadata?.role !== 'admin') return false;
+
+      const message = document.getElementById('adminReviewMessage');
+      const container = document.getElementById('adminReviewList');
+      message.textContent = 'กำลังโหลดรีวิวทั้งหมด...';
+      const { data, error } = await supabaseClient
+        .from('reviews')
+        .select('id, display_name, rating, comment, is_visible, created_at')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        message.textContent = `โหลดรีวิวไม่สำเร็จ: ${error.message}`;
+        container.replaceChildren();
+        return false;
+      }
+
+      const reviews = data || [];
+      message.textContent = `รีวิวทั้งหมด ${reviews.length} รายการ`;
+      renderAdminReviews(reviews);
+      return true;
+    }
+
+    function renderAdminReviews(reviews) {
+      const container = document.getElementById('adminReviewList');
+      container.replaceChildren();
+      if (!reviews.length) {
+        const emptyMessage = document.createElement('p');
+        emptyMessage.className = 'empty-message';
+        emptyMessage.textContent = 'ยังไม่มีรีวิว';
+        container.appendChild(emptyMessage);
+        return;
+      }
+
+      reviews.forEach(review => {
+        const item = document.createElement('article');
+        item.className = 'review-admin-item';
+        const meta = document.createElement('div');
+        meta.className = 'review-admin-meta';
+        const author = document.createElement('strong');
+        author.textContent = review.display_name;
+        const rating = document.createElement('span');
+        rating.className = 'review-admin-rating';
+        rating.textContent = `${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}`;
+        const visibility = document.createElement('span');
+        visibility.textContent = review.is_visible ? 'แสดงบนหน้าเว็บ' : 'ซ่อนจากหน้าเว็บ';
+        meta.append(author, rating, visibility);
+
+        const comment = document.createElement('p');
+        comment.className = 'review-admin-comment';
+        comment.textContent = review.comment;
+        const createdAt = document.createElement('p');
+        createdAt.className = 'notification-status';
+        createdAt.textContent = new Date(review.created_at).toLocaleString('th-TH');
+
+        const actions = document.createElement('div');
+        actions.className = 'review-admin-actions';
+        const visibilityButton = document.createElement('button');
+        visibilityButton.type = 'button';
+        visibilityButton.className = 'queue-admin-button';
+        visibilityButton.textContent = review.is_visible ? 'ซ่อนรีวิว' : 'แสดงรีวิว';
+        visibilityButton.addEventListener('click', () =>
+          updateReviewVisibility(review.id, !review.is_visible, visibilityButton)
+        );
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'queue-delete-button';
+        deleteButton.textContent = 'ลบรีวิว';
+        deleteButton.addEventListener('click', () => deleteReview(review.id, deleteButton));
+        actions.append(visibilityButton, deleteButton);
+        item.append(meta, comment, createdAt, actions);
+        container.appendChild(item);
+      });
+    }
+
+    async function updateReviewVisibility(reviewId, isVisible, button) {
+      if (currentUser?.app_metadata?.role !== 'admin') {
+        alert('เฉพาะผู้ดูแลระบบเท่านั้นที่จัดการรีวิวได้ค่ะ');
+        return;
+      }
+      button.disabled = true;
+      const { error } = await supabaseClient
+        .from('reviews')
+        .update({ is_visible: isVisible })
+        .eq('id', reviewId);
+      if (error) {
+        button.disabled = false;
+        alert(`เปลี่ยนการแสดงรีวิวไม่สำเร็จ: ${error.message}`);
+        return;
+      }
+      await loadAdminReviews();
+    }
+
+    async function deleteReview(reviewId, button) {
+      if (currentUser?.app_metadata?.role !== 'admin') {
+        alert('เฉพาะผู้ดูแลระบบเท่านั้นที่ลบรีวิวได้ค่ะ');
+        return;
+      }
+      if (!window.confirm('ยืนยันลบรีวิวนี้อย่างถาวรหรือไม่คะ?')) return;
+
+      button.disabled = true;
+      const { error } = await supabaseClient
+        .from('reviews')
+        .delete()
+        .eq('id', reviewId);
+      if (error) {
+        button.disabled = false;
+        alert(`ลบรีวิวไม่สำเร็จ: ${error.message}`);
+        return;
+      }
+      await loadAdminReviews();
     }
 
     function updateBrowserNotificationPermission() {
@@ -679,6 +919,10 @@
       document.getElementById('bookingNotifications').replaceChildren();
       document.getElementById('bookingNotificationConnection').textContent =
         'การแจ้งเตือนจะแสดงให้ผู้ดูแลระบบเท่านั้น';
+      document.getElementById('adminReviewList').replaceChildren();
+      document.getElementById('adminReviewMessage').textContent =
+        'เฉพาะผู้ดูแลระบบเท่านั้นที่ดูและจัดการรีวิวได้';
+      paymentSlipUrlCache.clear();
     }
 
     async function updateBookingStatus(bookingId, statusSelect) {
@@ -762,12 +1006,14 @@
     function updateAdminQueueVisibility() {
       const isAdmin = currentUser?.app_metadata?.role === 'admin';
       document.getElementById('adminQueueSettings').hidden = !isAdmin;
+      document.getElementById('adminReviewSettings').hidden = !isAdmin;
       if (isAdmin === adminUiEnabled) return;
       adminUiEnabled = isAdmin;
       if (isAdmin) {
         document.getElementById('bookingNotificationConnection').textContent =
           'กำลังเชื่อมต่อระบบแจ้งเตือน...';
         loadAdminQueue();
+        loadAdminReviews();
       } else {
         stopAdminBookingNotifications();
       }

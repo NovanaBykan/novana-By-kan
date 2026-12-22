@@ -60,3 +60,22 @@ but retained in the database and customer history. Access is restricted by the
 `app_metadata.role = 'admin'` check in the page and matching row-level security
 policies. Reapply `supabase-schema.sql` to enable admin queue access and
 admin-only delete permission.
+
+## Payment slip uploads
+
+New bookings require a payment slip. Applying `supabase-schema.sql` adds the
+`payment_slip_path` booking field and creates the private `payment-slips`
+Storage bucket, limited to JPG, PNG, WebP, or PDF files up to 5 MB. Members can
+upload only into their own user-ID folder; admins can open slips from `2.html`
+through short-lived signed URLs.
+
+Place the shop's real payment QR image at the website root as `QR.png`, alongside
+`index.html`. The page shows a contact note if that file is missing. Confirm the
+QR image points to the intended account before publishing. The booking page
+also lists KBank account `1001452335` and TrueMoney Wallet `0821567230`.
+
+## Customer reviews
+
+The `reviews` table allows public submissions and exposes only visible reviews
+to visitors. Admins can view all reviews, hide or show them, and delete them
+from `2.html`. Reapply `supabase-schema.sql` to create the table and policies.

@@ -15,6 +15,7 @@ create table if not exists public.bookings (
   booking_date date,
   booking_time text,
   packages text not null,
+  payment_slip_path text,
   note text not null default '-',
   created_at timestamptz not null default now()
 );
@@ -27,6 +28,7 @@ alter table public.bookings add column if not exists queue_status text;
 alter table public.bookings add column if not exists completed_at timestamptz;
 alter table public.bookings add column if not exists line_notified_at timestamptz;
 alter table public.bookings add column if not exists line_customer_notified_at timestamptz;
+alter table public.bookings add column if not exists payment_slip_path text;
 alter table public.bookings alter column booking_date drop not null;
 alter table public.bookings alter column booking_time drop not null;
 
@@ -124,7 +126,13 @@ create policy "Members can create their own bookings"
   on public.bookings
   for insert
   to authenticated
-  with check ((select auth.uid()) = user_id);
+  with check (
+    (select auth.uid()) = user_id
+    and payment_slip_path is not null
+    and split_part(payment_slip_path, '/', 1) = (select auth.uid()::text)
+    and split_part(payment_slip_path, '/', 2) <> ''
+    and split_part(payment_slip_path, '/', 3) = ''
+  );
 
 drop policy if exists "Admins can update booking status" on public.bookings;
 create policy "Admins can update booking status"
@@ -144,13 +152,47 @@ create policy "Admins can delete bookings"
 revoke all on table public.bookings from public, anon;
 revoke insert, update on table public.bookings from authenticated;
 grant select on table public.bookings to authenticated;
-grant insert (user_id, customer_name, birth_date, birth_time, gender, packages, note)
+grant insert (user_id, customer_name, birth_date, birth_time, gender, packages, payment_slip_path, note)
   on table public.bookings to authenticated;
 grant update (queue_status) on table public.bookings to authenticated;
 revoke delete on table public.bookings from authenticated;
 grant delete on table public.bookings to authenticated;
 revoke all on sequence public.booking_queue_number_seq from public, anon, authenticated;
 grant usage on sequence public.booking_queue_number_seq to authenticated;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'payment-slips',
+  'payment-slips',
+  false,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp', 'application/pdf']::text[]
+)
+on conflict (id) do update
+set name = excluded.name,
+    public = false,
+    file_size_limit = excluded.file_size_limit,
+    allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "Members can upload their own payment slips" on storage.objects;
+create policy "Members can upload their own payment slips"
+  on storage.objects
+  for insert
+  to authenticated
+  with check (
+    bucket_id = 'payment-slips'
+    and (storage.foldername(name))[1] = (select auth.uid()::text)
+  );
+
+drop policy if exists "Admins can read payment slips" on storage.objects;
+create policy "Admins can read payment slips"
+  on storage.objects
+  for select
+  to authenticated
+  using (
+    bucket_id = 'payment-slips'
+    and (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  );
 
 create table if not exists public.line_user_links (
   user_id uuid primary key references auth.users (id) on delete cascade,
@@ -246,6 +288,63 @@ create policy "Admins can update site status"
 
 grant select on table public.site_status to anon, authenticated;
 grant update on table public.site_status to authenticated;
+
+create table if not exists public.reviews (
+  id uuid primary key default gen_random_uuid(),
+  display_name text not null check (
+    length(btrim(display_name)) between 1 and 60 and length(display_name) <= 60
+  ),
+  rating smallint not null check (rating between 1 and 5),
+  comment text not null check (
+    length(btrim(comment)) between 1 and 2000 and length(comment) <= 2000
+  ),
+  is_visible boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+alter table public.reviews enable row level security;
+
+drop policy if exists "Anyone can read visible reviews" on public.reviews;
+create policy "Anyone can read visible reviews"
+  on public.reviews
+  for select
+  to anon, authenticated
+  using (is_visible = true);
+
+drop policy if exists "Admins can read all reviews" on public.reviews;
+create policy "Admins can read all reviews"
+  on public.reviews
+  for select
+  to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
+drop policy if exists "Anyone can submit visible reviews" on public.reviews;
+create policy "Anyone can submit visible reviews"
+  on public.reviews
+  for insert
+  to anon, authenticated
+  with check (is_visible = true);
+
+drop policy if exists "Admins can update review visibility" on public.reviews;
+create policy "Admins can update review visibility"
+  on public.reviews
+  for update
+  to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
+drop policy if exists "Admins can delete reviews" on public.reviews;
+create policy "Admins can delete reviews"
+  on public.reviews
+  for delete
+  to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
+revoke all on table public.reviews from public, anon, authenticated;
+grant select on table public.reviews to anon, authenticated;
+grant insert (display_name, rating, comment) on table public.reviews to anon, authenticated;
+grant update (is_visible) on table public.reviews to authenticated;
+grant delete on table public.reviews to authenticated;
 
 notify pgrst, 'reload schema';
 

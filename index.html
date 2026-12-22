@@ -191,27 +191,86 @@
       color: #92400E;
     }
 
-    @media (max-width: 520px) {
-      .nav-links {
-        display: flex;
-        gap: 0;
-      }
-
-      .nav-links a:not([href="2.html"]) {
-        display: none;
-      }
-
-      .nav-links a[href="2.html"] {
-        font-size: 11px;
-        white-space: nowrap;
-      }
-
+    @media (max-width: 760px) {
       .nav-inner {
-        gap: 6px;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .nav-logo {
+        font-size: 20px;
       }
 
       .nav-right {
+        display: grid;
+        width: 100%;
+        grid-template-columns: minmax(0, 1fr) auto auto;
         gap: 8px;
+      }
+
+      .nav-links {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px 12px;
+      }
+
+      .business-status {
+        grid-column: 2;
+        justify-self: end;
+        flex-shrink: 0;
+        gap: 4px;
+        padding: 4px 6px;
+        font-size: 10px;
+      }
+
+      .btn-auth-nav,
+      .user-badge {
+        grid-column: 3;
+        justify-self: end;
+        flex-shrink: 0;
+        padding: 6px 8px;
+        font-size: 10px;
+      }
+
+      #navUserName {
+        max-width: 42px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+
+    @media (max-width: 360px) {
+      nav {
+        padding-inline: 8px;
+      }
+
+      .nav-right {
+        gap: 5px;
+      }
+
+      .nav-links {
+        gap: 4px 8px;
+      }
+
+      .nav-links a {
+        font-size: 11px;
+      }
+
+      .business-status {
+        padding-inline: 5px;
+        font-size: 9px;
+      }
+
+      .btn-auth-nav,
+      .user-badge {
+        padding-inline: 6px;
+      }
+
+      #navUserName {
+        max-width: 32px;
       }
     }
 
@@ -256,6 +315,60 @@
     .hero {
       text-align: center;
       margin-bottom: 40px;
+    }
+
+    .booking-guide {
+      margin: -20px 0 42px;
+      padding: 20px 22px;
+      border: 1px solid rgba(197, 160, 89, 0.4);
+      border-radius: 20px;
+      background: var(--card-white);
+      box-shadow: 0 8px 26px rgba(44, 30, 18, 0.05);
+    }
+
+    .booking-guide-label {
+      color: var(--gold-champagne);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+    }
+
+    .booking-guide h2 {
+      margin: 3px 0 12px;
+      color: var(--dark-brown);
+      font-size: 18px;
+    }
+
+    .booking-guide ol {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px 18px;
+      padding: 0;
+      list-style: none;
+      counter-reset: booking-step;
+    }
+
+    .booking-guide li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      color: var(--dark-brown);
+      font-size: 13px;
+      counter-increment: booking-step;
+    }
+
+    .booking-guide li::before {
+      display: inline-grid;
+      width: 23px;
+      height: 23px;
+      flex: 0 0 23px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--gold-light);
+      color: var(--dark-brown);
+      content: counter(booking-step);
+      font-size: 11px;
+      font-weight: 600;
     }
 
     .avatar-circle {
@@ -461,6 +574,102 @@
       border-radius: 22px;
       padding: 28px 24px;
       box-shadow: 0 8px 30px rgba(44, 30, 18, 0.05);
+    }
+
+    .payment-card {
+      margin: 22px 0;
+      padding: 20px;
+      border: 1px solid rgba(197, 160, 89, 0.4);
+      border-radius: 18px;
+      background: var(--card-white);
+    }
+
+    .payment-card h3 {
+      margin-bottom: 3px;
+      color: var(--dark-brown);
+      font-size: 17px;
+    }
+
+    .payment-card-intro,
+    .payment-instructions,
+    .payment-slip-help,
+    .payment-slip-status {
+      color: rgba(44, 30, 18, 0.72);
+      font-size: 12px;
+    }
+
+    .payment-details {
+      display: grid;
+      grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+      align-items: center;
+      gap: 18px;
+      margin: 16px 0;
+    }
+
+    .payment-qr {
+      display: grid;
+      place-items: center;
+    }
+
+    .payment-qr img {
+      display: block;
+      width: 100%;
+      max-width: 220px;
+      aspect-ratio: 1;
+      object-fit: contain;
+    }
+
+    .payment-qr img[hidden] {
+      display: none;
+    }
+
+    .payment-qr-fallback {
+      padding: 12px;
+      color: rgba(44, 30, 18, 0.68);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .payment-account {
+      display: grid;
+      gap: 5px;
+      font-size: 13px;
+    }
+
+    .payment-wallet {
+      display: grid;
+      gap: 5px;
+      margin-top: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .payment-account-number {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .copy-account-button {
+      justify-self: start;
+      margin-top: 4px;
+      padding: 8px 13px;
+      border: 1px solid var(--dark-brown);
+      border-radius: 10px;
+      background: var(--dark-brown);
+      color: #FFFFFF;
+      font: 500 12px 'Noto Sans Thai', sans-serif;
+      cursor: pointer;
+    }
+
+    .copy-account-button:hover {
+      background: var(--gold-champagne);
+      border-color: var(--gold-champagne);
+    }
+
+    .payment-slip-status {
+      min-height: 20px;
+      margin-top: 6px;
     }
 
     .member-banner {
@@ -768,29 +977,6 @@
       background: var(--gold-champagne);
     }
 
-    .btn-google {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      width: 100%;
-      padding: 11px 14px;
-      margin-top: 10px;
-      border: 1px solid rgba(44, 30, 18, 0.18);
-      border-radius: 14px;
-      background: #FFFFFF;
-      color: var(--dark-brown);
-      font-family: 'Noto Sans Thai', sans-serif;
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-    }
-
-    .btn-google:hover {
-      border-color: var(--gold-champagne);
-      background: var(--gold-light);
-    }
-
     .btn-line-login {
       display: flex;
       align-items: center;
@@ -834,13 +1020,6 @@
 
     .line-login-hint {
       opacity: 0.7;
-    }
-
-    .google-mark {
-      color: #4285F4;
-      font-family: Arial, sans-serif;
-      font-size: 18px;
-      font-weight: 700;
     }
 
     /* ================= 5. Modal หน้าต่างล็อกอิน / สมัครสมาชิก / ประวัติ ================= */
@@ -1059,17 +1238,45 @@
       color: var(--dark-brown);
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 760px) {
       .category-tabs {
-        flex-wrap: nowrap;
-        justify-content: flex-start;
-        overflow-x: auto;
-        padding: 4px 2px 12px;
-        margin-inline: -4px;
+        gap: 8px;
+        margin-bottom: 22px;
       }
 
       .tab-btn {
-        flex: 0 0 auto;
+        min-height: 38px;
+        max-width: 100%;
+        padding: 7px 12px;
+        font-size: 12px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .intro-logo {
+        width: min(72vw, 280px);
+        height: auto;
+        aspect-ratio: 1;
+        margin-bottom: 18px;
+      }
+
+      .booking-guide {
+        margin: -18px 0 34px;
+        padding: 17px;
+      }
+
+      .booking-guide ol {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .booking-guide li {
+        font-size: 12px;
+      }
+
+      .tab-btn {
+        padding: 7px 10px;
+        font-size: 11px;
       }
 
       .service-card {
@@ -1096,6 +1303,26 @@
 
       .floating-bar a {
         padding: 6px 10px;
+      }
+
+      .payment-card {
+        padding: 16px;
+      }
+
+      .payment-details {
+        grid-template-columns: 1fr;
+      }
+
+      .payment-qr {
+        min-height: auto;
+      }
+
+      .payment-qr img {
+        max-width: min(100%, 220px);
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
       }
     }
 
@@ -1129,6 +1356,7 @@
           <a href="#services">แพ็กเกจ</a>
           <a href="#booking">จองคิว</a>
           <a href="2.html">สถานะคิว</a>
+          <a href="reviews.html">รีวิว</a>
           <a href="#contact">ติดต่อ</a>
         </div>
         <div class="business-status" id="businessStatus" role="status" aria-live="polite">
@@ -1156,6 +1384,18 @@
       <span class="exp-pill">ประสบการณ์ให้คำปรึกษาเข้าสู่ปีที่ 9</span>
     </header>
 
+    <section class="booking-guide" aria-labelledby="bookingGuideHeading">
+      <span class="booking-guide-label">HOW TO BOOK</span>
+      <h2 id="bookingGuideHeading">✦ ขั้นตอนการจองคิว</h2>
+      <ol>
+        <li>เข้าสู่ระบบก่อน (แนะนำเข้าสู่ระบบด้วย LINE เพื่อให้ระบบส่งรายละเอียดการจองเข้าแชตได้ทันที)</li>
+        <li>เลือกบริการหรือโปรโมชั่นที่ถูกใจ</li>
+        <li>หยิบรายการลงตะกร้า</li>
+        <li>กรอกข้อมูล ชำระเงิน และแนบสลิป</li>
+        <li>รับรหัสคิวเพื่อติดตามสถานะได้ทันที</li>
+      </ol>
+    </section>
+
     <!-- 3. ส่วนแพ็กเกจบริการ -->
     <section id="services">
       <div class="section-header">
@@ -1170,6 +1410,7 @@
         <button class="tab-btn" onclick="filterServices('numerology', this)">มหาสัตเลข & สีมงคล</button>
         <button class="tab-btn" onclick="filterServices('question-pack', this)">แพ็คคำถาม</button>
         <button class="tab-btn" onclick="filterServices('promotion', this)">โปรโมชั่น</button>
+        <button class="tab-btn" onclick="filterServices('monthly', this)">ดวงรายเดือนอย่างละเอียด</button>
        
       </div>
 
@@ -2018,6 +2259,56 @@
 </section>
 
 
+<div class="service-card" data-category="monthly" data-pkg="pkg-monthly-1">
+  <div>
+    <div class="card-tag">ดวงรายเดือนอย่างละเอียด</div>
+    <h3>ดวงรายเดือนอย่างละเอียด (1 เดือน)</h3>
+    <p>เจาะลึกดวงชะตาประจำเดือน ครบทั้งการงาน การเงิน ความรัก สุขภาพ และข้อควรระวัง พร้อมแนวทางรับมือและจังหวะสำคัญในรอบ 1 เดือน เหมาะสำหรับวางแผนระยะสั้นและเช็กทิศทางก่อนตัดสินใจเรื่องสำคัญ</p>
+  </div>
+  <div class="card-footer">
+    <span class="price">299.-</span>
+    <div class="quantity-control">
+      <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-monthly-1', -1)" aria-label="ลดจำนวนดวงรายเดือนอย่างละเอียด 1 เดือน">−</button>
+      <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนดวงรายเดือนอย่างละเอียด 1 เดือน" onchange="setPackageQuantity('pkg-monthly-1', this.value)" />
+      <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-monthly-1', 1)" aria-label="เพิ่มจำนวนดวงรายเดือนอย่างละเอียด 1 เดือน">+</button>
+    </div>
+  </div>
+</div>
+
+<div class="service-card" data-category="monthly" data-pkg="pkg-monthly-3">
+  <div>
+    <div class="card-tag">ดวงรายเดือนอย่างละเอียด</div>
+    <h3>ดวงรายเดือนอย่างละเอียด (3 เดือน)</h3>
+    <p>วางแผนชีวิตล่วงหน้าแบบเจาะลึกรายเดือนต่อเนื่อง 3 เดือน เห็นจังหวะขึ้น-ลงของการงาน การเงิน ความรัก และสุขภาพในแต่ละเดือนชัดเจน ช่วยให้เลือกช่วงเวลาลงมือทำหรือระวังตัวได้แม่นยำขึ้น</p>
+    <p>เฉลี่ยเดือนละ 233 บาท • ประหยัด 198 บาท</p>
+  </div>
+  <div class="card-footer">
+    <span class="price">699.-</span>
+    <div class="quantity-control">
+      <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-monthly-3', -1)" aria-label="ลดจำนวนดวงรายเดือนอย่างละเอียด 3 เดือน">−</button>
+      <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนดวงรายเดือนอย่างละเอียด 3 เดือน" onchange="setPackageQuantity('pkg-monthly-3', this.value)" />
+      <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-monthly-3', 1)" aria-label="เพิ่มจำนวนดวงรายเดือนอย่างละเอียด 3 เดือน">+</button>
+    </div>
+  </div>
+</div>
+
+<div class="service-card" data-category="monthly" data-pkg="pkg-monthly-12">
+  <div>
+    <div class="card-tag">ดวงรายเดือนอย่างละเอียด • คุ้มค่าที่สุด</div>
+    <h3>ดวงรายเดือนอย่างละเอียด (12 เดือน)</h3>
+    <p>คู่มือวางแผนชีวิตฉบับเต็มตลอด 1 ปี (แยกวิเคราะห์ครบทั้ง 12 เดือน) ครอบคลุมภาพรวมปีและเจาะลึกรายเดือน ทั้งการงาน การเงิน ความรัก สุขภาพ และจุดเปลี่ยนสำคัญ คุ้มค่าที่สุดสำหรับผู้ที่ต้องการวางแผนระยะยาว</p>
+    <p>เฉลี่ยเดือนละ 133 บาท • ประหยัด 1,989 บาท</p>
+  </div>
+  <div class="card-footer">
+    <span class="price">1,599.-</span>
+    <div class="quantity-control">
+      <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-monthly-12', -1)" aria-label="ลดจำนวนดวงรายเดือนอย่างละเอียด 12 เดือน">−</button>
+      <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนดวงรายเดือนอย่างละเอียด 12 เดือน" onchange="setPackageQuantity('pkg-monthly-12', this.value)" />
+      <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-monthly-12', 1)" aria-label="เพิ่มจำนวนดวงรายเดือนอย่างละเอียด 12 เดือน">+</button>
+    </div>
+  </div>
+</div>
+
     <!-- 4. ฟอร์มจองคิว -->
     <section id="booking">
       <div class="section-header">
@@ -2075,6 +2366,50 @@
             <p class="cart-total" id="cartTotal" role="status" aria-live="polite" hidden></p>
           </div>
 
+          <section class="payment-card" aria-labelledby="paymentHeading">
+            <h3 id="paymentHeading">ช่องทางการชำระเงิน (Payment)</h3>
+            <p class="payment-card-intro">กรุณาตรวจสอบข้อมูลบัญชีก่อนชำระเงิน</p>
+            <div class="payment-details">
+              <div class="payment-qr">
+                <img id="paymentQrImage" src="QR.png" alt="QR Code สำหรับชำระเงิน Novana by Kan" />
+                <p class="payment-qr-fallback" id="paymentQrFallback" hidden>
+                  ยังไม่พบไฟล์ QR.png กรุณาติดต่อร้านเพื่อขอ QR Code สำหรับชำระเงิน
+                </p>
+              </div>
+              <div class="payment-account">
+                <span>ธนาคาร: กสิกรไทย (KBank)</span>
+                <span>เลขที่บัญชี</span>
+                <strong class="payment-account-number">1001452335</strong>
+                <button type="button" class="copy-account-button" id="copyAccountButton">
+                  คัดลอกเลขบัญชี
+                </button>
+                <span id="copyAccountStatus" class="payment-slip-status" role="status" aria-live="polite"></span>
+                <span>ชื่อบัญชี: อรกานต์ มณีวงศ์วิจิตร</span>
+                <div class="payment-wallet">
+                  <strong>TrueMoney Wallet</strong>
+                  <span class="payment-account-number">0821567230</span>
+                  <button type="button" class="copy-account-button" id="copyWalletButton">
+                    คัดลอกเบอร์ TrueMoney
+                  </button>
+                  <span id="copyWalletStatus" class="payment-slip-status" role="status" aria-live="polite"></span>
+                </div>
+              </div>
+            </div>
+            <p class="payment-instructions">หลังโอนเงินแล้ว กรุณาแนบสลิปเพื่อยืนยันคิวนะคะ</p>
+            <div class="form-group" style="margin: 16px 0 0;">
+              <label for="paymentSlip" class="field-label">แนบสลิปการโอนเงิน *</label>
+              <input
+                type="file"
+                id="paymentSlip"
+                class="form-control"
+                accept="image/jpeg,image/png,image/webp,application/pdf"
+                required
+              />
+              <p class="payment-slip-help">รองรับไฟล์ JPG, PNG, WebP หรือ PDF ขนาดไม่เกิน 5 MB</p>
+              <p id="paymentSlipStatus" class="payment-slip-status" role="status" aria-live="polite"></p>
+            </div>
+          </section>
+
           <div class="form-group">
             <label for="note" class="field-label">รายละเอียดเพิ่มเติม / จำนวนคำถาม (ถ้ามี)</label>
             <textarea id="note" rows="3" class="form-control" placeholder="เช่น ต้องการถาม 2 ข้อ เรื่องงานกับความรัก"></textarea>
@@ -2118,20 +2453,12 @@
       
       <div class="auth-tabs">
         <button type="button" class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">เข้าสู่ระบบ</button>
-        <button type="button" class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">สมัครสมาชิกใหม่</button>
+        <button type="button" class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">สมัครสมาชิกด้วย LINE</button>
       </div>
       <p class="line-login-status" id="lineLoginStatus" role="status" aria-live="polite"></p>
-      <p class="line-login-hint">
-        LINE ที่ยังไม่เคยเชื่อมกับสมาชิกเดิมจะสร้างบัญชีใหม่อัตโนมัติ
-        หากมีประวัติการจองเดิม กรุณาเข้าสู่ระบบบัญชีนั้นและเชื่อม LINE ก่อน
-      </p>
 
       <!-- ฟอร์มเข้าสู่ระบบ -->
       <form id="loginForm" onsubmit="handleLogin(event)">
-        <button type="button" class="btn-google" onclick="handleGoogleSignIn()">
-          <span class="google-mark" aria-hidden="true">G</span>
-          เข้าสู่ระบบด้วย Google
-        </button>
         <button type="button" class="btn-line-login" id="loginLineSignInButton" onclick="handleLineSignIn()">
           <span class="line-login-mark" aria-hidden="true">LINE</span>
           เข้าสู่ระบบด้วย LINE
@@ -2149,34 +2476,13 @@
         </botton>
       </form>
 
-      <!-- ฟอร์มสมัครสมาชิก -->
-      <form id="registerForm" style="display: none;" onsubmit="handleRegister(event)">
-        <div class="form-group">
-          <label class="field-label">ชื่อเล่น / ชื่อที่ใช้เรียก *</label>
-          <input type="text" id="regName" class="form-control" placeholder="เช่น คุณกาน" required />
-        </div>
-        <div class="form-group">
-          <label for="regEmail" class="field-label">อีเมล (ใช้สำหรับล็อกอิน) *</label>
-          <input type="email" id="regEmail" class="form-control" placeholder="you@example.com" autocomplete="email" required />
-        </div>
-        <div class="form-group">
-          <label class="field-label">วันเดือนปีเกิด (ไม่บังคับ)</label>
-          <input type="date" id="regBirthdate" class="form-control" />
-        </div>
-        <div class="form-group">
-          <label class="field-label">ตั้งรหัสผ่าน *</label>
-          <input type="password" id="regPassword" class="form-control" placeholder="ตั้งรหัสผ่านอย่างน้อย 8 ตัว" minlength="8" required />
-        </div>
-        <button type="submit" class="btn-submit" id="registerSubmitButton">สมัครสมาชิกและเข้าสู่ระบบ</button>
-        <button type="button" class="btn-google" onclick="handleGoogleSignIn()">
-          <span class="google-mark" aria-hidden="true">G</span>
-          สมัครสมาชิกด้วย Google
-        </button>
+      <div id="registerForm" style="display: none;">
+        <p class="line-login-hint">สมัครสมาชิกใหม่ด้วยบัญชี LINE เพื่อเชื่อมต่อและติดตามข้อมูลการจองได้สะดวกค่ะ</p>
         <button type="button" class="btn-line-login" id="registerLineSignInButton" onclick="handleLineSignIn()">
           <span class="line-login-mark" aria-hidden="true">LINE</span>
-          สมัครสมาชิก / เข้าสู่ระบบด้วย LINE
+          สมัครสมาชิกด้วย LINE
         </button>
-      </form>
+      </div>
     </div>
   </div>
 
@@ -2252,8 +2558,18 @@
     let lineLinkStatusMessage = '';
     let lineLoginInProgress = false;
     let bookingSubmissionInProgress = false;
+    let currentPaymentSlipPath = '';
+    let currentPaymentSlipOwnerId = '';
     const packageCatalog = {};
     const packageQuantities = {};
+    const paymentSlipBucket = 'payment-slips';
+    const maximumPaymentSlipSize = 5 * 1024 * 1024;
+    const paymentSlipMimeTypes = {
+      'image/jpeg': 'jpg',
+      'image/png': 'png',
+      'image/webp': 'webp',
+      'application/pdf': 'pdf'
+    };
     const queueStatusLabels = {
       waiting: 'รอคิว',
       confirmed: 'ยืนยันคิว',
@@ -2347,7 +2663,105 @@
       });
     }
     initializeServiceCards();
+    initializePaymentControls();
     filterServices('chinese', document.getElementById('chineseFilter'));
+
+    function initializePaymentControls() {
+      const qrImage = document.getElementById('paymentQrImage');
+      const accountButton = document.getElementById('copyAccountButton');
+      const walletButton = document.getElementById('copyWalletButton');
+      const paymentSlipInput = document.getElementById('paymentSlip');
+      qrImage.addEventListener('error', () => {
+        qrImage.hidden = true;
+        document.getElementById('paymentQrFallback').hidden = false;
+      }, { once: true });
+      if (qrImage.complete && qrImage.naturalWidth === 0) {
+        qrImage.hidden = true;
+        document.getElementById('paymentQrFallback').hidden = false;
+      }
+      accountButton.addEventListener('click', () =>
+        copyPaymentDetail('1001452335', 'copyAccountStatus', 'คัดลอกเลขบัญชีแล้ว')
+      );
+      walletButton.addEventListener('click', () =>
+        copyPaymentDetail('0821567230', 'copyWalletStatus', 'คัดลอกเบอร์ TrueMoney แล้ว')
+      );
+      paymentSlipInput.addEventListener('change', () => {
+        currentPaymentSlipPath = '';
+        currentPaymentSlipOwnerId = '';
+        paymentSlipInput.required = true;
+        document.getElementById('paymentSlipStatus').textContent =
+          paymentSlipInput.files?.length ? 'พร้อมอัปโหลดเมื่อกดยืนยันการจองค่ะ' : '';
+      });
+    }
+
+    async function copyPaymentDetail(value, statusId, successMessage) {
+      const status = document.getElementById(statusId);
+      try {
+        if (navigator.clipboard?.writeText && window.isSecureContext) {
+          await navigator.clipboard.writeText(value);
+        } else {
+          const temporaryInput = document.createElement('textarea');
+          temporaryInput.value = value;
+          temporaryInput.setAttribute('readonly', '');
+          temporaryInput.style.position = 'fixed';
+          temporaryInput.style.opacity = '0';
+          document.body.appendChild(temporaryInput);
+          temporaryInput.select();
+          let copied = false;
+          try {
+            copied = document.execCommand('copy');
+          } finally {
+            temporaryInput.remove();
+          }
+          if (!copied) throw new Error('เบราว์เซอร์ไม่อนุญาตให้คัดลอกข้อมูล');
+        }
+        status.textContent = successMessage;
+      } catch (error) {
+        console.error('Could not copy the payment detail:', error);
+        status.textContent = 'คัดลอกไม่สำเร็จ กรุณาคัดลอกข้อมูลด้วยตนเองค่ะ';
+      }
+    }
+
+    async function uploadPaymentSlip() {
+      if (!currentUser) throw new Error('กรุณาเข้าสู่ระบบก่อนแนบสลิปค่ะ');
+      if (currentPaymentSlipPath && currentPaymentSlipOwnerId === currentUser.id) {
+        return currentPaymentSlipPath;
+      }
+
+      const paymentSlipInput = document.getElementById('paymentSlip');
+      const file = paymentSlipInput.files?.[0];
+      if (!file) throw new Error('กรุณาแนบสลิปการโอนเงินก่อนยืนยันการจองค่ะ');
+      const extension = paymentSlipMimeTypes[file.type];
+      if (!extension) {
+        throw new Error('ไฟล์สลิปต้องเป็น JPG, PNG, WebP หรือ PDF ค่ะ');
+      }
+      if (file.size <= 0 || file.size > maximumPaymentSlipSize) {
+        throw new Error('ไฟล์สลิปต้องมีขนาดไม่เกิน 5 MB ค่ะ');
+      }
+
+      const client = getConfiguredSupabase();
+      if (!client) throw new Error('ระบบจัดเก็บสลิปยังไม่พร้อม กรุณาลองใหม่ภายหลังค่ะ');
+      const path = `${currentUser.id}/${crypto.randomUUID()}.${extension}`;
+      const status = document.getElementById('paymentSlipStatus');
+      status.textContent = 'กำลังอัปโหลดสลิปอย่างปลอดภัย...';
+      const { error } = await client.storage
+        .from(paymentSlipBucket)
+        .upload(path, file, {
+          cacheControl: '3600',
+          contentType: file.type,
+          upsert: false
+        });
+      if (error) {
+        status.textContent = 'อัปโหลดสลิปไม่สำเร็จ กรุณาลองอีกครั้งค่ะ';
+        throw new Error(`อัปโหลดสลิปไม่สำเร็จ: ${error.message}`);
+      }
+
+      currentPaymentSlipPath = path;
+      currentPaymentSlipOwnerId = currentUser.id;
+      paymentSlipInput.required = false;
+      status.textContent = 'แนบสลิปเรียบร้อยแล้วค่ะ';
+      return path;
+    }
 
     function setPackageQuantity(pkgId, rawQuantity) {
       if (!Object.prototype.hasOwnProperty.call(packageQuantities, pkgId)) return;
@@ -2619,23 +3033,6 @@
         'สมาชิก';
     }
 
-    async function handleGoogleSignIn() {
-      const client = getConfiguredSupabase();
-      if (!client) return;
-
-      const options = ['http:', 'https:'].includes(window.location.protocol)
-        ? { redirectTo: window.location.href.split(/[?#]/, 1)[0] }
-        : undefined;
-      const { error } = await client.auth.signInWithOAuth({
-        provider: 'google',
-        ...(options ? { options } : {})
-      });
-
-      if (error) {
-        alert(`เข้าสู่ระบบด้วย Google ไม่สำเร็จ: ${error.message}`);
-      }
-    }
-
     function setLineLoginStatus(message) {
       document.getElementById('lineLoginStatus').textContent = message;
     }
@@ -2649,7 +3046,7 @@
         } else {
           const label = id === 'loginLineSignInButton'
             ? 'เข้าสู่ระบบด้วย LINE'
-            : 'สมัครสมาชิก / เข้าสู่ระบบด้วย LINE';
+            : 'สมัครสมาชิกด้วย LINE';
           const mark = document.createElement('span');
           mark.className = 'line-login-mark';
           mark.textContent = 'LINE';
@@ -2753,42 +3150,6 @@
       }
     }
 
-    async function handleRegister(event) {
-      event.preventDefault();
-      const client = getConfiguredSupabase();
-      if (!client) return;
-
-      const name = document.getElementById('regName').value.trim();
-      const email = document.getElementById('regEmail').value.trim().toLowerCase();
-      const birthdate = document.getElementById('regBirthdate').value;
-      const password = document.getElementById('regPassword').value;
-      const { data, error } = await client.auth.signUp({
-        email,
-        password,
-        options: {
-          data: { name, birthdate }
-        }
-      });
-
-      if (error) {
-        alert(`สมัครสมาชิกไม่สำเร็จ: ${error.message}`);
-        return;
-      }
-
-      if (data.session) {
-        currentUser = data.user;
-        closeModal('authModal');
-        updateAuthState();
-        await refreshLineLinkStatus();
-        await connectLiffAccountIfLoggedIn();
-        await resumePendingBooking();
-        alert(`ยินดีต้อนรับคุณ ${name} สมัครสมาชิกสำเร็จค่ะ`);
-      } else {
-        closeModal('authModal');
-        alert('สมัครสมาชิกแล้ว กรุณาตรวจสอบอีเมลเพื่อยืนยันบัญชีก่อนเข้าสู่ระบบค่ะ');
-      }
-    }
-
     async function handleLogin(event) {
       event.preventDefault();
       const client = getConfiguredSupabase();
@@ -2836,6 +3197,14 @@
       const nameInput = document.getElementById('customerName');
 
       if (currentUser) {
+        if (currentPaymentSlipOwnerId &&
+            currentPaymentSlipOwnerId !== currentUser.id) {
+          currentPaymentSlipPath = '';
+          currentPaymentSlipOwnerId = '';
+          document.getElementById('paymentSlip').required = true;
+          document.getElementById('paymentSlipStatus').textContent =
+            'บัญชีผู้ใช้เปลี่ยนแล้ว กรุณาแนบสลิปอีกครั้งค่ะ';
+        }
         const name = getUserName(currentUser);
         const metadata = currentUser.user_metadata || {};
         loginBtn.style.display = 'none';
@@ -2862,6 +3231,13 @@
             : 'ยังไม่ได้เชื่อม LINE');
         banner.replaceChildren(message, profileButton, lineStatus);
       } else {
+        if (currentPaymentSlipOwnerId) {
+          currentPaymentSlipPath = '';
+          currentPaymentSlipOwnerId = '';
+          document.getElementById('paymentSlip').required = true;
+          document.getElementById('paymentSlipStatus').textContent =
+            'กรุณาเข้าสู่ระบบและแนบสลิปอีกครั้งค่ะ';
+        }
         lineAccountLinked = false;
         lineLinkStatusMessage = '';
         loginBtn.style.display = 'inline-block';
@@ -3004,7 +3380,8 @@
         unknownBirthTime,
         birthTime: unknownBirthTime ? '' : document.getElementById('birthTime').value,
         note: document.getElementById('note').value,
-        packages: selectedPackages
+        packages: selectedPackages,
+        paymentSlipPath: currentPaymentSlipPath
       };
 
       try {
@@ -3049,6 +3426,14 @@
         alert('ยอดรวมของรายการที่ค้างไว้ไม่ถูกต้อง กรุณาเลือกแพ็กเกจและยืนยันการจองอีกครั้งค่ะ');
         return false;
       }
+      const paymentSlipPath = draft.paymentSlipPath;
+      if (typeof paymentSlipPath !== 'string' ||
+          !paymentSlipPath.startsWith(`${currentUser.id}/`) ||
+          paymentSlipPath.split('/').length !== 2) {
+        clearPendingBookingDraft();
+        alert('ไม่พบสลิปที่แนบไว้ กรุณาแนบสลิปและยืนยันการจองอีกครั้งค่ะ');
+        return false;
+      }
 
       document.getElementById('birthDate').value = draft.birthDate || '';
       document.getElementById('gender').value = draft.gender || '';
@@ -3057,6 +3442,10 @@
       document.getElementById('note').value = draft.note || '';
       toggleUnknownBirthTime(Boolean(draft.unknownBirthTime));
       packages.forEach(({ pkgId, quantity }) => setPackageQuantity(pkgId, quantity));
+      currentPaymentSlipPath = paymentSlipPath;
+      currentPaymentSlipOwnerId = currentUser.id;
+      document.getElementById('paymentSlip').required = false;
+      document.getElementById('paymentSlipStatus').textContent = 'แนบสลิปเรียบร้อยแล้วค่ะ';
 
       if (!document.getElementById('bookingForm').reportValidity()) {
         clearPendingBookingDraft();
@@ -3344,6 +3733,7 @@
       bookingSubmissionInProgress = true;
       updateLineConnectControls();
       try {
+        await uploadPaymentSlip();
         if (lineAccountLinked) {
           await saveBooking();
         } else {
@@ -3381,6 +3771,7 @@
       const note = document.getElementById('note').value || '-';
       const client = getConfiguredSupabase();
       if (!client) return;
+      const paymentSlipPath = await uploadPaymentSlip();
 
       const { data: booking, error } = await client.from('bookings').insert({
         user_id: currentUser.id,
@@ -3392,13 +3783,14 @@
           ...selectedPackages.map(([pkgId, quantity]) => {
             const product = packageCatalog[pkgId];
             const subtotal = product.price * quantity;
-            return `${product.name} × ${quantity} (${formatCurrency(product.price)} / รายการ) = ${formatCurrency(subtotal)}`;
+            return `${product.name} - ${formatCurrency(product.price)} × ${quantity} = ${formatCurrency(subtotal)}`;
           }),
           `ยอดรวมทั้งหมด: ${formatCurrency(selectedPackages.reduce(
             (total, [pkgId, quantity]) => total + packageCatalog[pkgId].price * quantity,
             0
           ))}`
         ].join('\n'),
+        payment_slip_path: paymentSlipPath,
         note
       }).select('id, queue_number, queue_status').single();
 
@@ -3406,6 +3798,12 @@
         alert(`บันทึกการจองไม่สำเร็จ: ${error.message}`);
         return;
       }
+
+      currentPaymentSlipPath = '';
+      currentPaymentSlipOwnerId = '';
+      document.getElementById('paymentSlip').value = '';
+      document.getElementById('paymentSlip').required = true;
+      document.getElementById('paymentSlipStatus').textContent = 'บันทึกสลิปพร้อมการจองแล้วค่ะ';
 
       const queueChatLink = document.getElementById('bookingQueueChatLink');
       const queueNumber = booking.queue_number || '';
