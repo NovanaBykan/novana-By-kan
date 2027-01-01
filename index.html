@@ -1299,7 +1299,7 @@
         <button class="tab-btn" onclick="filterServices('numerology', this)">มหาสัตเลข & สีมงคล</button>
         <button class="tab-btn" onclick="filterServices('question-pack', this)">แพ็คคำถาม</button>
         <button class="tab-btn" onclick="filterServices('promotion', this)">โปรโมชั่น</button>
-        <button class="tab-btn" onclick="filterServices('monthly', this)">ดวงรายเดือนอย่างละเอียด</button>
+        <button class="tab-btn" onclick="filterServices('monthly', this)">ดวงรายเดือน</button>
         <button class="tab-btn" onclick="filterServices('feng-shui', this)">ฮวงจุ้ย</button>
        
       </div>
@@ -2152,7 +2152,7 @@
 
 <div class="service-card" data-category="monthly" data-pkg="pkg-monthly-card-message">
   <div>
-    <div class="card-tag">ดวงรายเดือนอย่างละเอียด</div>
+    <div class="card-tag">ดวงรายเดือน</div>
     <h3>ไพ่อยากบอก อยากเตือนอะไร และดวงคร่าว ๆ (ช่วง 3 เดือนนี้)</h3>
     <p>เปิดไพ่ดูสิ่งที่ไพ่อยากบอกหรือเตือน พร้อมภาพรวมดวงคร่าว ๆ ในช่วง 3 เดือนนี้ เพื่อใช้เป็นแนวทางวางแผนชีวิตและเตรียมรับมือกับเรื่องที่ควรใส่ใจ</p>
   </div>
@@ -2168,7 +2168,7 @@
 
 <div class="service-card" data-category="monthly" data-pkg="pkg-monthly-1">
   <div>
-    <div class="card-tag">ดวงรายเดือนอย่างละเอียด</div>
+    <div class="card-tag">ดวงรายเดือน</div>
     <h3>ดวงรายเดือนอย่างละเอียด (1 เดือน)</h3>
     <p>เจาะลึกดวงชะตาประจำเดือน ครบทั้งการงาน การเงิน ความรัก สุขภาพ และข้อควรระวัง พร้อมแนวทางรับมือและจังหวะสำคัญในรอบ 1 เดือน เหมาะสำหรับวางแผนระยะสั้นและเช็กทิศทางก่อนตัดสินใจเรื่องสำคัญ</p>
   </div>
@@ -2184,7 +2184,7 @@
 
 <div class="service-card" data-category="monthly" data-pkg="pkg-monthly-3">
   <div>
-    <div class="card-tag">ดวงรายเดือนอย่างละเอียด</div>
+    <div class="card-tag">ดวงรายเดือน</div>
     <h3>ดวงรายเดือนอย่างละเอียด (3 เดือน)</h3>
     <p>วางแผนชีวิตล่วงหน้าแบบเจาะลึกรายเดือนต่อเนื่อง 3 เดือน เห็นจังหวะขึ้น-ลงของการงาน การเงิน ความรัก และสุขภาพในแต่ละเดือนชัดเจน ช่วยให้เลือกช่วงเวลาลงมือทำหรือระวังตัวได้แม่นยำขึ้น</p>
     <p>เฉลี่ยเดือนละ 200 บาท • ประหยัด 298 บาท</p>
@@ -2201,7 +2201,7 @@
 
 <div class="service-card" data-category="monthly" data-pkg="pkg-monthly-12">
   <div>
-    <div class="card-tag">ดวงรายเดือนอย่างละเอียด • คุ้มค่าที่สุด</div>
+    <div class="card-tag">ดวงรายเดือน • คุ้มค่าที่สุด</div>
     <h3>ดวงรายเดือนอย่างละเอียด (12 เดือน)</h3>
     <p>คู่มือวางแผนชีวิตฉบับเต็มตลอด 1 ปี (แยกวิเคราะห์ครบทั้ง 12 เดือน) ครอบคลุมภาพรวมปีและเจาะลึกรายเดือน ทั้งการงาน การเงิน ความรัก สุขภาพ และจุดเปลี่ยนสำคัญ คุ้มค่าที่สุดสำหรับผู้ที่ต้องการวางแผนระยะยาว</p>
     <p>เฉลี่ยเดือนละ 166 บาท • ประหยัด 1,589 บาท</p>
@@ -2212,6 +2212,22 @@
       <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-monthly-12', -1)" aria-label="ลดจำนวนดวงรายเดือนอย่างละเอียด 12 เดือน">−</button>
       <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนดวงรายเดือนอย่างละเอียด 12 เดือน" onchange="setPackageQuantity('pkg-monthly-12', this.value)" />
       <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-monthly-12', 1)" aria-label="เพิ่มจำนวนดวงรายเดือนอย่างละเอียด 12 เดือน">+</button>
+    </div>
+  </div>
+</div>
+
+<div class="service-card" data-category="monthly" data-pkg="pkg-quarterly-1">
+  <div>
+    <div class="card-tag">ดวงรายเดือน</div>
+    <h3>ดวงรายไตรมาส (ตลอด 1 ปี)</h3>
+    <p>ดูดวงตลอดทั้งปี แบ่งเจาะลึกเป็นรายไตรมาส ครอบคลุมทั้ง 4 ไตรมาส เพื่อให้เห็นภาพรวมและจังหวะสำคัญในแต่ละช่วงของปี</p>
+  </div>
+  <div class="card-footer">
+    <span class="price">799.-</span>
+    <div class="quantity-control">
+      <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-quarterly-1', -1)" aria-label="ลดจำนวนดวงรายไตรมาสตลอด 1 ปี">−</button>
+      <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนดวงรายไตรมาสตลอด 1 ปี" onchange="setPackageQuantity('pkg-quarterly-1', this.value)" />
+      <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-quarterly-1', 1)" aria-label="เพิ่มจำนวนดวงรายไตรมาสตลอด 1 ปี">+</button>
     </div>
   </div>
 </div>
@@ -2376,7 +2392,7 @@
       numerology: 'มหาสัตเลข & สีมงคล',
       'question-pack': 'แพ็คคำถาม',
       promotion: 'โปรโมชั่น',
-      monthly: 'ดวงรายเดือนอย่างละเอียด',
+      monthly: 'ดวงรายเดือน',
       'feng-shui': 'ฮวงจุ้ย'
     };
     const queueStatusLabels = {
