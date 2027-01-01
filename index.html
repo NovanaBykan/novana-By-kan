@@ -1300,6 +1300,7 @@
         <button class="tab-btn" onclick="filterServices('question-pack', this)">แพ็คคำถาม</button>
         <button class="tab-btn" onclick="filterServices('promotion', this)">โปรโมชั่น</button>
         <button class="tab-btn" onclick="filterServices('monthly', this)">ดวงรายเดือนอย่างละเอียด</button>
+        <button class="tab-btn" onclick="filterServices('feng-shui', this)">ฮวงจุ้ย</button>
        
       </div>
 
@@ -2186,10 +2187,10 @@
     <div class="card-tag">ดวงรายเดือนอย่างละเอียด</div>
     <h3>ดวงรายเดือนอย่างละเอียด (3 เดือน)</h3>
     <p>วางแผนชีวิตล่วงหน้าแบบเจาะลึกรายเดือนต่อเนื่อง 3 เดือน เห็นจังหวะขึ้น-ลงของการงาน การเงิน ความรัก และสุขภาพในแต่ละเดือนชัดเจน ช่วยให้เลือกช่วงเวลาลงมือทำหรือระวังตัวได้แม่นยำขึ้น</p>
-    <p>เฉลี่ยเดือนละ 233 บาท • ประหยัด 198 บาท</p>
+    <p>เฉลี่ยเดือนละ 200 บาท • ประหยัด 298 บาท</p>
   </div>
   <div class="card-footer">
-    <span class="price">699.-</span>
+    <span class="price">599.-</span>
     <div class="quantity-control">
       <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-monthly-3', -1)" aria-label="ลดจำนวนดวงรายเดือนอย่างละเอียด 3 เดือน">−</button>
       <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนดวงรายเดือนอย่างละเอียด 3 เดือน" onchange="setPackageQuantity('pkg-monthly-3', this.value)" />
@@ -2203,15 +2204,39 @@
     <div class="card-tag">ดวงรายเดือนอย่างละเอียด • คุ้มค่าที่สุด</div>
     <h3>ดวงรายเดือนอย่างละเอียด (12 เดือน)</h3>
     <p>คู่มือวางแผนชีวิตฉบับเต็มตลอด 1 ปี (แยกวิเคราะห์ครบทั้ง 12 เดือน) ครอบคลุมภาพรวมปีและเจาะลึกรายเดือน ทั้งการงาน การเงิน ความรัก สุขภาพ และจุดเปลี่ยนสำคัญ คุ้มค่าที่สุดสำหรับผู้ที่ต้องการวางแผนระยะยาว</p>
-    <p>เฉลี่ยเดือนละ 133 บาท • ประหยัด 1,989 บาท</p>
+    <p>เฉลี่ยเดือนละ 166 บาท • ประหยัด 1,589 บาท</p>
   </div>
   <div class="card-footer">
-    <span class="price">1,599.-</span>
+    <span class="price">1,999.-</span>
     <div class="quantity-control">
       <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-monthly-12', -1)" aria-label="ลดจำนวนดวงรายเดือนอย่างละเอียด 12 เดือน">−</button>
       <input type="number" class="package-quantity" min="0" step="1" value="0" aria-label="จำนวนดวงรายเดือนอย่างละเอียด 12 เดือน" onchange="setPackageQuantity('pkg-monthly-12', this.value)" />
       <button type="button" class="quantity-btn" onclick="changePackageQuantity('pkg-monthly-12', 1)" aria-label="เพิ่มจำนวนดวงรายเดือนอย่างละเอียด 12 เดือน">+</button>
     </div>
+  </div>
+</div>
+
+<div class="service-card" data-category="feng-shui" data-inquiry-only="true">
+  <div>
+    <div class="card-tag">ฮวงจุ้ย</div>
+    <h3>ฮวงจุ้ยที่ทำงาน</h3>
+    <p>ปรึกษาเรื่องฮวงจุ้ยสำหรับพื้นที่ทำงาน สอบถามรายละเอียดและราคาเพิ่มเติมผ่านแชท</p>
+  </div>
+  <div class="card-footer">
+    <span class="price">สอบถามผ่านทางแชท</span>
+    <a class="social-pill" href="https://lin.ee/sFbO8ub" target="_blank" rel="noopener noreferrer">ทักแชทสอบถาม</a>
+  </div>
+</div>
+
+<div class="service-card" data-category="feng-shui" data-inquiry-only="true">
+  <div>
+    <div class="card-tag">ฮวงจุ้ย</div>
+    <h3>ฮวงจุ้ยบ้าน</h3>
+    <p>ปรึกษาเรื่องฮวงจุ้ยภายในบ้าน สอบถามรายละเอียดและราคาเพิ่มเติมผ่านแชท</p>
+  </div>
+  <div class="card-footer">
+    <span class="price">สอบถามผ่านทางแชท</span>
+    <a class="social-pill" href="https://lin.ee/sFbO8ub" target="_blank" rel="noopener noreferrer">ทักแชทสอบถาม</a>
   </div>
 </div>
 
@@ -2351,7 +2376,8 @@
       numerology: 'มหาสัตเลข & สีมงคล',
       'question-pack': 'แพ็คคำถาม',
       promotion: 'โปรโมชั่น',
-      monthly: 'ดวงรายเดือนอย่างละเอียด'
+      monthly: 'ดวงรายเดือนอย่างละเอียด',
+      'feng-shui': 'ฮวงจุ้ย'
     };
     const queueStatusLabels = {
       waiting: 'รอคิว',
@@ -2387,6 +2413,7 @@
       const cards = Array.from(document.querySelectorAll('.service-card'));
       cards.forEach((card, index) => {
         serviceGrid.append(card);
+        if (card.dataset.inquiryOnly === 'true') return;
 
         const pkgId = `service-${index + 1}`;
         const title = card.querySelector('h3')?.textContent.trim();
@@ -2603,7 +2630,8 @@
       });
       document.querySelectorAll('#serviceGrid .service-card').forEach(card => {
         card.classList.remove('selected');
-        card.querySelector('.package-quantity').value = '0';
+        const quantityInput = card.querySelector('.package-quantity');
+        if (quantityInput) quantityInput.value = '0';
       });
       renderPackageCart();
     }
