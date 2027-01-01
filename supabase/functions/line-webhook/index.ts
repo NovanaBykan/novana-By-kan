@@ -1,7 +1,6 @@
 type LineWebhookEvent = {
   type?: string;
   webhookEventId?: string;
-  replyToken?: string;
   source?: {
     type?: string;
     userId?: string;
@@ -12,10 +11,6 @@ type LineWebhookEvent = {
     type?: string;
     text?: string;
   };
-};
-
-type StoredLineMessage = {
-  customer_replied_at: string | null;
 };
 
 type Booking = {
@@ -89,7 +84,7 @@ function getEnvironment() {
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   const lineChannelSecret = Deno.env.get('LINE_CHANNEL_SECRET');
   const lineChannelAccessToken = Deno.env.get('LINE_CHANNEL_ACCESS_TOKEN');
-  const lineAdminTarget = Deno.env.get('LINE_ADMIN_TARGET');
+  const discordWebhookUrl = Deno.env.get('DISCORD_WEBHOOK_URL');
 
   if (!supabaseUrl || !serviceRoleKey || !lineChannelSecret ||
       !lineChannelAccessToken) {
@@ -101,8 +96,7 @@ function getEnvironment() {
     serviceRoleKey,
     lineChannelSecret,
     lineChannelAccessToken,
-    lineAdminTarget,
-    lineStandardImageUrl: Deno.env.get('LINE_STANDARD_IMAGE_URL'),
+    discordWebhookUrl,
     lineLoginChannelId: Deno.env.get('LINE_LOGIN_CHANNEL_ID'),
   };
 }
@@ -132,25 +126,6 @@ async function supabaseRequest(
     throw new Error(`Supabase request failed (${response.status}): ${responseText.slice(0, 300)}`);
   }
   return responseText ? JSON.parse(responseText) : null;
-}
-
-async function sendLineMessage(
-  channelAccessToken: string,
-  endpoint: 'reply' | 'push',
-  body: Record<string, unknown>
-): Promise<void> {
-  const response = await fetch(`https://api.line.me/v2/bot/message/${endpoint}`, {
-    method: 'POST',
-    headers: {
-      authorization: `Bearer ${channelAccessToken}`,
-      'content-type': 'application/json'
-    },
-    body: JSON.stringify(body)
-  });
-  if (!response.ok) {
-    const responseText = await response.text();
-    throw new Error(`LINE ${endpoint} request failed (${response.status}): ${responseText.slice(0, 300)}`);
-  }
 }
 
 async function authenticateSupabaseUser(
@@ -514,7 +489,6 @@ async function processMessageEvent(
     : `[ข้อความประเภท ${messageType}]`;
   const queueNumber = messageText.match(/Q-\d+/i)?.[0]?.toUpperCase() || null;
   const source = event.source || {};
-  const eventId = encodeURIComponent(event.webhookEventId);
 
   await supabaseRequest(
     environment.supabaseUrl,
@@ -533,48 +507,6 @@ async function processMessageEvent(
       })
     }
   );
-
-  const rows = await supabaseRequest(
-    environment.supabaseUrl,
-    environment.serviceRoleKey,
-    `line_inbound_messages?line_event_id=eq.${eventId}&select=customer_replied_at`
-  ) as StoredLineMessage[];
-  const storedMessage = rows[0];
-  if (!storedMessage) throw new Error('Stored LINE message could not be loaded');
-
-  const isStandardKeyword = messageType === 'text' &&
-    messageText.trim().toLowerCase() === 'standard';
-  if (isStandardKeyword && source.type === 'user') {
-    if (storedMessage.customer_replied_at) return;
-    if (!event.replyToken) throw new Error('LINE Standard keyword event is missing its reply token');
-    if (!environment.lineStandardImageUrl) {
-      throw new Error('LINE_STANDARD_IMAGE_URL is not configured for the Standard keyword');
-    }
-
-    const imageUrl = new URL(environment.lineStandardImageUrl);
-    if (imageUrl.protocol !== 'https:') {
-      throw new Error('LINE_STANDARD_IMAGE_URL must use HTTPS');
-    }
-
-    await sendLineMessage(environment.lineChannelAccessToken, 'reply', {
-      replyToken: event.replyToken,
-      messages: [{
-        type: 'image',
-        originalContentUrl: imageUrl.toString(),
-        previewImageUrl: imageUrl.toString()
-      }]
-    });
-    await supabaseRequest(
-      environment.supabaseUrl,
-      environment.serviceRoleKey,
-      `line_inbound_messages?line_event_id=eq.${eventId}`,
-      {
-        method: 'PATCH',
-        headers: { prefer: 'return=minimal' },
-        body: JSON.stringify({ customer_replied_at: new Date().toISOString() })
-      }
-    );
-  }
 }
 
 async function fetchBooking(
@@ -617,10 +549,14 @@ function formatBookingMessage(booking: Booking): string {
     `รายละเอียด: ${booking.note || '-'}`
   ].join('\n');
 
-  const characters = Array.from(text);
-  return characters.length > 4_900
-    ? `${characters.slice(0, 4_899).join('')}…`
-    : text;
+  if (text.length <= 2_000) return text;
+
+  let truncated = '';
+  for (const character of text) {
+    if (truncated.length + character.length > 1_999) break;
+    truncated += character;
+  }
+  return `${truncated}…`;
 }
 
 function formatCustomerBookingMessage(booking: Booking): string {
@@ -643,8 +579,8 @@ async function processBookingNotification(
   if (!authorization?.startsWith('Bearer ') || !apiKey) {
     return jsonResponse({ error: 'Authentication required' }, 401);
   }
-  if (!environment.lineAdminTarget) {
-    return jsonResponse({ error: 'LINE_ADMIN_TARGET is not configured' }, 503);
+  if (!environment.discordWebhookUrl) {
+    return jsonResponse({ error: 'DISCORD_WEBHOOK_URL is not configured' }, 503);
   }
 
   const user = await authenticateSupabaseUser(
@@ -674,21 +610,20 @@ async function processBookingNotification(
   if (!booking) return jsonResponse({ error: 'Booking not found' }, 404);
 
   if (!booking.line_notified_at) {
-    const adminResponse = await fetch('https://api.line.me/v2/bot/message/push', {
+    const adminResponse = await fetch(environment.discordWebhookUrl, {
       method: 'POST',
       headers: {
-        authorization: `Bearer ${environment.lineChannelAccessToken}`,
         'content-type': 'application/json'
       },
       body: JSON.stringify({
-        to: environment.lineAdminTarget,
-        messages: [{ type: 'text', text: formatBookingMessage(booking) }]
+        content: formatBookingMessage(booking),
+        allowed_mentions: { parse: [] }
       })
     });
     if (!adminResponse.ok) {
       const errorText = await adminResponse.text();
-      console.error(`LINE booking push failed (${adminResponse.status}):`, errorText.slice(0, 300));
-      return jsonResponse({ error: 'Could not send booking to LINE admin' }, 502);
+      console.error(`Discord booking webhook failed (${adminResponse.status}):`, errorText.slice(0, 300));
+      return jsonResponse({ error: 'Could not send booking to Discord admin' }, 502);
     }
 
     const adminUpdateResponse = await fetch(
@@ -739,6 +674,14 @@ async function processBookingNotification(
     if (!customerResponse.ok) {
       const errorText = await customerResponse.text();
       console.error(`LINE customer booking push failed (${customerResponse.status}):`, errorText.slice(0, 300));
+      if (customerResponse.status === 429) {
+        return jsonResponse({
+          ok: true,
+          adminNotified: true,
+          customerNotified: false,
+          customerNotificationStatus: 'quota_exceeded'
+        });
+      }
       return jsonResponse({ error: 'Could not send booking to customer LINE' }, 502);
     }
 

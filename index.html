@@ -3219,7 +3219,7 @@
           const retryButton = document.createElement('button');
           retryButton.type = 'button';
           retryButton.className = 'btn-retry-line';
-          retryButton.textContent = 'ส่งรายละเอียดเข้า LINE อีกครั้ง';
+          retryButton.textContent = 'ส่งการแจ้งเตือนอีกครั้ง';
           retryButton.addEventListener('click', () =>
             retryBookingLineNotification(booking.id, retryButton)
           );
@@ -3231,11 +3231,11 @@
 
     async function retryBookingLineNotification(bookingId, button) {
       button.disabled = true;
-      button.textContent = 'กำลังส่งเข้า LINE...';
+      button.textContent = 'กำลังส่งการแจ้งเตือน...';
       const client = getConfiguredSupabase();
       if (!client) {
         button.disabled = false;
-        button.textContent = 'ส่งรายละเอียดเข้า LINE อีกครั้ง';
+        button.textContent = 'ส่งการแจ้งเตือนอีกครั้ง';
         return;
       }
 
@@ -3244,17 +3244,25 @@
       });
       if (error) {
         button.disabled = false;
-        button.textContent = 'ส่งรายละเอียดเข้า LINE อีกครั้ง';
-        alert(`ส่งรายละเอียดเข้า LINE ไม่สำเร็จ: ${error.message}`);
+        button.textContent = 'ส่งการแจ้งเตือนอีกครั้ง';
+        alert(`ส่งการแจ้งเตือนไม่สำเร็จ: ${error.message}`);
         return;
       }
 
       if (data?.customerNotified) {
-        button.textContent = 'ส่งเข้า LINE แล้ว';
-      } else {
+        button.textContent = 'แจ้ง Discord และส่ง LINE แล้ว';
+      } else if (data?.customerNotificationStatus === 'quota_exceeded') {
+        button.disabled = false;
+        button.textContent = 'LINE โควต้าเต็ม • ลองอีกครั้ง';
+        alert('แจ้งแอดมินทาง Discord แล้ว แต่โควต้า LINE OA เต็ม จึงยังส่งข้อความยืนยันให้ลูกค้าไม่ได้ค่ะ');
+      } else if (data?.linkRequired) {
         button.disabled = false;
         button.textContent = 'เชื่อม LINE แล้วกดส่งอีกครั้ง';
-        alert('แอดมินได้รับแจ้งเตือนแล้ว แต่ยังไม่ได้เชื่อมบัญชี LINE ของผู้จอง กรุณาเชื่อม LINE ก่อนค่ะ');
+        alert('แจ้งแอดมินทาง Discord แล้ว แต่ยังไม่ได้เชื่อมบัญชี LINE ของผู้จอง กรุณาเชื่อม LINE ก่อนค่ะ');
+      } else {
+        button.disabled = false;
+        button.textContent = 'ส่งการแจ้งเตือนอีกครั้ง';
+        alert('แจ้งแอดมินทาง Discord แล้ว แต่ส่งข้อความยืนยันให้ลูกค้าทาง LINE ไม่สำเร็จ กรุณาลองอีกครั้งค่ะ');
       }
     }
 

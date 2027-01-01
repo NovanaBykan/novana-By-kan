@@ -27,12 +27,10 @@ link LINE first to keep their existing booking history and profile.
 2. Set the LIFF app ID in `LINE_LIFF_ID` in `index.html`.
 3. Configure these Edge Function secrets:
    - `LINE_CHANNEL_SECRET` and `LINE_CHANNEL_ACCESS_TOKEN` from the Messaging
-     API channel.
-   - `LINE_ADMIN_TARGET` as the admin user, group, or room ID that should
-     receive website bookings.
+     API channel. The access token is used for customer booking confirmations.
+   - `DISCORD_WEBHOOK_URL` as the Discord channel webhook that should receive
+     website booking notifications.
    - `LINE_LOGIN_CHANNEL_ID` as the LINE Login channel ID (not the LIFF app ID).
-   - `LINE_STANDARD_IMAGE_URL` as a public HTTPS image URL if the exact text
-     `Standard` should trigger an image reply.
    Supabase provides `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to hosted
    Edge Functions automatically.
 4. Apply the schema changes in `supabase-schema.sql`. Deploy the function
@@ -44,9 +42,8 @@ link LINE first to keep their existing booking history and profile.
    webhooks in LINE Developers. Enable one-to-one Chat in LINE Official Account
    Manager.
 
-Inbound messages are stored in `line_inbound_messages` without notifying the
-admin or sending a general auto-reply. Only a direct message whose entire text
-is `Standard` (case-insensitive) receives the configured image reply.
+Inbound LINE messages are stored in `line_inbound_messages` without automatic
+replies. New website bookings are sent to the configured Discord channel.
 
 The `line_user_links` table is server-only; browser clients cannot read LINE
 user IDs. LINE ID tokens are verified with LINE before a link is stored.

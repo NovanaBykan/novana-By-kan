@@ -662,7 +662,7 @@ async function saveCheckoutBooking() {
   if (notificationError) {
     alert(
       `บันทึกการจองสำเร็จค่ะ เลขคิว ${booking.queue_number} ` +
-      `แต่ส่งรายละเอียดเข้า LINE ไม่สำเร็จ: ${notificationError.message}\n` +
+      `แต่ส่งการแจ้งเตือนไม่สำเร็จ: ${notificationError.message}\n` +
       'ไม่ต้องจองซ้ำ กรุณาตรวจสอบประวัติการจองและส่งรายละเอียดอีกครั้งค่ะ'
     );
     return;
@@ -670,12 +670,23 @@ async function saveCheckoutBooking() {
   if (notification?.customerNotified) {
     alert(
       `จองคิวสำเร็จค่ะ เลขคิว ${booking.queue_number} ` +
-      `• ${totals.queueType === 'urgent' ? 'คิวด่วน' : 'คิวปกติ'} • ส่งรายละเอียดเข้า LINE และแจ้งแอดมินแล้ว`
+      `• ${totals.queueType === 'urgent' ? 'คิวด่วน' : 'คิวปกติ'} ` +
+      '• แจ้งแอดมินทาง Discord และส่งรายละเอียดให้ลูกค้าทาง LINE แล้ว'
+    );
+  } else if (notification?.customerNotificationStatus === 'quota_exceeded') {
+    alert(
+      `บันทึกการจองสำเร็จค่ะ เลขคิว ${booking.queue_number} และแจ้งแอดมินทาง Discord แล้ว ` +
+      'แต่โควต้า LINE OA เต็ม จึงยังส่งข้อความยืนยันให้ลูกค้าไม่ได้ กรุณาลองส่งอีกครั้งภายหลังค่ะ'
+    );
+  } else if (notification?.linkRequired) {
+    alert(
+      `บันทึกการจองสำเร็จค่ะ เลขคิว ${booking.queue_number} และแจ้งแอดมินทาง Discord แล้ว ` +
+      'แต่ยังส่งข้อความยืนยันให้ลูกค้าทาง LINE ไม่ได้ กรุณาเชื่อม LINE แล้วส่งอีกครั้งค่ะ'
     );
   } else {
     alert(
-      `บันทึกการจองสำเร็จค่ะ เลขคิว ${booking.queue_number} และแจ้งแอดมินแล้ว ` +
-      'แต่ยังส่งข้อความยืนยันให้ลูกค้าทาง LINE ไม่ได้ กรุณาเชื่อม LINE แล้วส่งอีกครั้งค่ะ'
+      `บันทึกการจองสำเร็จค่ะ เลขคิว ${booking.queue_number} และแจ้งแอดมินทาง Discord แล้ว ` +
+      'แต่ส่งข้อความยืนยันให้ลูกค้าทาง LINE ไม่สำเร็จ กรุณาลองส่งอีกครั้งค่ะ'
     );
   }
 }
