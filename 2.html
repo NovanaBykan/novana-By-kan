@@ -628,26 +628,26 @@
 
   <main>
     <header class="page-heading">
-      <span>Novana • Live updates</span>
+      <span>Novana • อัปเดตแบบเรียลไทม์</span>
       <h1>Queue Status</h1>
     </header>
 
     <section class="queue-card" aria-labelledby="publicQueueHeading">
-      <h2 id="publicQueueHeading" style="font-size: 17px; margin-bottom: 6px;">Latest Queues</h2>
-      <p class="queue-intro">Queue IDs and statuses only • Completed queues stay visible for 24 hours.</p>
-      <div class="public-queue-summary" id="publicQueueSummary" role="group" aria-label="Queue summary by status"></div>
-      <p class="queue-summary-hint">Waiting includes confirmed queues.</p>
+      <h2 id="publicQueueHeading" style="font-size: 17px; margin-bottom: 6px;">รายการคิวล่าสุด</h2>
+      <p class="queue-intro">แสดงเฉพาะเลขคิวและสถานะ • คิวที่เสร็จสิ้นจะแสดงต่ออีก 24 ชั่วโมง</p>
+      <div class="public-queue-summary" id="publicQueueSummary" role="group" aria-label="สรุปคิวตามสถานะ"></div>
+      <p class="queue-summary-hint">สถานะรอคิวรวมคิวที่ยืนยันแล้ว</p>
       <div class="queue-search">
-        <label for="publicQueueSearch">Search Queue ID</label>
+        <label for="publicQueueSearch">ค้นหาเลขคิว</label>
         <input
           type="search"
           id="publicQueueSearch"
-          placeholder="Search Queue ID (e.g. Q-2701-001)"
+          placeholder="ค้นหาเลขคิว เช่น Q-2701-001"
           autocomplete="off"
         />
       </div>
       <div class="queue-list" id="publicQueueList" aria-live="polite">
-        <p class="empty-message">Loading queue status...</p>
+        <p class="empty-message">กำลังโหลดสถานะคิว...</p>
       </div>
     </section>
 
@@ -698,11 +698,11 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
     const queueStatusLabels = {
-      waiting: 'Waiting',
-      confirmed: 'Confirmed',
-      in_progress: 'In Progress',
-      completed: 'Completed',
-      cancelled: 'Cancelled'
+      waiting: 'รอคิว',
+      confirmed: 'ยืนยันแล้ว',
+      in_progress: 'กำลังให้บริการ',
+      completed: 'เสร็จสิ้น',
+      cancelled: 'ยกเลิก'
     };
     const completedStatusRetentionMs = 24 * 60 * 60 * 1000;
     const bookingNotificationLimit = 5;
@@ -729,8 +729,8 @@
         const message = document.createElement('p');
         message.className = 'empty-message';
         message.textContent = emptyMessage || (includeCustomerDetails
-          ? 'No bookings yet.'
-          : 'No queue records to display.');
+          ? 'ยังไม่มีรายการจอง'
+          : 'ไม่มีรายการคิวที่แสดง');
         container.appendChild(message);
         return;
       }
@@ -764,7 +764,7 @@
           }
           const status = document.createElement('span');
           status.className = `queue-status queue-status--${booking.queue_status}`;
-          status.textContent = queueStatusLabels[booking.queue_status] || 'Waiting';
+          status.textContent = queueStatusLabels[booking.queue_status] || 'รอคิว';
           header.append(identity, status);
           item.appendChild(header);
         }
@@ -850,9 +850,9 @@
 
       const summary = document.getElementById('publicQueueSummary');
       const items = [
-        ['in_progress', 'In Progress'],
-        ['waiting', 'Waiting'],
-        ['completed', 'Completed']
+        ['in_progress', queueStatusLabels.in_progress],
+        ['waiting', queueStatusLabels.waiting],
+        ['completed', queueStatusLabels.completed]
       ].map(([status, label]) => {
         const item = document.createElement('div');
         item.className = `public-queue-summary-item public-queue-summary-item--${status}`;
@@ -884,8 +884,8 @@
       }
 
       const emptyMessage = searchTerm
-        ? `Queue ID ${searchTerm} was not found.`
-        : 'No queue records to display.';
+        ? `ไม่พบเลขคิว ${searchTerm}`
+        : 'ไม่มีรายการคิวที่แสดง';
       renderQueueItems(container, visibleBookings, false, emptyMessage);
     }
 
@@ -918,7 +918,7 @@
     async function loadPublicQueue() {
       if (!supabaseClient) {
         publicQueueBookings = [];
-        publicQueueErrorMessage = 'The queue service is currently unavailable.';
+        publicQueueErrorMessage = 'ระบบคิวยังไม่พร้อมใช้งาน กรุณาตรวจสอบการตั้งค่า Supabase';
         renderPublicQueue();
         return;
       }
@@ -930,7 +930,7 @@
 
       if (error) {
         publicQueueBookings = [];
-        publicQueueErrorMessage = `Unable to load queue status: ${error.message}`;
+        publicQueueErrorMessage = `โหลดสถานะคิวไม่สำเร็จ: ${error.message}`;
         renderPublicQueue();
         return;
       }
