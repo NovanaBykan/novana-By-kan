@@ -158,13 +158,15 @@
     .booking-guide {
       margin: 0 0 30px;
       padding: 20px 22px;
-      border: 1px solid rgba(197, 160, 89, 0.4);
+      border: 1px solid rgba(198, 165, 74, 0.34);
       border-radius: 20px;
-      background: var(--card-white);
-      box-shadow: 0 8px 26px rgba(44, 30, 18, 0.05);
+      background: linear-gradient(135deg, #FFFDF9, #FBF7EF);
+      box-shadow: 0 12px 30px rgba(15, 30, 58, 0.06);
     }
 
     .booking-guide-label {
+      display: inline-block;
+      margin-bottom: 3px;
       color: var(--gold-champagne);
       font-size: 11px;
       font-weight: 600;
@@ -174,13 +176,13 @@
     .booking-guide h2 {
       margin: 3px 0 12px;
       color: var(--dark-brown);
-      font-size: 18px;
+      font-size: 19px;
     }
 
     .booking-guide ol {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 9px 18px;
+      gap: 12px;
       padding: 0;
       list-style: none;
       counter-reset: booking-step;
@@ -189,30 +191,47 @@
     .booking-guide li {
       display: flex;
       align-items: flex-start;
-      gap: 9px;
+      gap: 11px;
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid rgba(198, 165, 74, 0.24);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.72);
       color: var(--dark-brown);
       font-size: 13px;
+      line-height: 1.65;
       counter-increment: booking-step;
     }
 
     .booking-guide li::before {
       display: inline-grid;
-      width: 23px;
-      height: 23px;
-      flex: 0 0 23px;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
       place-items: center;
       border-radius: 50%;
       background: var(--gold-light);
       color: var(--dark-brown);
+      border: 1px solid rgba(198, 165, 74, 0.52);
       content: counter(booking-step);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
     }
 
+    .booking-step-text {
+      display: block;
+      min-width: 0;
+      flex: 1;
+    }
+
     .booking-guide-note {
-      margin-top: 12px;
+      margin-top: 16px;
+      padding: 10px 13px;
+      border-left: 3px solid var(--gold-champagne);
+      border-radius: 10px;
+      background: #F8F2E4;
       color: #687386;
-      font-size: 12px;
+      font-size: 11px;
     }
 
     .booking-guide a {
@@ -220,6 +239,11 @@
       font-weight: 600;
       text-decoration-color: var(--gold-champagne);
       text-underline-offset: 3px;
+    }
+
+    .booking-guide-link--nowrap {
+      display: inline-block;
+      white-space: nowrap;
     }
 
     .about-card {
@@ -1100,17 +1124,18 @@
       }
 
       .booking-guide {
-        margin: -18px 0 34px;
-        padding: 17px;
+        margin: 0 0 28px;
+        padding: 18px;
       }
 
       .booking-guide ol {
         grid-template-columns: 1fr;
-        gap: 8px;
+        gap: 10px;
       }
 
       .booking-guide li {
         font-size: 12px;
+        padding: 12px;
       }
 
       .about-card p {
@@ -1263,9 +1288,9 @@
       <span class="booking-guide-label">HOW TO BOOK</span>
       <h2 id="bookingGuideHeading">✦ ขั้นตอนการจองคิว</h2>
       <ol>
-        <li>เลือกแพ็กเกจหรือบริการที่ต้องการ แล้วเพิ่มลงตะกร้า</li>
-        <li>เข้าสู่ระบบ กรอกข้อมูล ชำระเงินและแนบสลิปเพื่อยืนยันการจอง</li>
-        <li>ส่งเลขคิวทาง LINE <a href="https://lin.ee/sFbO8ub" target="_blank" rel="noopener noreferrer">@kandudong</a> และติดตามสถานะที่หน้า <a href="2.html">Queue Status</a></li>
+        <li><span class="booking-step-text">เลือกแพ็กเกจหรือบริการที่ต้องการ แล้วเพิ่มลงตะกร้า</span></li>
+        <li><span class="booking-step-text">เข้าสู่ระบบ กรอกข้อมูล ชำระเงินและแนบสลิปเพื่อยืนยันการจอง</span></li>
+        <li><span class="booking-step-text">ส่งเลขคิวทาง LINE <a class="booking-guide-link--nowrap" href="https://lin.ee/sFbO8ub" target="_blank" rel="noopener noreferrer">@kandudong</a> และติดตามสถานะที่หน้า <a class="booking-guide-link--nowrap" href="2.html">Queue Status</a></span></li>
       </ol>
       <p class="booking-guide-note">แพ็กเกจแบบโทร กรุณาสอบถามเวลานัดหมายผ่านแชทก่อนชำระเงิน</p>
     </section>
