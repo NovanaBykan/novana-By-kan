@@ -7,9 +7,7 @@ create table if not exists public.bookings (
   birth_date date not null,
   birth_time time,
   gender text,
-  queue_number text not null default (
-    'Q-' || lpad(nextval('public.booking_queue_number_seq')::text, 6, '0')
-  ),
+  queue_number text not null,
   queue_status text not null default 'waiting',
   queue_type text not null default 'normal',
   completed_at timestamptz,
@@ -73,15 +71,67 @@ select setval(
 );
 
 alter table public.bookings
-  alter column queue_number set default (
-    'Q-' || lpad(nextval('public.booking_queue_number_seq')::text, 6, '0')
-  ),
+  alter column queue_number drop default,
   alter column queue_number set not null,
   alter column queue_status set default 'waiting',
   alter column queue_status set not null;
 
 create unique index if not exists bookings_queue_number_key
   on public.bookings (queue_number);
+
+create table if not exists public.booking_queue_counters (
+  queue_month text primary key check (queue_month ~ '^[0-9]{4}$'),
+  last_number integer not null check (last_number between 1 and 999)
+);
+
+revoke all on table public.booking_queue_counters from public, anon, authenticated;
+
+insert into public.booking_queue_counters (queue_month, last_number)
+select substring(queue_number from 3 for 4),
+       max(substring(queue_number from 8 for 3)::integer)
+from public.bookings
+where queue_number ~ '^Q-[0-9]{4}-[0-9]{3}$'
+  and substring(queue_number from 8 for 3)::integer between 1 and 999
+group by substring(queue_number from 3 for 4)
+on conflict (queue_month) do update
+set last_number = greatest(
+  public.booking_queue_counters.last_number,
+  excluded.last_number
+);
+
+create or replace function public.assign_monthly_booking_queue_number()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  month_code text;
+  next_number integer;
+begin
+  month_code := pg_catalog.to_char(
+    pg_catalog.clock_timestamp() at time zone 'Asia/Bangkok',
+    'YYMM'
+  );
+
+  insert into public.booking_queue_counters (queue_month, last_number)
+  values (month_code, 1)
+  on conflict (queue_month) do update
+  set last_number = public.booking_queue_counters.last_number + 1
+  returning last_number into next_number;
+
+  new.queue_number := 'Q-' || month_code || '-' ||
+    pg_catalog.lpad(next_number::text, 3, '0');
+  return new;
+end;
+$$;
+
+revoke all on function public.assign_monthly_booking_queue_number()
+  from public, anon, authenticated;
+drop trigger if exists assign_monthly_booking_queue_number on public.bookings;
+create trigger assign_monthly_booking_queue_number
+  before insert on public.bookings
+  for each row execute function public.assign_monthly_booking_queue_number();
 
 alter table public.bookings
   drop constraint if exists bookings_queue_status_check;
@@ -171,7 +221,6 @@ grant update (queue_status) on table public.bookings to authenticated;
 revoke delete on table public.bookings from authenticated;
 grant delete on table public.bookings to authenticated;
 revoke all on sequence public.booking_queue_number_seq from public, anon, authenticated;
-grant usage on sequence public.booking_queue_number_seq to authenticated;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (

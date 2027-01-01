@@ -76,11 +76,14 @@ also lists KBank account `1001452335` and TrueMoney Wallet `0821567230`.
 The website stores the cart and checkout draft in the visitor's browser
 (`novana_cart_items` and `novana_checkout_draft`). Applying the updated
 `supabase-schema.sql` adds `bookings.queue_type` (`normal` by default, or
-`urgent`) and exposes the type on the public queue board. Urgent fees are
-calculated as 50% of service prices only; the fee is not compounded.
+`urgent`), exposes the type on the public queue board, and generates new queue
+numbers in Bangkok time as `Q-YYMM-NNN`, resetting the counter each month.
+Existing queue numbers are left unchanged. Urgent fees are calculated as 50%
+of service prices only; the fee is not compounded.
 
 Deploy the updated `line-webhook` Edge Function after applying the schema so
-urgent queue bookings are highlighted in LINE notifications.
+new queue IDs are recognized in inbound LINE messages and urgent bookings are
+highlighted in Discord notifications.
 
 ## Customer reviews
 

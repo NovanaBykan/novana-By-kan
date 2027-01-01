@@ -487,7 +487,7 @@ async function processMessageEvent(
   const messageText = messageType === 'text'
     ? event.message.text || ''
     : `[ข้อความประเภท ${messageType}]`;
-  const queueNumber = messageText.match(/Q-\d+/i)?.[0]?.toUpperCase() || null;
+  const queueNumber = messageText.match(/Q-(?:\d{4}-\d{3}|\d{6})\b/i)?.[0]?.toUpperCase() || null;
   const source = event.source || {};
 
   await supabaseRequest(
@@ -549,14 +549,10 @@ function formatBookingMessage(booking: Booking): string {
     `รายละเอียด: ${booking.note || '-'}`
   ].join('\n');
 
-  if (text.length <= 2_000) return text;
-
-  let truncated = '';
-  for (const character of text) {
-    if (truncated.length + character.length > 1_999) break;
-    truncated += character;
-  }
-  return `${truncated}…`;
+  const characters = Array.from(text);
+  return characters.length > 2_000
+    ? `${characters.slice(0, 1_999).join('')}…`
+    : text;
 }
 
 function formatCustomerBookingMessage(booking: Booking): string {

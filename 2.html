@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>สถานะคิว | Novana by Kan</title>
+  <title>Queue Status | Novana by Kan</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -11,9 +11,9 @@
     :root {
       --bg-cream: #F6F0E6;
       --card-white: #FFFDF9;
-      --gold-champagne: #C5A059;
+      --gold-champagne: #C6A54A;
       --gold-light: #F4ECE0;
-      --dark-brown: #2B2118;
+      --dark-brown: #0F1E3A;
       --border-subtle: #DFD1BD;
     }
 
@@ -68,6 +68,8 @@
     }
 
     .topbar-links a {
+      position: relative;
+      padding: 3px 0;
       color: var(--dark-brown);
       font-size: 13px;
       text-decoration: none;
@@ -76,6 +78,17 @@
     .topbar-links a:hover,
     .topbar-links a[aria-current="page"] {
       color: var(--gold-champagne);
+    }
+
+    .topbar-links a[aria-current="page"]::after {
+      position: absolute;
+      right: 0;
+      bottom: -4px;
+      left: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--gold-champagne);
+      content: "";
     }
 
     main {
@@ -110,9 +123,10 @@
     }
 
     .queue-intro {
-      margin-bottom: 16px;
-      font-size: 13px;
-      opacity: 0.75;
+      margin-bottom: 14px;
+      color: #747985;
+      font-size: 12px;
+      line-height: 1.5;
     }
 
     .queue-list {
@@ -132,6 +146,37 @@
       font-size: 13px;
     }
 
+    .public-queue-item {
+      align-items: center;
+      padding: 10px 14px;
+    }
+
+    .public-queue-item--in_progress {
+      border-left: 4px solid var(--gold-champagne);
+    }
+
+    .public-queue-item--completed {
+      opacity: 0.72;
+    }
+
+    .queue-item-header,
+    .queue-item-identity {
+      display: flex;
+      align-items: center;
+    }
+
+    .queue-item-header {
+      width: 100%;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .queue-item-identity {
+      min-width: 0;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     .queue-item-details {
       display: grid;
       gap: 3px;
@@ -139,16 +184,137 @@
     }
 
     .queue-number {
+      color: var(--dark-brown);
       font-size: 15px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
     }
 
     .queue-status {
+      display: inline-flex;
       flex-shrink: 0;
-      padding: 3px 9px;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: var(--gold-light);
       font-size: 12px;
       font-weight: 600;
+    }
+
+    .queue-status--waiting {
+      background: #FEE2E2;
+      color: #B91C1C;
+    }
+
+    .queue-status--confirmed {
+      background: #E8EDF5;
+      color: #0F1E3A;
+    }
+
+    .queue-status--in_progress {
+      background: #FEF3C7;
+      color: #B45309;
+    }
+
+    .queue-status--in_progress::before {
+      width: 11px;
+      height: 11px;
+      border: 2px solid currentColor;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: queue-spin 0.8s linear infinite;
+      content: "";
+    }
+
+    .queue-status--completed {
+      background: #DCFCE7;
+      color: #15803D;
+    }
+
+    .public-queue-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 18px 0 6px;
+    }
+
+    .public-queue-summary-item {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      background: #FFFFFF;
+    }
+
+    .public-queue-summary-item--in_progress {
+      border-color: #F2D48D;
+      background: #FFFBEB;
+    }
+
+    .public-queue-summary-item--waiting {
+      border-color: #FECACA;
+      background: #FFF7F7;
+    }
+
+    .public-queue-summary-item--completed {
+      border-color: #BBF7D0;
+      background: #F4FFF7;
+    }
+
+    .public-queue-summary-count {
+      color: var(--dark-brown);
+      font-size: 20px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .public-queue-summary-label {
+      color: #5F6674;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .queue-summary-hint {
+      margin-bottom: 16px;
+      color: #747985;
+      font-size: 11px;
+    }
+
+    .queue-search {
+      margin: 0 0 14px;
+    }
+
+    .queue-search label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--dark-brown);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .queue-search input {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 12px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      outline: none;
+      background: #FFFFFF;
+      color: var(--dark-brown);
+      font: 13px 'Noto Sans Thai', sans-serif;
+    }
+
+    .queue-search input:focus {
+      border-color: var(--gold-champagne);
+      box-shadow: 0 0 0 3px rgba(198, 165, 74, 0.16);
+    }
+
+    @keyframes queue-spin {
+      to {
+        transform: rotate(360deg);
+      }
     }
 
     .queue-priority-badge {
@@ -405,6 +571,15 @@
         gap: 8px;
       }
 
+      .public-queue-item {
+        flex-direction: row;
+        align-items: center;
+      }
+
+      .public-queue-summary-item {
+        padding: 9px 8px;
+      }
+
       .queue-item-details {
         width: 100%;
         overflow-wrap: anywhere;
@@ -421,6 +596,20 @@
       .queue-card {
         padding: 18px 14px;
       }
+
+      .public-queue-summary {
+        gap: 6px;
+      }
+
+      .public-queue-summary-count {
+        font-size: 18px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .queue-status--in_progress::before {
+        animation: none;
+      }
     }
   </style>
 </head>
@@ -432,24 +621,33 @@
         <a href="index.html?skipIntro=1">กลับหน้าหลัก</a>
         <a href="index.html?skipIntro=1#booking">จองคิว</a>
         <a href="reviews.html">รีวิว</a>
-        <a href="2.html" aria-current="page">สถานะคิว</a>
+        <a href="2.html" aria-current="page">Queue Status</a>
       </nav>
     </div>
   </header>
 
   <main>
     <header class="page-heading">
-      <span>Queue status</span>
-      <h1>สถานะคิว</h1>
+      <span>Novana • Live updates</span>
+      <h1>Queue Status</h1>
     </header>
 
     <section class="queue-card" aria-labelledby="publicQueueHeading">
-      <h2 id="publicQueueHeading" style="font-size: 17px; margin-bottom: 6px;">คิวที่กำลังดำเนินการ</h2>
-      <p class="queue-intro">
-        แสดงเฉพาะเลขคิวและสถานะ ไม่มีการเปิดเผยข้อมูลส่วนตัว • สถานะเสร็จสิ้นจะแสดง 24 ชั่วโมงก่อนซ่อนอัตโนมัติ
-      </p>
+      <h2 id="publicQueueHeading" style="font-size: 17px; margin-bottom: 6px;">Latest Queues</h2>
+      <p class="queue-intro">Queue IDs and statuses only • Completed queues stay visible for 24 hours.</p>
+      <div class="public-queue-summary" id="publicQueueSummary" role="group" aria-label="Queue summary by status"></div>
+      <p class="queue-summary-hint">Waiting includes confirmed queues.</p>
+      <div class="queue-search">
+        <label for="publicQueueSearch">Search Queue ID</label>
+        <input
+          type="search"
+          id="publicQueueSearch"
+          placeholder="Search Queue ID (e.g. Q-2701-001)"
+          autocomplete="off"
+        />
+      </div>
       <div class="queue-list" id="publicQueueList" aria-live="polite">
-        <p class="empty-message">กำลังโหลดสถานะคิว...</p>
+        <p class="empty-message">Loading queue status...</p>
       </div>
     </section>
 
@@ -500,11 +698,11 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
     const queueStatusLabels = {
-      waiting: 'รอคิว',
-      confirmed: 'ยืนยันคิว',
-      in_progress: 'กำลังให้บริการ',
-      completed: 'เสร็จสิ้น',
-      cancelled: 'ยกเลิก'
+      waiting: 'Waiting',
+      confirmed: 'Confirmed',
+      in_progress: 'In Progress',
+      completed: 'Completed',
+      cancelled: 'Cancelled'
     };
     const completedStatusRetentionMs = 24 * 60 * 60 * 1000;
     const bookingNotificationLimit = 5;
@@ -515,6 +713,8 @@
     let adminRealtimeChannel = null;
     let adminBookingsInitialized = false;
     let adminUiEnabled = false;
+    let publicQueueBookings = [];
+    let publicQueueErrorMessage = '';
 
     function isQueueStatusVisible(booking) {
       if (booking.queue_status !== 'completed') return true;
@@ -523,14 +723,14 @@
         Date.now() - completedAt < completedStatusRetentionMs;
     }
 
-    function renderQueueItems(container, bookings, includeCustomerDetails = false) {
+    function renderQueueItems(container, bookings, includeCustomerDetails = false, emptyMessage) {
       container.replaceChildren();
       if (!bookings.length) {
         const message = document.createElement('p');
         message.className = 'empty-message';
-        message.textContent = includeCustomerDetails
-          ? 'ยังไม่มีรายการจอง'
-          : 'ยังไม่มีคิวที่กำลังดำเนินการ';
+        message.textContent = emptyMessage || (includeCustomerDetails
+          ? 'No bookings yet.'
+          : 'No queue records to display.');
         container.appendChild(message);
         return;
       }
@@ -543,12 +743,30 @@
         const number = document.createElement('strong');
         number.className = 'queue-number';
         number.textContent = booking.queue_number;
-        details.appendChild(number);
-        if (booking.queue_type === 'urgent') {
+        if (includeCustomerDetails) details.appendChild(number);
+        if (booking.queue_type === 'urgent' && includeCustomerDetails) {
           const priority = document.createElement('span');
           priority.className = 'queue-priority-badge';
           priority.textContent = 'คิวด่วน';
           details.appendChild(priority);
+        } else if (!includeCustomerDetails) {
+          item.classList.add('public-queue-item', `public-queue-item--${booking.queue_status}`);
+          const header = document.createElement('div');
+          header.className = 'queue-item-header';
+          const identity = document.createElement('div');
+          identity.className = 'queue-item-identity';
+          identity.appendChild(number);
+          if (booking.queue_type === 'urgent') {
+            const priority = document.createElement('span');
+            priority.className = 'queue-priority-badge';
+            priority.textContent = 'คิวด่วน';
+            identity.appendChild(priority);
+          }
+          const status = document.createElement('span');
+          status.className = `queue-status queue-status--${booking.queue_status}`;
+          status.textContent = queueStatusLabels[booking.queue_status] || 'Waiting';
+          header.append(identity, status);
+          item.appendChild(header);
         }
 
         if (includeCustomerDetails) {
@@ -586,7 +804,7 @@
             }
           }
         }
-        item.appendChild(details);
+        if (includeCustomerDetails) item.appendChild(details);
 
         if (includeCustomerDetails) {
           const actions = document.createElement('div');
@@ -609,14 +827,66 @@
           );
           actions.append(statusSelect, deleteButton);
           item.appendChild(actions);
-        } else {
-          const status = document.createElement('span');
-          status.className = 'queue-status';
-          status.textContent = queueStatusLabels[booking.queue_status] || 'รอคิว';
-          item.appendChild(status);
         }
         container.appendChild(item);
       });
+    }
+
+    function renderPublicQueueSummary(bookings) {
+      const counts = {
+        in_progress: 0,
+        waiting: 0,
+        completed: 0
+      };
+      bookings.forEach(booking => {
+        if (booking.queue_status === 'in_progress') {
+          counts.in_progress += 1;
+        } else if (booking.queue_status === 'waiting' || booking.queue_status === 'confirmed') {
+          counts.waiting += 1;
+        } else if (booking.queue_status === 'completed') {
+          counts.completed += 1;
+        }
+      });
+
+      const summary = document.getElementById('publicQueueSummary');
+      const items = [
+        ['in_progress', 'In Progress'],
+        ['waiting', 'Waiting'],
+        ['completed', 'Completed']
+      ].map(([status, label]) => {
+        const item = document.createElement('div');
+        item.className = `public-queue-summary-item public-queue-summary-item--${status}`;
+        const count = document.createElement('strong');
+        count.className = 'public-queue-summary-count';
+        count.textContent = counts[status];
+        const statusLabel = document.createElement('span');
+        statusLabel.className = 'public-queue-summary-label';
+        statusLabel.textContent = label;
+        item.append(count, statusLabel);
+        return item;
+      });
+      summary.replaceChildren(...items);
+    }
+
+    function renderPublicQueue() {
+      const container = document.getElementById('publicQueueList');
+      const searchTerm = document.getElementById('publicQueueSearch').value
+        .trim()
+        .replace(/\s+/g, '')
+        .toUpperCase();
+      const visibleBookings = publicQueueBookings.filter(booking =>
+        String(booking.queue_number || '').replace(/\s+/g, '').toUpperCase().includes(searchTerm)
+      );
+      renderPublicQueueSummary(visibleBookings);
+      if (publicQueueErrorMessage) {
+        container.textContent = publicQueueErrorMessage;
+        return;
+      }
+
+      const emptyMessage = searchTerm
+        ? `Queue ID ${searchTerm} was not found.`
+        : 'No queue records to display.';
+      renderQueueItems(container, visibleBookings, false, emptyMessage);
     }
 
     function renderQueueStatusSummary(bookings) {
@@ -646,9 +916,10 @@
     }
 
     async function loadPublicQueue() {
-      const container = document.getElementById('publicQueueList');
       if (!supabaseClient) {
-        container.textContent = 'ระบบคิวยังไม่พร้อมใช้งาน';
+        publicQueueBookings = [];
+        publicQueueErrorMessage = 'The queue service is currently unavailable.';
+        renderPublicQueue();
         return;
       }
 
@@ -658,10 +929,14 @@
         .order('queue_number', { ascending: true });
 
       if (error) {
-        container.textContent = `โหลดสถานะคิวไม่สำเร็จ: ${error.message}`;
+        publicQueueBookings = [];
+        publicQueueErrorMessage = `Unable to load queue status: ${error.message}`;
+        renderPublicQueue();
         return;
       }
-      renderQueueItems(container, data || []);
+      publicQueueErrorMessage = '';
+      publicQueueBookings = data || [];
+      renderPublicQueue();
     }
 
     async function loadAdminQueue() {
@@ -1076,6 +1351,8 @@
       }, 30_000);
     }
 
+    document.getElementById('publicQueueSearch')
+      .addEventListener('input', renderPublicQueue);
     initializeQueuePage();
   </script>
 </body>

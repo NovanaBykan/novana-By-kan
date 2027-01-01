@@ -1243,7 +1243,7 @@
         <div class="nav-links">
           <a href="#home">หน้าแรก</a>
           <a href="#services">แพ็กเกจ</a>
-          <a href="2.html">สถานะคิว</a>
+          <a href="2.html">Queue Status</a>
           <a href="reviews.html">รีวิว</a>
           <a href="#contact">ติดต่อ</a>
         </div>
@@ -2396,11 +2396,11 @@
       'feng-shui': 'ฮวงจุ้ย'
     };
     const queueStatusLabels = {
-      waiting: 'รอคิว',
-      confirmed: 'ยืนยันคิว',
-      in_progress: 'กำลังให้บริการ',
-      completed: 'เสร็จสิ้น',
-      cancelled: 'ยกเลิก'
+      waiting: 'Waiting',
+      confirmed: 'Confirmed',
+      in_progress: 'In Progress',
+      completed: 'Completed',
+      cancelled: 'Cancelled'
     };
     const completedStatusRetentionMs = 24 * 60 * 60 * 1000;
     let siteIsOnline = null;
@@ -3206,7 +3206,7 @@
         const queueStatus = document.createElement('span');
         queueStatus.textContent = !isQueueStatusVisible(booking)
           ? `คิว ${booking.queue_number || '-'}`
-          : `คิว ${booking.queue_number || '-'} • ${queueStatusLabels[booking.queue_status] || 'รอคิว'}`;
+          : `Queue ${booking.queue_number || '-'} • ${queueStatusLabels[booking.queue_status] || 'Waiting'}`;
         item.append(date, document.createElement('br'), packages, document.createElement('br'));
         if (booking.queue_type === 'urgent') {
           const priority = document.createElement('span');
