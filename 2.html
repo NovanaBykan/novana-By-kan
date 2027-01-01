@@ -553,12 +553,22 @@
 
         if (includeCustomerDetails) {
           const customer = document.createElement('span');
-          customer.textContent = `ลูกค้า: ${booking.customer_name}`;
+          customer.textContent = `ชื่อ: ${booking.customer_name || 'ไม่ระบุ'}`;
+          const queueType = document.createElement('span');
+          queueType.textContent = `ประเภทคิว: ${booking.queue_type === 'urgent' ? 'คิวด่วน' : 'คิวปกติ'}`;
+          const birthDate = document.createElement('span');
+          birthDate.textContent = `วันเดือนปีเกิด: ${booking.birth_date || 'ไม่ระบุ'}`;
+          const birthTime = document.createElement('span');
+          birthTime.textContent = `เวลาเกิด: ${booking.birth_time || 'ไม่ทราบเวลาเกิด'}`;
+          const gender = document.createElement('span');
+          gender.textContent = `เพศ: ${booking.gender || 'ไม่ระบุ'}`;
           const packages = document.createElement('span');
-          packages.textContent = `แพ็กเกจ: ${booking.packages}`;
+          packages.textContent = `แพ็กเกจ: ${booking.packages || 'ไม่ระบุ'}`;
+          const note = document.createElement('span');
+          note.textContent = `รายละเอียด: ${booking.note || '-'}`;
           const createdAt = document.createElement('span');
           createdAt.textContent = `จองเมื่อ: ${new Date(booking.created_at).toLocaleString('th-TH')}`;
-          details.append(customer, packages, createdAt);
+          details.append(customer, queueType, birthDate, birthTime, gender, packages, note, createdAt);
           if (booking.payment_slip_path) {
             if (booking.payment_slip_url) {
               const slipLink = document.createElement('a');
@@ -663,7 +673,7 @@
       container.innerHTML = '<p class="empty-message">กำลังโหลดรายการคิว...</p>';
       const { data, error } = await supabaseClient
         .from('bookings')
-        .select('id, customer_name, packages, payment_slip_path, created_at, queue_number, queue_status, queue_type, completed_at')
+        .select('id, customer_name, birth_date, birth_time, gender, packages, note, payment_slip_path, created_at, queue_number, queue_status, queue_type, completed_at')
         .order('created_at', { ascending: true });
 
       if (error) {
