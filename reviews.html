@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>รีวิว | Novana by Kan</title>
+  <title>Review | Novana by Kan</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-cream: #FAF7F2;
-      --card-white: #FFFFFF;
-      --gold-champagne: #C5A059;
+      --bg-cream: #F6F0E6;
+      --card-white: #FFFDF9;
+      --gold-champagne: #C6A54A;
       --gold-light: #F4ECE0;
-      --dark-brown: #2C1E12;
-      --border-subtle: rgba(44, 30, 18, 0.12);
+      --dark-brown: #0F1E3A;
+      --border-subtle: #DFD1BD;
     }
 
     * {
@@ -116,15 +116,40 @@
     }
 
     .review-list {
-      display: grid;
+      display: flex;
       gap: 12px;
+      overflow-x: auto;
+      padding: 2px 2px 10px;
+      scroll-snap-type: x mandatory;
+      scrollbar-color: var(--gold-champagne) var(--gold-light);
+      scrollbar-width: thin;
     }
 
     .review-card {
+      flex: 0 0 min(86%, 380px);
       padding: 15px 16px;
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
       background: var(--bg-cream);
+      scroll-snap-align: start;
+    }
+
+    .review-list > .empty-message {
+      flex: 0 0 100%;
+    }
+
+    .review-list::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .review-list::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: var(--gold-champagne);
+    }
+
+    .review-list::-webkit-scrollbar-track {
+      border-radius: 999px;
+      background: var(--gold-light);
     }
 
     .review-card-header {
@@ -260,24 +285,45 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="site-shell.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="index.html?skipIntro=1">Novana</a>
-      <nav class="topbar-links" aria-label="เมนูหลัก">
-        <a href="index.html?skipIntro=1">กลับหน้าหลัก</a>
-        <a href="index.html?skipIntro=1#booking">จองคิว</a>
-        <a href="2.html">Queue Status</a>
-        <a href="reviews.html" aria-current="page">รีวิว</a>
-      </nav>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <a class="app-brand" href="index.html?skipIntro=1#home" aria-label="Novana หน้าหลัก">
+        <span class="app-brand-logo"><img src="logo.png" alt="" /></span>
+        <span class="app-brand-copy"><strong>Novana</strong><small>BOOKING &amp; QUEUE STATUS</small></span>
+      </a>
+      <div class="app-header-actions">
+        <a class="app-header-action" href="index.html?skipIntro=1#services" aria-label="เลือกบริการเพื่อจองคิว" title="จองคิว">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"></rect><path d="M8 3v4M16 3v4M3.5 10h17M8 14h3M8 17h7"></path></svg>
+        </a>
+      </div>
     </div>
   </header>
+  <nav class="app-bottom-nav" aria-label="เมนูหลัก">
+    <a href="index.html?skipIntro=1#home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"></path><path d="M5 9v11h14V9M9 20v-6h6v6"></path></svg>
+      <span>หน้าหลัก</span>
+    </a>
+    <a href="index.html?skipIntro=1#services">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"></rect><path d="M8 3v4M16 3v4M3.5 10h17M8 14h3M8 17h7"></path></svg>
+      <span>จองคิว</span>
+    </a>
+    <a href="reviews.html" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"></path></svg>
+      <span>Review</span>
+    </a>
+    <a href="2.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h8M5 18h8"></path><circle cx="18" cy="17" r="3"></circle><path d="M18 15.5V17l1 1"></path></svg>
+      <span>Queue Status</span>
+    </a>
+  </nav>
 
   <main>
     <header class="page-heading">
-      <span>SHARE YOUR EXPERIENCE</span>
-      <h1>แบ่งปันความประทับใจ ✍️</h1>
+      <span>แบ่งปันประสบการณ์</span>
+      <h1>Review</h1>
     </header>
 
     <section class="review-panel" aria-labelledby="reviewsHeading">
@@ -329,7 +375,7 @@
       </form>
     </section>
 
-    <footer>© 2026 Novana by Kan • สงวนลิขสิทธิ์</footer>
+    <footer class="app-footer">© 2026 Novana by Kan • สงวนลิขสิทธิ์</footer>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
